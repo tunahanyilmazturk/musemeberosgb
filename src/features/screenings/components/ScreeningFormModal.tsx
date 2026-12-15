@@ -1,0 +1,278 @@
+import { useState, type ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ModalShell } from "@/components/layout/ModalShell";
+import { loadCompanies } from "@/features/companies/data/companies-data";
+import type {
+  Screening,
+  ScreeningStatus,
+} from "@/features/screenings/data/screenings-data";
+import {
+  SettingsField,
+  settingsInputClass,
+  settingsSelectClass,
+  settingsTextareaClass,
+} from "@/features/settings/components/SettingsControls";
+import { loadTeam } from "@/features/team/data/team-data";
+import { todayIso } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export type ScreeningFormValues = {
+  companyName: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  employeeCount: string;
+  assignedTeam: string;
+  durationMinutes: string;
+  status: ScreeningStatus;
+  notes: string;
+};
+
+function Field({
+  label,
+  htmlFor,
+  error,
+  className,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  error?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <SettingsField label={label} htmlFor={htmlFor} className={className}>
+      {children}
+      {error ? (
+        <p
+          role="alert"
+          className="mt-1.5 text-xs text-red-600 dark:text-red-300"
+        >
+          {error}
+        </p>
+      ) : null}
+    </SettingsField>
+  );
+}
+
+export function ScreeningFormModal({
+  initialScreening,
+  defaultDurationMinutes,
+  onClose,
+  onSave,
+}: {
+  initialScreening: Screening | null;
+  defaultDurationMinutes: number;
+  onClose: () => void;
+  onSave: (values: ScreeningFormValues) => void;
+}) {
+  const companies = loadCompanies();
+  const teamMembers = loadTeam();
+
+  const [values, setValues] = useState<ScreeningFormValues>({
+    companyName: initialScreening?.companyName ?? companies[0]?.name ?? "",
+    title: initialScreening?.title ?? "Genel sağlık taraması",
+    date: initialScreening?.date ?? todayIso(),
+    time: initialScreening?.time ?? "09:00",
+    location: initialScreening?.location ?? "",
+    employeeCount: initialScreening
+      ? String(initialScreening.employeeCount)
+      : "",
+    assignedTeam: initialScreening?.assignedTeam ?? teamMembers[0]?.name ?? "",
+    durationMinutes: initialScreening
+      ? String(initialScreening.durationMinutes)
+      : String(defaultDurationMinutes),
+    status: initialScreening?.status ?? "planlandi",
+    notes: initialScreening?.notes ?? "",
+  });
+  const [countError, setCountError] = useState<string | null>(null);
+
+  const isEditing = initialScreening !== null;
+
+  function update<K extends keyof ScreeningFormValues>(
+    key: K,
+    value: ScreeningFormValues[K],
+  ) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+
+    const employees = Number.parseInt(values.employeeCount, 10) || 0;
+    if (employees <= 0) {
+      setCountError("Çalışan sayısı 0'dan büyük olmalıdır.");
+      return;
+    }
+    setCountError(null);
+
+    onSave({ ...values, title: values.title.trim() });
+  }
+
+  return (
+    <ModalShell
+      title={isEditing ? "Taramayı Düzenle" : "Yeni Tarama"}
+      description="Tarama bilgilerini doldurun; takvim ve istatistikler bu veriden beslenir."
+      onClose={onClose}
+      wide
+    >
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Firma" htmlFor="screening-company">
+            <select
+              id="screening-company"
+              value={values.companyName}
+              onChange={(event) => update("companyName", event.target.value)}
+              className={settingsSelectClass}
+            >
+              {companies.map((company) => (
+                <option key={company.id} value={company.name}>
+                  {company.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Başlık" htmlFor="screening-title">
+            <Input
+              id="screening-title"
+              value={values.title}
+              onChange={(event) => update("title", event.target.value)}
+              placeholder="Genel sağlık taraması"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Tarih" htmlFor="screening-date">
+            <Input
+              id="screening-date"
+              type="date"
+              value={values.date}
+              onChange={(event) => update("date", event.target.value)}
+              className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+            />
+          </Field>
+
+          <Field label="Saat" htmlFor="screening-time">
+            <Input
+              id="screening-time"
+              type="time"
+              value={values.time}
+              onChange={(event) => update("time", event.target.value)}
+              className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+            />
+          </Field>
+
+          <Field label="Konum" htmlFor="screening-location">
+            <Input
+              id="screening-location"
+              value={values.location}
+              onChange={(event) => update("location", event.target.value)}
+              placeholder="Şehir • Tesis"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Ekip" htmlFor="screening-team">
+            <select
+              id="screening-team"
+              value={values.assignedTeam}
+              onChange={(event) => update("assignedTeam", event.target.value)}
+              className={settingsSelectClass}
+            >
+              {teamMembers.map((member) => (
+                <option key={member.id} value={member.name}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field
+            label="Çalışan sayısı"
+            htmlFor="screening-employees"
+            error={countError ?? undefined}
+          >
+            <Input
+              id="screening-employees"
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={values.employeeCount}
+              onChange={(event) => update("employeeCount", event.target.value)}
+              placeholder="0"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Süre (dk)" htmlFor="screening-duration">
+            <Input
+              id="screening-duration"
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={values.durationMinutes}
+              onChange={(event) =>
+                update("durationMinutes", event.target.value)
+              }
+              placeholder="120"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Durum" htmlFor="screening-status">
+            <select
+              id="screening-status"
+              value={values.status}
+              onChange={(event) =>
+                update("status", event.target.value as ScreeningStatus)
+              }
+              className={settingsSelectClass}
+            >
+              <option value="planlandi">Planlandı</option>
+              <option value="devam">Devam Ediyor</option>
+              <option value="tamamlandi">Tamamlandı</option>
+              <option value="iptal">İptal Edildi</option>
+            </select>
+          </Field>
+
+          <Field
+            label="Notlar"
+            htmlFor="screening-notes"
+            className="sm:col-span-2"
+          >
+            <textarea
+              id="screening-notes"
+              rows={2}
+              value={values.notes}
+              onChange={(event) => update("notes", event.target.value)}
+              placeholder="İsteğe bağlı notlar"
+              className={cn(settingsTextareaClass, "resize-none")}
+            />
+          </Field>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            className="h-10 rounded-xl px-4"
+          >
+            Vazgeç
+          </Button>
+          <Button
+            type="submit"
+            className="h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+          >
+            {isEditing ? "Değişiklikleri Kaydet" : "Taramayı Kaydet"}
+          </Button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}

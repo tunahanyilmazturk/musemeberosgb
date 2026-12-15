@@ -1,0 +1,134 @@
+import { useState } from "react";
+
+import { toast } from "sonner";
+
+import { ActivityChart } from "@/features/dashboard/components/ActivityChart";
+import { AppLayout } from "@/features/dashboard/components/AppLayout";
+import { CalendarPage } from "@/features/calendar/CalendarPage";
+import { CompaniesPage } from "@/features/companies/CompaniesPage";
+import { EquipmentPage } from "@/features/equipment/EquipmentPage";
+import { OffersPage } from "@/features/offers/OffersPage";
+import { ScreeningsPage } from "@/features/screenings/ScreeningsPage";
+import { StatisticsPage } from "@/features/statistics/StatisticsPage";
+import { TeamPage } from "@/features/team/TeamPage";
+import { TestsPage } from "@/features/tests/TestsPage";
+import { PlaceholderSection } from "@/features/dashboard/components/PlaceholderSection";
+import { SettingsPage } from "@/features/settings/SettingsPage";
+import { RiskDonut } from "@/features/dashboard/components/RiskDonut";
+import { TasksCard } from "@/features/dashboard/components/TasksCard";
+import { TeamCard } from "@/features/dashboard/components/TeamCard";
+import { WelcomeHeader } from "@/features/dashboard/components/WelcomeHeader";
+import {
+  extraTaskTitles,
+  initialTasks,
+  sections,
+  type Task,
+} from "@/features/dashboard/data/dashboard-data";
+import { readStorage, writeStorage } from "@/lib/storage";
+
+const ACTIVE_SECTION_STORAGE_KEY = "osgbhub-active-section";
+
+export function DashboardPage({
+  username,
+  onLogout,
+}: {
+  username: string;
+  onLogout: () => void;
+}) {
+  const [activeSection, setActiveSection] = useState(() => {
+    const saved = readStorage(ACTIVE_SECTION_STORAGE_KEY);
+    return sections.some((section) => section.id === saved)
+      ? (saved as string)
+      : "overview";
+  });
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+
+  function handleNavigate(id: string) {
+    setActiveSection(id);
+    writeStorage(ACTIVE_SECTION_STORAGE_KEY, id);
+  }
+
+  const active =
+    sections.find((section) => section.id === activeSection) ?? sections[0];
+
+  function toggleTask(id: number) {
+    setTasks((current) =>
+      current.map((task) =>
+        task.id === id ? { ...task, done: !task.done } : task,
+      ),
+    );
+  }
+
+  function addInspection() {
+    const title =
+      extraTaskTitles[
+        (tasks.length - initialTasks.length) % extraTaskTitles.length
+      ];
+    const newTask: Task = {
+      id: Date.now(),
+      done: false,
+      title,
+      meta: "Şube Ofisi • Planlandı",
+      when: "Planlandı",
+    };
+    setTasks((current) => [...current, newTask]);
+    toast.success("Yeni denetim oluşturuldu", {
+      description: `${title} (demo)`,
+    });
+  }
+
+  return (
+    <AppLayout
+      username={username}
+      onLogout={onLogout}
+      activeSection={activeSection}
+      onNavigate={handleNavigate}
+    >
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col px-0.5 pb-2 pt-0.5 sm:px-1.5 lg:h-full">
+        {activeSection === "overview" ? (
+          <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
+            <WelcomeHeader
+              username={username}
+              onAddInspection={addInspection}
+            />
+
+            {/* Grafik + risk dağılımı */}
+            <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3">
+              <ActivityChart />
+              <RiskDonut />
+            </div>
+
+            {/* Görevler + ekip */}
+            <div className="grid shrink-0 gap-3 xl:grid-cols-3">
+              <TasksCard tasks={tasks} onToggleTask={toggleTask} />
+              <TeamCard />
+            </div>
+          </div>
+        ) : activeSection === "companies" ? (
+          <CompaniesPage />
+        ) : activeSection === "offers" ? (
+          <OffersPage />
+        ) : activeSection === "screenings" ? (
+          <ScreeningsPage />
+        ) : activeSection === "calendar" ? (
+          <CalendarPage />
+        ) : activeSection === "team" ? (
+          <TeamPage />
+        ) : activeSection === "tests" ? (
+          <TestsPage />
+        ) : activeSection === "equipment" ? (
+          <EquipmentPage />
+        ) : activeSection === "statistics" ? (
+          <StatisticsPage />
+        ) : activeSection === "settings" ? (
+          <SettingsPage username={username} />
+        ) : (
+          <PlaceholderSection
+            section={active}
+            onBack={() => handleNavigate("overview")}
+          />
+        )}
+      </div>
+    </AppLayout>
+  );
+}

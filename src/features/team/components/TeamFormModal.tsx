@@ -1,0 +1,203 @@
+import { useState, type ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ModalShell } from "@/components/layout/ModalShell";
+import {
+  SettingsField,
+  settingsInputClass,
+  settingsSelectClass,
+} from "@/features/settings/components/SettingsControls";
+import {
+  teamRoles,
+  type TeamMember,
+  type TeamMemberStatus,
+} from "@/features/team/data/team-data";
+
+export type TeamFormValues = {
+  name: string;
+  role: string;
+  phone: string;
+  email: string;
+  branch: string;
+  status: TeamMemberStatus;
+};
+
+function Field({
+  label,
+  htmlFor,
+  error,
+  className,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  error?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <SettingsField label={label} htmlFor={htmlFor} className={className}>
+      {children}
+      {error ? (
+        <p
+          role="alert"
+          className="mt-1.5 text-xs text-red-600 dark:text-red-300"
+        >
+          {error}
+        </p>
+      ) : null}
+    </SettingsField>
+  );
+}
+
+export function TeamFormModal({
+  initialMember,
+  onClose,
+  onSave,
+}: {
+  initialMember: TeamMember | null;
+  onClose: () => void;
+  onSave: (values: TeamFormValues) => void;
+}) {
+  const [values, setValues] = useState<TeamFormValues>({
+    name: initialMember?.name ?? "",
+    role: initialMember?.role ?? teamRoles[0],
+    phone: initialMember?.phone ?? "",
+    email: initialMember?.email ?? "",
+    branch: initialMember?.branch ?? "",
+    status: initialMember?.status ?? "aktif",
+  });
+  const [nameError, setNameError] = useState<string | null>(null);
+
+  const isEditing = initialMember !== null;
+
+  function update<K extends keyof TeamFormValues>(
+    key: K,
+    value: TeamFormValues[K],
+  ) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+
+    if (values.name.trim().length < 2) {
+      setNameError("Ad Soyad gerekli (en az 2 karakter).");
+      return;
+    }
+    setNameError(null);
+
+    onSave({ ...values, name: values.name.trim() });
+  }
+
+  return (
+    <ModalShell
+      title={isEditing ? "Ekip Üyesini Düzenle" : "Yeni Ekip Üyesi"}
+      description="Ekip üyesinin bilgilerini doldurun."
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Ad Soyad"
+            htmlFor="member-name"
+            error={nameError ?? undefined}
+            className="sm:col-span-2"
+          >
+            <Input
+              id="member-name"
+              value={values.name}
+              onChange={(event) => update("name", event.target.value)}
+              placeholder="Ad Soyad"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Unvan" htmlFor="member-role">
+            <select
+              id="member-role"
+              value={values.role}
+              onChange={(event) => update("role", event.target.value)}
+              className={settingsSelectClass}
+            >
+              {teamRoles.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Durum" htmlFor="member-status">
+            <select
+              id="member-status"
+              value={values.status}
+              onChange={(event) =>
+                update("status", event.target.value as TeamMemberStatus)
+              }
+              className={settingsSelectClass}
+            >
+              <option value="aktif">Aktif</option>
+              <option value="izinli">İzinli</option>
+              <option value="pasif">Pasif</option>
+            </select>
+          </Field>
+
+          <Field label="Telefon" htmlFor="member-phone">
+            <Input
+              id="member-phone"
+              type="tel"
+              value={values.phone}
+              onChange={(event) => update("phone", event.target.value)}
+              placeholder="05__ ___ __ __"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="Şube" htmlFor="member-branch">
+            <Input
+              id="member-branch"
+              value={values.branch}
+              onChange={(event) => update("branch", event.target.value)}
+              placeholder="İstanbul"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field
+            label="E-posta"
+            htmlFor="member-email"
+            className="sm:col-span-2"
+          >
+            <Input
+              id="member-email"
+              type="email"
+              value={values.email}
+              onChange={(event) => update("email", event.target.value)}
+              placeholder="ad.soyad@osgbhub.com"
+              className={settingsInputClass}
+            />
+          </Field>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            className="h-10 rounded-xl px-4"
+          >
+            Vazgeç
+          </Button>
+          <Button
+            type="submit"
+            className="h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+          >
+            {isEditing ? "Değişiklikleri Kaydet" : "Ekip Üyesini Kaydet"}
+          </Button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}

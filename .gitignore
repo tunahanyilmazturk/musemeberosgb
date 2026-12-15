@@ -1,0 +1,22 @@
+# Bağımlılıklar
+node_modules
+
+# Build çıktısı
+dist
+dist-ssr
+
+# Ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# Loglar
+*.log
+npm-debug.log*
+
+# Editör / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.local

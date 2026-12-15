@@ -1,0 +1,116 @@
+# osgbhub — Proje Kuralları
+
+Bu dosya, bu projede çalışan herkesin (insan ve yapay zekâ) uyması gereken kalıcı kuralları içerir.
+
+## Kural 1: Ekrana sığma — scroll yok
+
+- Tüm sayfalar (giriş, dashboard ve ilerideki modüller) **mümkün olduğunca tek ekrana (100dvh) sığmalıdır.**
+- Sayfa genelinde ve ana içerik alanında **scroll kullanılmamalıdır.** İçerik taşıyorsa kartları küçült, boşlukları daralt, grafikleri esnek (`flex-1` + `min-h-0`) yap; önce yerleşimi sıkıştır.
+- Kaydırma çubuğu hiçbir yerde görünmemelidir (sayfa geçişleri ve animasyonlar sırasında da). Kaydırma işlevi gerekirse korunur ama çubuk gizlenir (`scrollbar-width: none` + webkit gizleme).
+- Masaüstü yerleşimi (`lg` ve üzeri) tam ekran ve kaydırma olmadan tasarlanmalıdır.
+- Çok kısa ekranlarda içerik asla kesilmemelidir; fiziksel olarak sığmayan durumlarda yalnızca ana içerik alanının kaydırılmasına izin verilir (istisna, normal durum değil).
+- Mobilde içerik alt alta geldiği için kaydırma kabul edilebilir; ancak mobilde de gereksiz boşluk bırakılmamalıdır.
+- Yeni bir sayfa/modül eklendiğinde şu kontroller yapılmadan iş tamamlanmış sayılmaz:
+  - `npm run build`, `npm run lint`, `npm run format:check` temiz olmalı.
+  - Tarayıcıda sayfanın kaydırma olmadan ekrana sığdığı ölçülerek doğrulanmalı.
+
+## Tasarım kuralları
+
+- Renk paleti: **nötr renkler** (neutral) + vurgu rengi olarak **mavi/lacivert** (`blue-600` → `indigo-600` gradyanı).
+- **Aydınlık ve koyu mod** birlikte desteklenmelidir; geçiş sağ üstteki butonla yapılır ve seçim `localStorage`'da (`osgbhub-theme`) saklanır.
+- Sidebar: her iki modda da yüzen dock paneli; geniş mod 240px, dock modu 96px, daraltma butonu panelin kenar çizgisinin ortasında.
+- Topbar: arka planla aynı renkte (şeffaf) olmalı; ayrı bir kart/bar gibi görünmemeli, içerikle tek parça hissi vermelidir.
+
+## Uygulama notları
+
+- Backend yoktur; uygulama frontend-only SPA'dır (Vite + React + TypeScript + Tailwind CSS v4).
+- Uygulamanın amacı **mobil sağlık taramalarının yönetimi**dir. Sidebar modülleri: Genel Bakış, Firmalar, Teklifler, Taramalar, Takvim, Ekip, Testler, Ekipmanlar, İstatistikler, Ayarlar.
+- Giriş yalnızca **kullanıcı adı + şifre** ile yapılır. Demo hesap: `demo` / `12345678`.
+- Yeni modüller feature klasörleri altında geliştirilir, mevcut kural setine (ekrana sığma, tema, renkler) uymalıdır.
+- Yeni özellik/modül eklendikçe **Ayarlar sayfası aynı adımda güncellenir**; ilgili tercihler `features/settings` altına eklenir.
+
+## Kod yapısı
+
+```text
+src/
+  main.tsx                     Uygulama girişi
+  app/
+    App.tsx                    Kök bileşen: tema sağlayıcı + oturum kapısı
+    providers/
+      ThemeProvider.tsx        Tema durumu ve sağlayıcı
+      theme-context.ts         Tema context'i ve useTheme hook'u
+  features/
+    auth/                      Giriş özelliği
+      LoginPage.tsx            Giriş sayfası yerleşimi
+      LoginFormCard.tsx        Giriş formu kartı
+      LoginPreview.tsx         Giriş sayfasındaki panel önizlemesi
+      login.schema.ts          Zod şeması ve form tipi
+      useDemoAuth.ts           Demo oturum hook'u (giriş/çıkış)
+      auth.constants.ts        Demo bilgileri ve oturum anahtarı
+    dashboard/                 Panel özelliği
+      DashboardPage.tsx        Sayfa bileşimi ve sayfa durumu
+      dashboard.styles.ts      Ortak kart/buton sınıfları
+      data/dashboard-data.ts   Menü, grafik, ekip, görev verileri ve tipler
+      components/
+        AppLayout.tsx          Kenar paneli (dock) + üst bar + içerik iskeleti
+        Sidebar.tsx            Geniş/dock yan menü içeriği
+        Topbar.tsx             Yüzen üst bar
+        WelcomeHeader.tsx      Karşılama başlığı ve aksiyonlar
+        ActivityChart.tsx      Denetim aktivitesi grafiği
+        RiskDonut.tsx          Risk dağılımı grafiği
+        TasksCard.tsx          Bugünün görevleri
+        TeamCard.tsx           Ekip durumu
+        PlaceholderSection.tsx Henüz dolmayan modüller için yer tutucu
+    companies/                   Firmalar özelliği
+      CompaniesPage.tsx          Firma listesi, filtreler ve düzenleme durumu
+      data/companies-data.ts     Firma tipleri, demo veriler ve kalıcılık
+      components/                Firma kartı, liste tablosu, form ve detay sayfası bileşenleri
+    calendar/
+      CalendarPage.tsx           Aylık takvim görünümü (taramalardan beslenir)
+    equipment/
+      EquipmentPage.tsx          Ekipman envanteri
+      data/equipment-data.ts     Cihaz tipleri, demo veriler ve kalibrasyon yardımcıları
+      components/                Ekipman formu ve detay sayfası
+    offers/
+      OffersPage.tsx             Teklif listesi ve istatistikleri
+      data/offers-data.ts        Teklif tipleri, demo veriler ve tutar hesabı
+      components/                Teklif formu, oluşturma sihirbazı ve detay sayfası
+    screenings/
+      ScreeningsPage.tsx         Tarama listesi ve istatistikleri
+      data/screenings-data.ts    Tarama tipleri, demo veriler, tamamlama akışı
+      components/                Tarama formu, oluşturma sihirbazı ve detay sayfası
+    statistics/
+      StatisticsPage.tsx         Hesaplanan grafikler ve öne çıkan firmalar
+    team/
+      TeamPage.tsx               Ekip kartları ve atanan taramalar
+      data/team-data.ts          Üye tipleri, demo veriler ve kalıcılık
+      components/                Üye kartı, form ve detay sayfası
+    tests/
+      TestsPage.tsx              Test kataloğu tablosu
+      data/tests-data.ts         Test tipleri, demo veriler ve kalıcılık
+      components/                Test formu ve detay sayfası
+    settings/                    Ayarlar özelliği (ilk detaylı sayfa)
+      SettingsPage.tsx           Ayarlar sayfası bileşimi ve sekme durumu
+      data/settings-data.ts      Ayar tipleri, varsayılanlar ve depolama yardımcıları
+      components/                Profil, görünüm, bildirim, güvenlik,
+                                 organizasyon ve veri panelleri ile kontroller
+  components/
+    ui/                        Paylaşılan UI bileşenleri (button, input, label)
+    layout/
+      BackgroundDecor.tsx      Giriş sayfası arka plan süsü
+      BrandName.tsx            İki renkli animasyonlu osgbhub logosu
+      WizardShell.tsx          Adım çubuklu oluşturma sihirbazı iskeleti
+    data-list/                   Ortak liste sistemleri (tüm modüllerde kullanılır)
+      Pagination.tsx             Sayfalama çubuğu
+      ViewToggle.tsx             Kart/liste görünüm geçişi
+      SelectionCheckbox.tsx      Seçim kutusu görseli ve düğmesi
+      BulkActionBar.tsx          Toplu işlem çubuğu (iki aşamalı silme dahil)
+      useListPagination.ts       Sayfalama hook'u
+      useSelection.ts            Toplu seçim hook'u
+  lib/
+    utils.ts                   cn (clsx + tailwind-merge)
+    storage.ts                 Güvenli localStorage yardımcıları
+```
+
+- Yeni sayfa/feature eklerken bu yapıyı takip et: sayfa bileşimi ince kalmalı, iş mantığı hook'larda, veri `data/` altında, sunum bileşenleri `components/` altında olmalıdır.
+- Bileşen dosyası tek sorumluluk taşımalı; bağlam/hook ile bileşen aynı dosyada export edilmemelidir (Fast Refresh kuralı).

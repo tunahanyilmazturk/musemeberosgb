@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scrollbar-width: none;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    overflow-x: hidden;
+    background-color: #f4f4f5;
+    color: #171717;
+  }
+
+  .dark body {
+    background-color: #09090b;
+    color: #fafafa;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* Izgara deseni: açık modda koyu çizgi, koyu modda açık çizgi */
+.login-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(23 23 23 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 23 23 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .login-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-y 7s ease-in-out -3.5s infinite;
+}
+
+/* Marka adı animasyonu: harfler sırayla belirir, "hub" gradyanı kayar */
+@keyframes brand-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brand-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.brand-letter {
+  display: inline-block;
+  opacity: 0;
+  animation-name: brand-letter-in;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.brand-hub {
+  background-image: linear-gradient(100deg, #2563eb, #6366f1, #2563eb);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: brand-letter-in, brand-gradient;
+  animation-duration: 0.5s, 3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+  animation-fill-mode: both, both;
+}
+
+.dark .brand-hub {
+  background-image: linear-gradient(100deg, #60a5fa, #818cf8, #60a5fa);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-letter,
+  .brand-hub {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Tema geçişi: yumuşak crossfade (ThemeProvider yönetir) */
+@keyframes theme-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: theme-fade-out 0.55s ease-in-out both;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  animation: theme-fade-in 0.55s ease-in-out both;
+  mix-blend-mode: normal;
+  z-index: 2;
+}
+
+/* Geçiş sırasında öğelerin kendi renk animasyonları flaşı önlemek için kapalı */
+html:active-view-transition *,
+html:active-view-transition *::before,
+html:active-view-transition *::after {
+  transition-duration: 0s !important;
+}
+
+/* View Transition desteklenmezse yumuşak renk geçişi (geçici sınıf) */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.55s ease-in-out,
+    border-color 0.55s ease-in-out,
+    color 0.55s ease-in-out,
+    fill 0.55s ease-in-out,
+    stroke 0.55s ease-in-out,
+    box-shadow 0.55s ease-in-out !important;
+}
