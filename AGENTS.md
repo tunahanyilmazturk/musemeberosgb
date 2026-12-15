@@ -82,9 +82,11 @@ src/
         steps/                   OfferCreatePage adım bileşenleri
     screenings/
       ScreeningsPage.tsx         Tarama listesi ve istatistikleri
-      data/screenings-data.ts    Tarama tipleri, demo veriler, tamamlama akışı
+      data/screenings-data.ts    Tarama tipleri, demo veriler, maliyet/geri sayım, tamamlama akışı
       components/                Tarama formu, oluşturma sihirbazı (ScreeningCreatePage)
-                                 ve detay sayfası
+                                 ve detay sayfası (ScreeningDetailPage)
+        detail/                  Detay sekmeleri: profil kartı, genel bakış, testler,
+                                 ekip & ekipman, firma, notlar
         steps/                   ScreeningCreatePage adım bileşenleri
     statistics/
       StatisticsPage.tsx         Hesaplanan grafikler ve öne çıkan firmalar
@@ -104,6 +106,8 @@ src/
                                  Teklifler, Taramalar, Ekipmanlar) ve kontroller
   components/
     ui/                        Paylaşılan UI bileşenleri (button, input, label)
+    detail/
+      detail-bits.tsx          Detay sayfaları için InfoItem, MetricCard, BreakdownRow
     layout/
       BackgroundDecor.tsx      Giriş sayfası arka plan süsü
       BrandName.tsx            İki renkli animasyonlu osgbhub logosu

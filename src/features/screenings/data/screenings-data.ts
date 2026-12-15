@@ -267,6 +267,61 @@ export function formatScreeningDate(iso: string) {
   return `${String(date.getDate()).padStart(2, "0")} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+export type ScreeningCostSummary = {
+  testCount: number;
+  totalQty: number;
+  total: number;
+  unitPrice: number;
+};
+
+export function screeningTestCosts(
+  screening: Pick<Screening, "tests" | "testItems" | "employeeCount">,
+): ScreeningCostSummary {
+  const items = screening.testItems ?? [];
+  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+  const total = items.reduce((sum, item) => sum + item.qty * item.price, 0);
+  const testCount =
+    items.length > 0 ? items.length : (screening.tests ?? []).length;
+  const unitPrice =
+    screening.employeeCount > 0
+      ? Math.round((total / screening.employeeCount) * 100) / 100
+      : total;
+  return { testCount, totalQty, total, unitPrice };
+}
+
+export function screeningCountdown(
+  dateIso: string,
+  status: ScreeningStatus,
+  today = new Date(),
+): {
+  tone: "done" | "cancelled" | "upcoming" | "today" | "overdue";
+  label: string;
+} | null {
+  if (status === "tamamlandi") {
+    return { tone: "done", label: "Tamamlandı" };
+  }
+  if (status === "iptal") {
+    return { tone: "cancelled", label: "İptal edildi" };
+  }
+  const target = new Date(`${dateIso}T00:00:00`);
+  if (Number.isNaN(target.getTime())) {
+    return null;
+  }
+  const start = new Date(today);
+  start.setHours(0, 0, 0, 0);
+  const days = Math.round((target.getTime() - start.getTime()) / 86_400_000);
+  if (days === 0) {
+    return { tone: "today", label: "Bugün" };
+  }
+  if (days === 1) {
+    return { tone: "upcoming", label: "Yarın" };
+  }
+  if (days > 1) {
+    return { tone: "upcoming", label: `${days} gün kaldı` };
+  }
+  return { tone: "overdue", label: `${Math.abs(days)} gün gecikti` };
+}
+
 export function completeScreening(
   screenings: Screening[],
   screening: Screening,

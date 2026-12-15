@@ -283,6 +283,14 @@ export function ScreeningsPage() {
         onEdit={openEdit}
         onComplete={handleComplete}
         onDelete={handleDelete}
+        onUpdate={(updated) => {
+          const next = screenings.map((item) =>
+            item.id === updated.id ? updated : item,
+          );
+          setScreenings(next);
+          saveScreenings(next);
+          setSelectedScreening(updated);
+        }}
       />
     );
   }
