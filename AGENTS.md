@@ -64,7 +64,8 @@ src/
     companies/                   Firmalar özelliği
       CompaniesPage.tsx          Firma listesi, filtreler ve düzenleme durumu
       data/companies-data.ts     Firma tipleri, demo veriler ve kalıcılık
-      components/                Firma kartı, liste tablosu, form ve detay sayfası bileşenleri
+      components/                Firma kartı, liste tablosu, form, CompanyLogo
+                                 ve detay sayfası bileşenleri
     calendar/
       CalendarPage.tsx           Aylık takvim görünümü (taramalardan beslenir)
     equipment/
@@ -73,13 +74,18 @@ src/
       components/                Ekipman formu ve detay sayfası
     offers/
       OffersPage.tsx             Teklif listesi ve istatistikleri
-      data/offers-data.ts        Teklif tipleri, demo veriler ve tutar hesabı
+      data/offers-data.ts        Teklif tipleri, demo veriler, tutar/koşul/başlık hesabı
       data/cover-templates-data.ts Önyazı şablonları, yer tutucular ve metin üretimi
-      components/                Teklif formu, oluşturma sihirbazı, detay sayfası, şablon yöneticisi ve PDF üretimi
+      components/                Teklif formu, oluşturma sihirbazı, detay sayfası,
+                                 şablon yöneticisi (CoverTemplateManager), PDF üretimi
+                                 (offer-pdf.ts) ve PDF önizlemesi (OfferPdfPreview)
+        steps/                   OfferCreatePage adım bileşenleri
     screenings/
       ScreeningsPage.tsx         Tarama listesi ve istatistikleri
       data/screenings-data.ts    Tarama tipleri, demo veriler, tamamlama akışı
-      components/                Tarama formu, oluşturma sihirbazı ve detay sayfası
+      components/                Tarama formu, oluşturma sihirbazı (ScreeningCreatePage)
+                                 ve detay sayfası
+        steps/                   ScreeningCreatePage adım bileşenleri
     statistics/
       StatisticsPage.tsx         Hesaplanan grafikler ve öne çıkan firmalar
     team/
@@ -93,14 +99,17 @@ src/
     settings/                    Ayarlar özelliği (ilk detaylı sayfa)
       SettingsPage.tsx           Ayarlar sayfası bileşimi ve sekme durumu
       data/settings-data.ts      Ayar tipleri, varsayılanlar ve depolama yardımcıları
-      components/                Profil, görünüm, bildirim, güvenlik,
-                                 organizasyon ve veri panelleri ile kontroller
+      components/                Profil, görünüm, bildirim, güvenlik, organizasyon,
+                                 veri panelleri; modül ayar panelleri (Firmalar,
+                                 Teklifler, Taramalar, Ekipmanlar) ve kontroller
   components/
     ui/                        Paylaşılan UI bileşenleri (button, input, label)
     layout/
       BackgroundDecor.tsx      Giriş sayfası arka plan süsü
       BrandName.tsx            İki renkli animasyonlu osgbhub logosu
       WizardShell.tsx          Adım çubuklu oluşturma sihirbazı iskeleti
+      ModalShell.tsx           Başlık/açıklamalı ortak modal kabuğu
+      FormField.tsx            Sihirbazlarda ortak etiketli alan ve özet satırı
     data-list/                   Ortak liste sistemleri (tüm modüllerde kullanılır)
       Pagination.tsx             Sayfalama çubuğu
       ViewToggle.tsx             Kart/liste görünüm geçişi
@@ -110,8 +119,31 @@ src/
       useSelection.ts            Toplu seçim hook'u
   lib/
     utils.ts                   cn (clsx + tailwind-merge)
-    storage.ts                 Güvenli localStorage yardımcıları
+    format.ts                  Tarih (tr-TR) ve para birimi biçimlendirme yardımcıları
+    storage.ts                 Güvenli localStorage yardımcıları + migrateStorageKey
 ```
 
 - Yeni sayfa/feature eklerken bu yapıyı takip et: sayfa bileşimi ince kalmalı, iş mantığı hook'larda, veri `data/` altında, sunum bileşenleri `components/` altında olmalıdır.
 - Bileşen dosyası tek sorumluluk taşımalı; bağlam/hook ile bileşen aynı dosyada export edilmemelidir (Fast Refresh kuralı).
+- Oluşturma sihirbazları (`OfferCreatePage`, `ScreeningCreatePage`) durum ve olay işleyicilerini sayfada tutar; adım görünümleri `components/steps/*` altında ayrı dosyalardadır. Ortak form alanı ve özet satırı `src/components/layout/FormField.tsx` içindedir.
+- Modül sayfaları `DashboardPage.tsx` içinde `React.lazy` ile ayrı parçalar hâlinde yüklenir; ağır bağımlılıklar (ör. PDF üretimi) dinamik `import` ile yüklenmelidir.
+- Testler Vitest + Testing Library ile `*.test.ts(x)` dosyalarında yazılır; `npm run test:run`, `npm run test:coverage` ile çalıştırılır.
+
+## Depolama anahtarları (`localStorage`)
+
+| Anahtar                                                                                                                    | Modül                                                     |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `osgbhub-companies-v3`                                                                                                     | Firmalar (v2'den `migrateStorageKey` ile taşınır)         |
+| `osgbhub-equipment-v3`                                                                                                     | Ekipmanlar (v2 ve v1'den taşınır)                         |
+| `osgbhub-offers-v2`                                                                                                        | Teklifler (v1'den taşınır)                                |
+| `osgbhub-cover-templates-v2`                                                                                               | Önyazı şablonları (v1 özel şablonları korunur)            |
+| `osgbhub-screenings-v2`                                                                                                    | Taramalar (v1'den taşınır)                                |
+| `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                     |
+| `osgbhub-tests-v2`                                                                                                         | Testler                                                   |
+| `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                         |
+| `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                            |
+| `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                     |
+| `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                   |
+| `osgbhub-offer-pdf-preview`, `osgbhub-offer-pdf-name`                                                                      | Teklif PDF önizleme sayfası (`#/offer-pdf`) geçici verisi |
+
+- Bir anahtarın sürümü artırıldığında eski kayıtlar `migrateStorageKey(eskiAnahtar, yeniAnahtar)` ile yükleyicinin başında taşınmalıdır.

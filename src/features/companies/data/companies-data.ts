@@ -1,4 +1,4 @@
-import { readStorage, writeStorage } from "@/lib/storage";
+import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const COMPANIES_STORAGE_KEY = "osgbhub-companies-v3";
 
@@ -300,6 +300,7 @@ export function coveragePercent(
 
 export function loadCompanies(): Company[] {
   try {
+    migrateStorageKey("osgbhub-companies-v2", COMPANIES_STORAGE_KEY);
     const raw = readStorage(COMPANIES_STORAGE_KEY);
     if (!raw) {
       return demoCompanies;

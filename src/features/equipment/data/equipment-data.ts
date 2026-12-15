@@ -1,5 +1,5 @@
 import { formatDateTr } from "@/lib/format";
-import { readStorage, writeStorage } from "@/lib/storage";
+import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const EQUIPMENT_STORAGE_KEY = "osgbhub-equipment-v3";
 
@@ -163,6 +163,8 @@ export const demoEquipment: Equipment[] = [
 
 export function loadEquipment(): Equipment[] {
   try {
+    migrateStorageKey("osgbhub-equipment-v2", EQUIPMENT_STORAGE_KEY);
+    migrateStorageKey("osgbhub-equipment-v1", EQUIPMENT_STORAGE_KEY);
     const raw = readStorage(EQUIPMENT_STORAGE_KEY);
     if (!raw) {
       return demoEquipment;

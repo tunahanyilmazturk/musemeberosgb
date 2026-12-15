@@ -2,7 +2,7 @@ import {
   loadCompanies,
   saveCompanies,
 } from "@/features/companies/data/companies-data";
-import { readStorage, writeStorage } from "@/lib/storage";
+import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v2";
 
@@ -228,6 +228,7 @@ export const demoScreenings: Screening[] = [
 
 export function loadScreenings(): Screening[] {
   try {
+    migrateStorageKey("osgbhub-screenings-v1", SCREENINGS_STORAGE_KEY);
     const raw = readStorage(SCREENINGS_STORAGE_KEY);
     if (!raw) {
       return demoScreenings;

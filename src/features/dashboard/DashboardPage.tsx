@@ -1,19 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import { toast } from "sonner";
 
 import { ActivityChart } from "@/features/dashboard/components/ActivityChart";
 import { AppLayout } from "@/features/dashboard/components/AppLayout";
-import { CalendarPage } from "@/features/calendar/CalendarPage";
-import { CompaniesPage } from "@/features/companies/CompaniesPage";
-import { EquipmentPage } from "@/features/equipment/EquipmentPage";
-import { OffersPage } from "@/features/offers/OffersPage";
-import { ScreeningsPage } from "@/features/screenings/ScreeningsPage";
-import { StatisticsPage } from "@/features/statistics/StatisticsPage";
-import { TeamPage } from "@/features/team/TeamPage";
-import { TestsPage } from "@/features/tests/TestsPage";
 import { PlaceholderSection } from "@/features/dashboard/components/PlaceholderSection";
-import { SettingsPage } from "@/features/settings/SettingsPage";
 import { RiskDonut } from "@/features/dashboard/components/RiskDonut";
 import { TasksCard } from "@/features/dashboard/components/TasksCard";
 import { TeamCard } from "@/features/dashboard/components/TeamCard";
@@ -27,6 +18,62 @@ import {
 import { readStorage, writeStorage } from "@/lib/storage";
 
 const ACTIVE_SECTION_STORAGE_KEY = "osgbhub-active-section";
+
+const CalendarPage = lazy(() =>
+  import("@/features/calendar/CalendarPage").then((m) => ({
+    default: m.CalendarPage,
+  })),
+);
+const CompaniesPage = lazy(() =>
+  import("@/features/companies/CompaniesPage").then((m) => ({
+    default: m.CompaniesPage,
+  })),
+);
+const EquipmentPage = lazy(() =>
+  import("@/features/equipment/EquipmentPage").then((m) => ({
+    default: m.EquipmentPage,
+  })),
+);
+const OffersPage = lazy(() =>
+  import("@/features/offers/OffersPage").then((m) => ({
+    default: m.OffersPage,
+  })),
+);
+const ScreeningsPage = lazy(() =>
+  import("@/features/screenings/ScreeningsPage").then((m) => ({
+    default: m.ScreeningsPage,
+  })),
+);
+const StatisticsPage = lazy(() =>
+  import("@/features/statistics/StatisticsPage").then((m) => ({
+    default: m.StatisticsPage,
+  })),
+);
+const TeamPage = lazy(() =>
+  import("@/features/team/TeamPage").then((m) => ({ default: m.TeamPage })),
+);
+const TestsPage = lazy(() =>
+  import("@/features/tests/TestsPage").then((m) => ({
+    default: m.TestsPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import("@/features/settings/SettingsPage").then((m) => ({
+    default: m.SettingsPage,
+  })),
+);
+
+function SectionFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Sayfa yükleniyor"
+      className="flex flex-1 items-center justify-center py-16"
+    >
+      <span className="size-6 animate-spin rounded-full border-2 border-neutral-400/40 border-t-blue-600 dark:border-white/15 dark:border-t-blue-400" />
+    </div>
+  );
+}
 
 export function DashboardPage({
   username,
@@ -85,49 +132,53 @@ export function DashboardPage({
       onNavigate={handleNavigate}
     >
       <div className="flex w-full flex-col px-1 pb-1.5 pt-0.5 lg:h-full">
-        {activeSection === "overview" ? (
-          <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-            <WelcomeHeader
-              username={username}
-              onAddInspection={addInspection}
-            />
+        <Suspense fallback={<SectionFallback />}>
+          <div className="contents">
+            {activeSection === "overview" ? (
+              <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
+                <WelcomeHeader
+                  username={username}
+                  onAddInspection={addInspection}
+                />
 
-            {/* Grafik + risk dağılımı */}
-            <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3">
-              <ActivityChart />
-              <RiskDonut />
-            </div>
+                {/* Grafik + risk dağılımı */}
+                <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3">
+                  <ActivityChart />
+                  <RiskDonut />
+                </div>
 
-            {/* Görevler + ekip */}
-            <div className="grid shrink-0 gap-3 xl:grid-cols-3">
-              <TasksCard tasks={tasks} onToggleTask={toggleTask} />
-              <TeamCard />
-            </div>
+                {/* Görevler + ekip */}
+                <div className="grid shrink-0 gap-3 xl:grid-cols-3">
+                  <TasksCard tasks={tasks} onToggleTask={toggleTask} />
+                  <TeamCard />
+                </div>
+              </div>
+            ) : activeSection === "companies" ? (
+              <CompaniesPage />
+            ) : activeSection === "offers" ? (
+              <OffersPage />
+            ) : activeSection === "screenings" ? (
+              <ScreeningsPage />
+            ) : activeSection === "calendar" ? (
+              <CalendarPage />
+            ) : activeSection === "team" ? (
+              <TeamPage />
+            ) : activeSection === "tests" ? (
+              <TestsPage />
+            ) : activeSection === "equipment" ? (
+              <EquipmentPage />
+            ) : activeSection === "statistics" ? (
+              <StatisticsPage />
+            ) : activeSection === "settings" ? (
+              <SettingsPage username={username} />
+            ) : (
+              <PlaceholderSection
+                section={active}
+                onBack={() => handleNavigate("overview")}
+              />
+            )}
           </div>
-        ) : activeSection === "companies" ? (
-          <CompaniesPage />
-        ) : activeSection === "offers" ? (
-          <OffersPage />
-        ) : activeSection === "screenings" ? (
-          <ScreeningsPage />
-        ) : activeSection === "calendar" ? (
-          <CalendarPage />
-        ) : activeSection === "team" ? (
-          <TeamPage />
-        ) : activeSection === "tests" ? (
-          <TestsPage />
-        ) : activeSection === "equipment" ? (
-          <EquipmentPage />
-        ) : activeSection === "statistics" ? (
-          <StatisticsPage />
-        ) : activeSection === "settings" ? (
-          <SettingsPage username={username} />
-        ) : (
-          <PlaceholderSection
-            section={active}
-            onBack={() => handleNavigate("overview")}
-          />
-        )}
+        </Suspense>
       </div>
     </AppLayout>
   );

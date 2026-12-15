@@ -1,4 +1,4 @@
-import { readStorage, writeStorage } from "@/lib/storage";
+import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const TEAM_STORAGE_KEY = "osgbhub-team-v2";
 
@@ -124,6 +124,7 @@ export const demoTeam: TeamMember[] = [
 
 export function loadTeam(): TeamMember[] {
   try {
+    migrateStorageKey("osgbhub-team-v1", TEAM_STORAGE_KEY);
     const raw = readStorage(TEAM_STORAGE_KEY);
     if (!raw) {
       return demoTeam;

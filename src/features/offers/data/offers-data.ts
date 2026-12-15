@@ -1,5 +1,5 @@
 import { formatDateTr, formatMoney } from "@/lib/format";
-import { readStorage, writeStorage } from "@/lib/storage";
+import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const OFFERS_STORAGE_KEY = "osgbhub-offers-v2";
 
@@ -100,6 +100,109 @@ export function enabledOfferConditions(offer: {
   return (offer.conditions ?? []).filter(
     (condition) => condition.enabled && condition.text.trim(),
   );
+}
+
+export type OfferConditionContext = {
+  companyName: string;
+  offerType: OfferType;
+  employeeCount: number;
+  packageName: string;
+  tests: string[];
+  offerDate: string;
+  validUntil: string;
+  paymentDays: string;
+  unitPrice: number;
+  vatRate: number;
+  subtotal: number;
+  grandTotal: number;
+  discountText?: string;
+  currency: string;
+};
+
+export function buildOfferConditions(
+  ctx: OfferConditionContext,
+): OfferCondition[] {
+  const company = ctx.companyName.trim() || "İlgili firma";
+  const typePhrase =
+    ctx.offerType === "ise-giris" ? "İşe Giriş Muayenesi" : "Periyodik Muayene";
+  const employeeText =
+    ctx.employeeCount > 0
+      ? `${ctx.employeeCount.toLocaleString("tr-TR")} çalışan`
+      : "çalışanlar";
+  const scopeText =
+    ctx.tests.length > 0
+      ? ctx.tests.length <= 3
+        ? ctx.tests.join(", ")
+        : `${ctx.tests.slice(0, 3).join(", ")} ve ${ctx.tests.length - 3} ek test`
+      : ctx.packageName;
+  const offerDateText = formatDateTr(ctx.offerDate) || "teklif tarihi";
+  const validUntilText = formatDateTr(ctx.validUntil) || "belirtilecek tarih";
+
+  const conditions: OfferCondition[] = [
+    {
+      id: "kapsam",
+      enabled: true,
+      text: `Bu teklif, ${company} bünyesinde ${employeeText} için ${typePhrase} kapsamında ${scopeText} hizmetlerini kapsar.`,
+    },
+    {
+      id: "gecerlilik",
+      enabled: true,
+      text: `Teklifimiz ${offerDateText} tarihinde düzenlenmiş olup ${validUntilText} tarihine kadar geçerlidir.`,
+    },
+    {
+      id: "odeme",
+      enabled: true,
+      text: `Ödeme koşulları ${ctx.paymentDays} gün vadeli olup fatura, hizmetin tamamlanmasının ardından düzenlenir.`,
+    },
+    {
+      id: "fiyat",
+      enabled: true,
+      text:
+        ctx.unitPrice > 0
+          ? `Birim fiyat ${formatMoney(ctx.unitPrice, ctx.currency)} olup KDV (%${ctx.vatRate}) hariçtir; ara toplam ${formatMoney(ctx.subtotal, ctx.currency)}, KDV dahil genel toplam ${formatMoney(ctx.grandTotal, ctx.currency)} olarak hesaplanmıştır.`
+          : `Birim fiyat, seçilen test ve hizmetlere göre hesaplanır; KDV oranı %${ctx.vatRate} olarak uygulanır.`,
+    },
+  ];
+
+  if (ctx.discountText) {
+    conditions.push({
+      id: "indirim",
+      enabled: true,
+      text: `Teklif tutarına ${ctx.discountText} indirim uygulanmış olup fiyatlar indirimli tutarlar üzerinden hesaplanmıştır.`,
+    });
+  }
+
+  conditions.push(
+    {
+      id: "planlama",
+      enabled: true,
+      text: "Tarama tarihi ve vardiya düzeni, taraflarca birlikte belirlenecek programa göre uygulanır; program değişiklikleri önceden bildirilir.",
+    },
+    {
+      id: "raporlama",
+      enabled: true,
+      text: "Muayene ve test sonuçları yetkili sağlık ekibimizce değerlendirilir; toplu sonuç raporu ve gerekli bilgilendirmeler işveren ile paylaşılır.",
+    },
+    {
+      id: "gizlilik",
+      enabled: true,
+      text: "Çalışanlara ait kişisel sağlık verileri KVKK ve ilgili mevzuat kapsamında gizli tutulur; sonuçlar yalnızca gerekli kişilerle paylaşılır.",
+    },
+  );
+
+  return conditions;
+}
+
+export function buildAutoOfferTitle(
+  companyName: string,
+  offerType: OfferType,
+  offerDate: string,
+) {
+  if (!companyName) {
+    return "";
+  }
+  const datePart = offerDate ? ` (${formatDateTr(offerDate)})` : "";
+  return `${companyName} ${offerTypeLabels[offerType]} Teklifi${datePart}`;
 }
 
 function withDemoTexts(offer: Offer): Offer {
@@ -400,6 +503,7 @@ export const demoOffers: Offer[] = rawDemoOffers.map(withDemoTexts);
 
 export function loadOffers(): Offer[] {
   try {
+    migrateStorageKey("osgbhub-offers-v1", OFFERS_STORAGE_KEY);
     const raw = readStorage(OFFERS_STORAGE_KEY);
     if (!raw) {
       return demoOffers;
