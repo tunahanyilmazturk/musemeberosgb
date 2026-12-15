@@ -83,8 +83,9 @@ src/
     screenings/
       ScreeningsPage.tsx         Tarama listesi ve istatistikleri
       data/screenings-data.ts    Tarama tipleri, demo veriler, maliyet/geri sayım, tamamlama akışı
-      components/                Tarama formu, oluşturma sihirbazı (ScreeningCreatePage)
-                                 ve detay sayfası (ScreeningDetailPage)
+      components/                Tarama formu, oluşturma sihirbazı (ScreeningCreatePage),
+                                 detay sayfası (ScreeningDetailPage) ve PDF üretimi
+                                 (screening-pdf.ts) + PDF önizlemesi (ScreeningPdfPreview)
         detail/                  Detay sekmeleri: profil kartı, genel bakış, testler,
                                  ekip & ekipman, firma, notlar
         steps/                   ScreeningCreatePage adım bileşenleri
@@ -135,19 +136,20 @@ src/
 
 ## Depolama anahtarları (`localStorage`)
 
-| Anahtar                                                                                                                    | Modül                                                     |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `osgbhub-companies-v3`                                                                                                     | Firmalar (v2'den `migrateStorageKey` ile taşınır)         |
-| `osgbhub-equipment-v3`                                                                                                     | Ekipmanlar (v2 ve v1'den taşınır)                         |
-| `osgbhub-offers-v2`                                                                                                        | Teklifler (v1'den taşınır)                                |
-| `osgbhub-cover-templates-v2`                                                                                               | Önyazı şablonları (v1 özel şablonları korunur)            |
-| `osgbhub-screenings-v2`                                                                                                    | Taramalar (v1'den taşınır)                                |
-| `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                     |
-| `osgbhub-tests-v2`                                                                                                         | Testler                                                   |
-| `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                         |
-| `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                            |
-| `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                     |
-| `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                   |
-| `osgbhub-offer-pdf-preview`, `osgbhub-offer-pdf-name`                                                                      | Teklif PDF önizleme sayfası (`#/offer-pdf`) geçici verisi |
+| Anahtar                                                                                                                    | Modül                                                         |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `osgbhub-companies-v3`                                                                                                     | Firmalar (v2'den `migrateStorageKey` ile taşınır)             |
+| `osgbhub-equipment-v3`                                                                                                     | Ekipmanlar (v2 ve v1'den taşınır)                             |
+| `osgbhub-offers-v2`                                                                                                        | Teklifler (v1'den taşınır)                                    |
+| `osgbhub-cover-templates-v2`                                                                                               | Önyazı şablonları (v1 özel şablonları korunur)                |
+| `osgbhub-screenings-v2`                                                                                                    | Taramalar (v1'den taşınır)                                    |
+| `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                         |
+| `osgbhub-tests-v2`                                                                                                         | Testler                                                       |
+| `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                             |
+| `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
+| `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
+| `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                       |
+| `osgbhub-offer-pdf-preview`, `osgbhub-offer-pdf-name`                                                                      | Teklif PDF önizleme sayfası (`#/offer-pdf`) geçici verisi     |
+| `osgbhub-screening-pdf-preview`, `osgbhub-screening-pdf-name`                                                              | Tarama PDF önizleme sayfası (`#/screening-pdf`) geçici verisi |
 
 - Bir anahtarın sürümü artırıldığında eski kayıtlar `migrateStorageKey(eskiAnahtar, yeniAnahtar)` ile yükleyicinin başında taşınmalıdır.

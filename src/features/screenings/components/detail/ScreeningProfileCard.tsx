@@ -2,6 +2,8 @@ import {
   ArrowLeft,
   CalendarDays,
   Check,
+  Download,
+  Eye,
   Pencil,
   TrendingUp,
 } from "lucide-react";
@@ -26,6 +28,9 @@ export function ScreeningProfileCard({
   onEdit,
   onComplete,
   onDelete,
+  onOpenPdf,
+  onDownloadPdf,
+  pdfBusy,
   confirmDelete,
 }: {
   screening: Screening;
@@ -34,6 +39,9 @@ export function ScreeningProfileCard({
   onEdit: (screening: Screening) => void;
   onComplete: (screening: Screening) => void;
   onDelete: () => void;
+  onOpenPdf: () => void;
+  onDownloadPdf: () => void;
+  pdfBusy: boolean;
   confirmDelete: boolean;
 }) {
   const meta = screeningStatusMeta[screening.status];
@@ -133,6 +141,27 @@ export function ScreeningProfileCard({
       </div>
 
       <div className="mt-3 flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            onClick={onOpenPdf}
+            disabled={pdfBusy}
+            className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-2 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
+          >
+            <Eye />
+            {pdfBusy ? "Hazırlanıyor" : "PDF Gör"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onDownloadPdf}
+            disabled={pdfBusy}
+            className="h-9 rounded-xl px-2 disabled:opacity-50"
+          >
+            <Download />
+            {pdfBusy ? "Hazırlanıyor" : "PDF İndir"}
+          </Button>
+        </div>
         {canComplete ? (
           <Button
             type="button"

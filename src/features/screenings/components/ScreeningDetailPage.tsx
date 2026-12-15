@@ -7,8 +7,13 @@ import {
   NotebookPen,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { loadCompanies } from "@/features/companies/data/companies-data";
+import {
+  downloadScreeningPdf,
+  openScreeningPdf,
+} from "@/features/screenings/components/screening-pdf";
 import { ScreeningCompanyTab } from "@/features/screenings/components/detail/ScreeningCompanyTab";
 import { ScreeningNotesTab } from "@/features/screenings/components/detail/ScreeningNotesTab";
 import { ScreeningOverviewTab } from "@/features/screenings/components/detail/ScreeningOverviewTab";
@@ -39,6 +44,7 @@ export function ScreeningDetailPage({
   onUpdate?: (screening: Screening) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>("genel");
   const [companies] = useState(loadCompanies);
 
@@ -49,6 +55,28 @@ export function ScreeningDetailPage({
     null;
   const teamCount = (screening.teamMembers ?? []).length;
   const equipmentCount = (screening.equipmentNames ?? []).length;
+
+  async function handleOpenPdf() {
+    try {
+      setPdfBusy(true);
+      await openScreeningPdf(screening);
+    } catch {
+      toast.error("PDF oluşturulamadı");
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
+  async function handleDownloadPdf() {
+    try {
+      setPdfBusy(true);
+      await downloadScreeningPdf(screening);
+    } catch {
+      toast.error("PDF oluşturulamadı");
+    } finally {
+      setPdfBusy(false);
+    }
+  }
 
   function handleDelete() {
     if (!confirmDelete) {
@@ -96,6 +124,9 @@ export function ScreeningDetailPage({
           onEdit={onEdit}
           onComplete={onComplete}
           onDelete={handleDelete}
+          onOpenPdf={() => void handleOpenPdf()}
+          onDownloadPdf={() => void handleDownloadPdf()}
+          pdfBusy={pdfBusy}
           confirmDelete={confirmDelete}
         />
 

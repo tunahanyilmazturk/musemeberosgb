@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
 
-import { CalendarDays, Eye, Pencil, Plus, Search } from "lucide-react";
+import {
+  CalendarDays,
+  Download,
+  Eye,
+  FileDown,
+  Pencil,
+  Plus,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -21,6 +29,10 @@ import { loadCompanies } from "@/features/companies/data/companies-data";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import { ScreeningCard } from "@/features/screenings/components/ScreeningCard";
 import { ScreeningCreatePage } from "@/features/screenings/components/ScreeningCreatePage";
+import {
+  downloadScreeningPdf,
+  openScreeningPdf,
+} from "@/features/screenings/components/screening-pdf";
 import { ScreeningDetailPage } from "@/features/screenings/components/ScreeningDetailPage";
 import { ScreeningFormModal } from "@/features/screenings/components/ScreeningFormModal";
 import {
@@ -252,6 +264,22 @@ export function ScreeningsPage() {
         ? `${screening.companyName} firma kapsamı güncellendi.`
         : `${screening.companyName} taraması tamamlandı olarak işaretlendi.`,
     });
+  }
+
+  async function handleOpenPdf(screening: Screening) {
+    try {
+      await openScreeningPdf(screening);
+    } catch {
+      toast.error("PDF oluşturulamadı");
+    }
+  }
+
+  async function handleDownloadPdf(screening: Screening) {
+    try {
+      await downloadScreeningPdf(screening);
+    } catch {
+      toast.error("PDF oluşturulamadı");
+    }
   }
 
   function openEdit(screening: Screening) {
@@ -534,6 +562,24 @@ export function ScreeningsPage() {
                             </button>
                             <button
                               type="button"
+                              onClick={() => void handleOpenPdf(screening)}
+                              aria-label="PDF görüntüle"
+                              title="PDF görüntüle"
+                              className={rowActionClass}
+                            >
+                              <FileDown className="size-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDownloadPdf(screening)}
+                              aria-label="PDF indir"
+                              title="PDF indir"
+                              className={rowActionClass}
+                            >
+                              <Download className="size-4" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openEdit(screening)}
                               aria-label="Taramayı düzenle"
                               title="Düzenle"
@@ -559,6 +605,7 @@ export function ScreeningsPage() {
                   onToggleSelect={toggleSelect}
                   onView={setSelectedScreening}
                   onEdit={openEdit}
+                  onPdf={(screening) => void handleOpenPdf(screening)}
                 />
               ))}
             </div>

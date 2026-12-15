@@ -1,4 +1,4 @@
-import { Clock, MapPin, Pencil, Users } from "lucide-react";
+import { Clock, FileDown, MapPin, Pencil, Users } from "lucide-react";
 
 import { SelectionCheckbox } from "@/components/data-list/SelectionCheckbox";
 import { Button } from "@/components/ui/button";
@@ -15,12 +15,14 @@ export function ScreeningCard({
   onToggleSelect,
   onView,
   onEdit,
+  onPdf,
 }: {
   screening: Screening;
   selected?: boolean;
   onToggleSelect?: (screening: Screening) => void;
   onView: (screening: Screening) => void;
   onEdit: (screening: Screening) => void;
+  onPdf?: (screening: Screening) => void;
 }) {
   const meta = screeningStatusMeta[screening.status];
   const date = new Date(`${screening.date}T00:00:00`);
@@ -108,6 +110,17 @@ export function ScreeningCard({
         >
           Görüntüle
         </Button>
+        {onPdf ? (
+          <button
+            type="button"
+            onClick={() => onPdf(screening)}
+            aria-label="PDF görüntüle"
+            title="PDF görüntüle"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300"
+          >
+            <FileDown className="size-4" />
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => onEdit(screening)}
