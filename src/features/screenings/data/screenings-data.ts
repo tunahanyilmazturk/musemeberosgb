@@ -8,12 +8,11 @@ export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v2";
 
 export type ScreeningStatus = "planlandi" | "devam" | "tamamlandi" | "iptal";
 
-export type ScreeningType = "ise-giris" | "periyodik" | "genel";
+export type ScreeningType = "ise-giris" | "periyodik";
 
 export const screeningTypeLabels: Record<ScreeningType, string> = {
   "ise-giris": "İşe Giriş",
   periyodik: "Periyodik Muayene",
-  genel: "Genel Sağlık Taraması",
 };
 
 export type ScreeningTestItem = {
@@ -35,6 +34,8 @@ export type Screening = {
   equipmentNames?: string[];
   date: string;
   time: string;
+  endDate?: string;
+  endTime?: string;
   location: string;
   employeeCount: number;
   assignedTeam: string;
@@ -226,17 +227,203 @@ export const demoScreenings: Screening[] = [
   },
 ];
 
+function isoOf(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function hhmmOf(date: Date) {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+function parseSchedule(date: string, time: string) {
+  if (!date || !time) {
+    return null;
+  }
+  const parsed = new Date(`${date}T${time}:00`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function scheduleEnd(
+  date: string,
+  time: string,
+  minutes: number,
+): { endDate: string; endTime: string } {
+  const start = parseSchedule(date, time);
+  if (!start || !Number.isFinite(minutes)) {
+    return { endDate: date, endTime: time };
+  }
+  const end = new Date(start.getTime() + Math.max(0, minutes) * 60_000);
+  return { endDate: isoOf(end), endTime: hhmmOf(end) };
+}
+
+export function scheduleDurationMinutes(
+  date: string,
+  time: string,
+  endDate: string,
+  endTime: string,
+): number {
+  const start = parseSchedule(date, time);
+  const end = parseSchedule(endDate, endTime);
+  if (!start || !end) {
+    return 0;
+  }
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 60_000));
+}
+
+export function formatDurationMinutes(minutes: number): string {
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    return "—";
+  }
+  const totalHours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  if (days > 0) {
+    return `${days} gün${hours > 0 ? ` ${hours} sa` : ""}`;
+  }
+  if (totalHours === 0) {
+    return `${rest} dk`;
+  }
+  return rest === 0 ? `${totalHours} sa` : `${totalHours} sa ${rest} dk`;
+}
+
+export function screeningEnd(
+  screening: Pick<
+    Screening,
+    "date" | "time" | "endDate" | "endTime" | "durationMinutes"
+  >,
+): { endDate: string; endTime: string } {
+  if (screening.endDate && screening.endTime) {
+    return { endDate: screening.endDate, endTime: screening.endTime };
+  }
+  return scheduleEnd(screening.date, screening.time, screening.durationMinutes);
+}
+
+export function formatTimeRange(
+  date: string,
+  time: string,
+  endDate: string,
+  endTime: string,
+): string {
+  if (!date || !time) {
+    return "—";
+  }
+  const minutes = scheduleDurationMinutes(
+    date,
+    time,
+    endDate || date,
+    endTime || time,
+  );
+  if (minutes <= 0) {
+    return `${time} • —`;
+  }
+  const sameDay = endDate === date || endDate === "";
+  if (sameDay) {
+    return `${time} – ${endTime} • ${formatDurationMinutes(minutes)}`;
+  }
+  return `${formatScreeningDate(date)} ${time} – ${formatScreeningDate(endDate)} ${endTime} • ${formatDurationMinutes(minutes)}`;
+}
+
+export function screeningScheduleLabel(
+  screening: Pick<
+    Screening,
+    "date" | "time" | "endDate" | "endTime" | "durationMinutes"
+  >,
+): {
+  dateLabel: string;
+  timeLabel: string;
+  durationLabel: string;
+  multiDay: boolean;
+  endDate: string;
+  endTime: string;
+} {
+  const end = screeningEnd(screening);
+  const minutes =
+    scheduleDurationMinutes(
+      screening.date,
+      screening.time,
+      end.endDate,
+      end.endTime,
+    ) || screening.durationMinutes;
+  const multiDay = end.endDate !== screening.date;
+  return {
+    dateLabel: multiDay
+      ? `${formatScreeningDate(screening.date)} – ${formatScreeningDate(end.endDate)}`
+      : formatScreeningDate(screening.date),
+    timeLabel: multiDay
+      ? `${screening.time} – ${formatScreeningDate(end.endDate)} ${end.endTime}`
+      : `${screening.time} – ${end.endTime}`,
+    durationLabel: formatDurationMinutes(minutes),
+    multiDay,
+    endDate: end.endDate,
+    endTime: end.endTime,
+  };
+}
+
+export function syncScheduleEnd(
+  startDate: string,
+  startTime: string,
+  endDate: string,
+  endTime: string,
+  fallbackMinutes: number,
+): { endDate: string; endTime: string } | null {
+  if (!startDate || !startTime) {
+    return null;
+  }
+  if (!endDate || !endTime) {
+    return scheduleEnd(startDate, startTime, Math.max(1, fallbackMinutes));
+  }
+  if (scheduleDurationMinutes(startDate, startTime, endDate, endTime) > 0) {
+    return null;
+  }
+  return scheduleEnd(startDate, startTime, Math.max(1, fallbackMinutes));
+}
+
+function normalizeScreening(raw: Screening): Screening {
+  const validType =
+    raw.type && raw.type in screeningTypeLabels ? raw.type : undefined;
+  const fallbackEnd = scheduleEnd(raw.date, raw.time, raw.durationMinutes);
+  const candidateEndDate = raw.endDate || fallbackEnd.endDate;
+  const candidateEndTime = raw.endTime || fallbackEnd.endTime;
+  const rangeValid =
+    scheduleDurationMinutes(
+      raw.date,
+      raw.time,
+      candidateEndDate,
+      candidateEndTime,
+    ) > 0;
+  const end = rangeValid
+    ? { endDate: candidateEndDate, endTime: candidateEndTime }
+    : fallbackEnd;
+  const durationMinutes =
+    scheduleDurationMinutes(raw.date, raw.time, end.endDate, end.endTime) ||
+    raw.durationMinutes;
+  return {
+    ...raw,
+    type: validType,
+    endDate: end.endDate,
+    endTime: end.endTime,
+    durationMinutes,
+  };
+}
+
 export function loadScreenings(): Screening[] {
   try {
     migrateStorageKey("osgbhub-screenings-v1", SCREENINGS_STORAGE_KEY);
     const raw = readStorage(SCREENINGS_STORAGE_KEY);
     if (!raw) {
-      return demoScreenings;
+      return demoScreenings.map(normalizeScreening);
     }
     const parsed = JSON.parse(raw) as Screening[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : demoScreenings;
+    return Array.isArray(parsed) && parsed.length > 0
+      ? parsed.map(normalizeScreening)
+      : demoScreenings.map(normalizeScreening);
   } catch {
-    return demoScreenings;
+    return demoScreenings.map(normalizeScreening);
   }
 }
 

@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/layout/ModalShell";
 import { loadCompanies } from "@/features/companies/data/companies-data";
-import type {
-  Screening,
-  ScreeningStatus,
-  ScreeningTestItem,
-  ScreeningType,
+import {
+  scheduleDurationMinutes,
+  scheduleEnd,
+  screeningEnd,
+  type Screening,
+  type ScreeningStatus,
+  type ScreeningTestItem,
+  type ScreeningType,
 } from "@/features/screenings/data/screenings-data";
 import {
   SettingsField,
@@ -31,6 +34,8 @@ export type ScreeningFormValues = {
   equipmentNames?: string[];
   date: string;
   time: string;
+  endDate?: string;
+  endTime?: string;
   location: string;
   employeeCount: string;
   assignedTeam: string;
@@ -81,9 +86,12 @@ export function ScreeningFormModal({
   const companies = loadCompanies();
   const teamMembers = loadTeam();
 
+  const initialEnd = initialScreening
+    ? screeningEnd(initialScreening)
+    : scheduleEnd(todayIso(), "09:00", defaultDurationMinutes);
   const [values, setValues] = useState<ScreeningFormValues>({
     companyName: initialScreening?.companyName ?? companies[0]?.name ?? "",
-    title: initialScreening?.title ?? "Genel sağlık taraması",
+    title: initialScreening?.title ?? "Periyodik muayene planı",
     type: initialScreening?.type,
     tests: initialScreening?.tests ?? [],
     testItems: initialScreening?.testItems ?? [],
@@ -92,6 +100,8 @@ export function ScreeningFormModal({
     equipmentNames: initialScreening?.equipmentNames ?? [],
     date: initialScreening?.date ?? todayIso(),
     time: initialScreening?.time ?? "09:00",
+    endDate: initialEnd.endDate,
+    endTime: initialEnd.endTime,
     location: initialScreening?.location ?? "",
     employeeCount: initialScreening
       ? String(initialScreening.employeeCount)
@@ -104,6 +114,7 @@ export function ScreeningFormModal({
     notes: initialScreening?.notes ?? "",
   });
   const [countError, setCountError] = useState<string | null>(null);
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
   const isEditing = initialScreening !== null;
 
@@ -124,7 +135,36 @@ export function ScreeningFormModal({
     }
     setCountError(null);
 
-    onSave({ ...values, title: values.title.trim() });
+    const end = scheduleEnd(
+      values.date || todayIso(),
+      values.time || "09:00",
+      Number.parseInt(values.durationMinutes, 10) || defaultDurationMinutes,
+    );
+    const endDate = values.endDate || end.endDate;
+    const endTime = values.endTime || end.endTime;
+    const durationMinutes = scheduleDurationMinutes(
+      values.date || todayIso(),
+      values.time || "09:00",
+      endDate,
+      endTime,
+    );
+    if (values.date && values.time && durationMinutes <= 0) {
+      setRangeError("Bitiş tarihi ve saati, başlangıçtan sonra olmalıdır.");
+      return;
+    }
+    setRangeError(null);
+
+    onSave({
+      ...values,
+      title: values.title.trim(),
+      date: values.date || todayIso(),
+      time: values.time || "09:00",
+      endDate,
+      endTime,
+      durationMinutes: String(
+        durationMinutes > 0 ? durationMinutes : defaultDurationMinutes,
+      ),
+    });
   }
 
   return (
@@ -156,12 +196,12 @@ export function ScreeningFormModal({
               id="screening-title"
               value={values.title}
               onChange={(event) => update("title", event.target.value)}
-              placeholder="Genel sağlık taraması"
+              placeholder="Periyodik muayene planı"
               className={settingsInputClass}
             />
           </Field>
 
-          <Field label="Tarih" htmlFor="screening-date">
+          <Field label="Başlangıç tarihi" htmlFor="screening-date">
             <Input
               id="screening-date"
               type="date"
@@ -171,12 +211,37 @@ export function ScreeningFormModal({
             />
           </Field>
 
-          <Field label="Saat" htmlFor="screening-time">
+          <Field label="Başlangıç saati" htmlFor="screening-time">
             <Input
               id="screening-time"
               type="time"
               value={values.time}
               onChange={(event) => update("time", event.target.value)}
+              className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+            />
+          </Field>
+
+          <Field label="Bitiş tarihi" htmlFor="screening-end-date">
+            <Input
+              id="screening-end-date"
+              type="date"
+              value={values.endDate ?? values.date}
+              min={values.date || undefined}
+              onChange={(event) => update("endDate", event.target.value)}
+              className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+            />
+          </Field>
+
+          <Field
+            label="Bitiş saati"
+            htmlFor="screening-end-time"
+            error={rangeError ?? undefined}
+          >
+            <Input
+              id="screening-end-time"
+              type="time"
+              value={values.endTime ?? values.time}
+              onChange={(event) => update("endTime", event.target.value)}
               className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
             />
           </Field>
@@ -219,21 +284,6 @@ export function ScreeningFormModal({
               value={values.employeeCount}
               onChange={(event) => update("employeeCount", event.target.value)}
               placeholder="0"
-              className={settingsInputClass}
-            />
-          </Field>
-
-          <Field label="Süre (dk)" htmlFor="screening-duration">
-            <Input
-              id="screening-duration"
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={values.durationMinutes}
-              onChange={(event) =>
-                update("durationMinutes", event.target.value)
-              }
-              placeholder="120"
               className={settingsInputClass}
             />
           </Field>

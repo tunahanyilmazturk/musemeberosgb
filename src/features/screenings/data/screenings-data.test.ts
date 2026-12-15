@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatScreeningDate,
+  formatTimeRange,
+  scheduleDurationMinutes,
+  scheduleEnd,
   screeningCountdown,
+  screeningScheduleLabel,
   screeningTestCosts,
 } from "@/features/screenings/data/screenings-data";
 
@@ -88,5 +92,93 @@ describe("screeningCountdown", () => {
 describe("formatScreeningDate", () => {
   it("tarihi gün ay yıl biçiminde biçimlendirir", () => {
     expect(formatScreeningDate("2026-12-05")).toBe("05 Ara 2026");
+  });
+});
+
+describe("scheduleEnd / scheduleDurationMinutes", () => {
+  it("başlangıçtan süre ekleyerek bitişi hesaplar", () => {
+    expect(scheduleEnd("2026-12-15", "09:00", 150)).toEqual({
+      endDate: "2026-12-15",
+      endTime: "11:30",
+    });
+  });
+
+  it("gece yarısını aşınca bitiş tarihini ertesi güne taşır", () => {
+    expect(scheduleEnd("2026-12-15", "22:00", 180)).toEqual({
+      endDate: "2026-12-16",
+      endTime: "01:00",
+    });
+  });
+
+  it("tarih ve saatler arasındaki dakika farkını verir", () => {
+    expect(
+      scheduleDurationMinutes("2026-12-15", "09:00", "2026-12-15", "11:30"),
+    ).toBe(150);
+    expect(
+      scheduleDurationMinutes("2026-12-15", "09:00", "2026-12-16", "09:00"),
+    ).toBe(1440);
+    expect(
+      scheduleDurationMinutes("2026-12-15", "11:00", "2026-12-15", "09:00"),
+    ).toBe(0);
+  });
+});
+
+describe("formatTimeRange", () => {
+  it("aynı gün içindeki aralığı saat ve süreyle gösterir", () => {
+    expect(formatTimeRange("2026-12-15", "09:00", "2026-12-15", "11:30")).toBe(
+      "09:00 – 11:30 • 2 sa 30 dk",
+    );
+  });
+
+  it("çok günlü aralıkta iki tarihi de yazar", () => {
+    expect(formatTimeRange("2026-12-15", "09:00", "2026-12-16", "17:00")).toBe(
+      "15 Ara 2026 09:00 – 16 Ara 2026 17:00 • 1 gün 8 sa",
+    );
+  });
+});
+
+describe("screeningScheduleLabel", () => {
+  it("tek günlük taramada tarih ve saat aralığı etiketi döner", () => {
+    const schedule = screeningScheduleLabel({
+      date: "2026-12-15",
+      time: "09:00",
+      endDate: "2026-12-15",
+      endTime: "11:30",
+      durationMinutes: 150,
+    });
+    expect(schedule).toEqual({
+      dateLabel: "15 Ara 2026",
+      timeLabel: "09:00 – 11:30",
+      durationLabel: "2 sa 30 dk",
+      multiDay: false,
+      endDate: "2026-12-15",
+      endTime: "11:30",
+    });
+  });
+
+  it("bitiş alanları yoksa süreden türetir", () => {
+    const schedule = screeningScheduleLabel({
+      date: "2026-12-15",
+      time: "09:00",
+      durationMinutes: 120,
+    });
+    expect(schedule.endDate).toBe("2026-12-15");
+    expect(schedule.endTime).toBe("11:00");
+    expect(schedule.dateLabel).toBe("15 Ara 2026");
+    expect(schedule.timeLabel).toBe("09:00 – 11:00");
+  });
+
+  it("çok günlü taramada tarih aralığını ve bitiş gününü gösterir", () => {
+    const schedule = screeningScheduleLabel({
+      date: "2026-12-15",
+      time: "09:00",
+      endDate: "2026-12-16",
+      endTime: "17:00",
+      durationMinutes: 1920,
+    });
+    expect(schedule.multiDay).toBe(true);
+    expect(schedule.dateLabel).toBe("15 Ara 2026 – 16 Ara 2026");
+    expect(schedule.timeLabel).toBe("09:00 – 16 Ara 2026 17:00");
+    expect(schedule.durationLabel).toBe("1 gün 8 sa");
   });
 });

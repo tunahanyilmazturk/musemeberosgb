@@ -37,9 +37,10 @@ import { ScreeningDetailPage } from "@/features/screenings/components/ScreeningD
 import { ScreeningFormModal } from "@/features/screenings/components/ScreeningFormModal";
 import {
   completeScreening,
-  formatScreeningDate,
   loadScreenings,
   saveScreenings,
+  scheduleDurationMinutes,
+  screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
   type ScreeningStatus,
@@ -171,7 +172,15 @@ export function ScreeningsPage() {
     const companyId =
       companies.find((company) => company.name === values.companyName)?.id ?? 0;
     const employeeCount = Number.parseInt(values.employeeCount, 10) || 0;
-    const durationMinutes = Number.parseInt(values.durationMinutes, 10) || 0;
+    const durationMinutes =
+      scheduleDurationMinutes(
+        values.date,
+        values.time,
+        values.endDate ?? values.date,
+        values.endTime ?? values.time,
+      ) ||
+      Number.parseInt(values.durationMinutes, 10) ||
+      0;
 
     if (editingScreening) {
       const updated: Screening = {
@@ -189,6 +198,8 @@ export function ScreeningsPage() {
           values.equipmentNames ?? editingScreening.equipmentNames ?? [],
         date: values.date,
         time: values.time,
+        endDate: values.endDate,
+        endTime: values.endTime,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
@@ -219,6 +230,8 @@ export function ScreeningsPage() {
         equipmentNames: values.equipmentNames ?? [],
         date: values.date,
         time: values.time,
+        endDate: values.endDate,
+        endTime: values.endTime,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
@@ -519,10 +532,10 @@ export function ScreeningsPage() {
                           </button>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-neutral-600 dark:text-neutral-300">
-                          {formatScreeningDate(screening.date)}
+                          {screeningScheduleLabel(screening).dateLabel}
                         </td>
                         <td className="px-4 py-3 text-neutral-600 dark:text-neutral-300">
-                          {screening.time}
+                          {screeningScheduleLabel(screening).timeLabel}
                         </td>
                         <td className="max-w-[180px] truncate px-4 py-3 text-neutral-600 dark:text-neutral-300">
                           {screening.location || "—"}

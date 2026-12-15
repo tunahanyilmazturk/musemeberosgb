@@ -12,7 +12,7 @@ import { InfoItem } from "@/components/detail/detail-bits";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
-  formatScreeningDate,
+  screeningScheduleLabel,
   screeningStatusMeta,
   screeningTypeLabels,
   type Screening,
@@ -45,6 +45,7 @@ export function ScreeningProfileCard({
   confirmDelete: boolean;
 }) {
   const meta = screeningStatusMeta[screening.status];
+  const schedule = screeningScheduleLabel(screening);
   const canComplete =
     screening.status === "planlandi" || screening.status === "devam";
 
@@ -93,13 +94,13 @@ export function ScreeningProfileCard({
 
       <div className="mt-3 rounded-2xl bg-neutral-50 p-3 dark:bg-white/5">
         <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Planlanan tarih
+          {schedule.multiDay ? "Planlanan tarih aralığı" : "Planlanan tarih"}
         </p>
         <p className="mt-1 text-lg font-bold leading-tight tracking-tight">
-          {formatScreeningDate(screening.date)}
+          {schedule.dateLabel}
         </p>
         <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-          Saat {screening.time} • {screening.durationMinutes} dk
+          {schedule.timeLabel} • {schedule.durationLabel}
         </p>
       </div>
 
@@ -125,8 +126,8 @@ export function ScreeningProfileCard({
           label="Çalışan"
           value={screening.employeeCount.toLocaleString("tr-TR")}
         />
-        <InfoItem label="Süre" value={`${screening.durationMinutes} dk`} />
-        <InfoItem label="Saat" value={screening.time} />
+        <InfoItem label="Süre" value={schedule.durationLabel} />
+        <InfoItem label="Saat" value={schedule.timeLabel} />
         <InfoItem label="Test" value={String(cost.testCount)} />
         <InfoItem
           label="Konum"

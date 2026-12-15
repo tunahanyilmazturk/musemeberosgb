@@ -267,7 +267,10 @@ export function CalendarPage() {
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                           <Clock className="size-3 shrink-0" />
-                          {screening.time} • {screening.companyName}
+                          {screening.time}
+                          {screening.endTime
+                            ? `–${screening.endTime}`
+                            : ""} • {screening.companyName}
                         </span>
                       </span>
                       <span
@@ -311,6 +314,7 @@ export function CalendarPage() {
                         </span>
                         <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                           {screening.companyName} • {screening.time}
+                          {screening.endTime ? `–${screening.endTime}` : ""}
                         </span>
                       </span>
                     </li>

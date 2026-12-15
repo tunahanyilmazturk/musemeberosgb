@@ -518,7 +518,11 @@ export function CompanyDetailPage({
                               </span>
                               <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                                 {formatScreeningDate(screening.date)} •{" "}
-                                {screening.time} •{" "}
+                                {screening.time}
+                                {screening.endTime
+                                  ? `–${screening.endTime}`
+                                  : ""}{" "}
+                                •{" "}
                                 {screening.employeeCount.toLocaleString(
                                   "tr-TR",
                                 )}{" "}
@@ -615,8 +619,10 @@ export function CompanyDetailPage({
                             {screening.title}
                           </span>
                           <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {screening.location || "—"} • {screening.time} •{" "}
-                            {screening.assignedTeam} •{" "}
+                            {screening.location || "—"} • {screening.time}
+                            {screening.endTime
+                              ? `–${screening.endTime}`
+                              : ""} • {screening.assignedTeam} •{" "}
                             {screening.employeeCount.toLocaleString("tr-TR")}{" "}
                             kişi
                           </span>

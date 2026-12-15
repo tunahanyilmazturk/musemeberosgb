@@ -4,6 +4,7 @@ import { SelectionCheckbox } from "@/components/data-list/SelectionCheckbox";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
+  screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
 } from "@/features/screenings/data/screenings-data";
@@ -26,6 +27,7 @@ export function ScreeningCard({
 }) {
   const meta = screeningStatusMeta[screening.status];
   const date = new Date(`${screening.date}T00:00:00`);
+  const schedule = screeningScheduleLabel(screening);
 
   return (
     <article
@@ -84,7 +86,7 @@ export function ScreeningCard({
         <p className="flex items-center gap-1.5">
           <Clock className="size-3.5 shrink-0" />
           <span className="truncate">
-            {screening.time} • {screening.durationMinutes} dk
+            {schedule.timeLabel} • {schedule.durationLabel}
           </span>
         </p>
         <p className="flex items-center gap-1.5">

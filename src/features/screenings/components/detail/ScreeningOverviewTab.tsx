@@ -12,8 +12,8 @@ import { BreakdownRow, MetricCard } from "@/components/detail/detail-bits";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import type { Company } from "@/features/companies/data/companies-data";
 import {
-  formatScreeningDate,
   screeningCountdown,
+  screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
   type ScreeningCostSummary,
@@ -49,6 +49,7 @@ export function ScreeningOverviewTab({
   const teamNames = screening.teamMembers ?? [];
   const equipmentNames = screening.equipmentNames ?? [];
   const countdown = screeningCountdown(screening.date, screening.status);
+  const schedule = screeningScheduleLabel(screening);
   const cancelled = screening.status === "iptal";
   const activeIndex = lifecycle.findIndex(
     (stage) => stage.id === screening.status,
@@ -63,11 +64,11 @@ export function ScreeningOverviewTab({
         <MetricCard
           icon={CalendarDays}
           label="Tarama Tarihi"
-          value={formatScreeningDate(screening.date)}
+          value={schedule.dateLabel}
           sub={
             countdown
-              ? `${screening.time} • ${countdown.label}`
-              : screening.time
+              ? `${schedule.timeLabel} • ${countdown.label}`
+              : schedule.timeLabel
           }
           highlight={countdown?.tone === "today"}
           danger={
@@ -78,7 +79,7 @@ export function ScreeningOverviewTab({
           icon={Users}
           label="Çalışan Sayısı"
           value={screening.employeeCount.toLocaleString("tr-TR")}
-          sub={`${screening.durationMinutes} dk süre`}
+          sub={`${schedule.durationLabel} süre`}
         />
         <MetricCard
           icon={FlaskConical}
@@ -149,10 +150,8 @@ export function ScreeningOverviewTab({
               label="Son durum"
               value={screeningStatusMeta[screening.status].label}
             />
-            <BreakdownRow
-              label="Süre"
-              value={`${screening.durationMinutes} dakika`}
-            />
+            <BreakdownRow label="Süre" value={schedule.durationLabel} />
+            <BreakdownRow label="Saat" value={schedule.timeLabel} />
             <BreakdownRow
               label="Sorumlu ekip"
               value={screening.assignedTeam || "—"}

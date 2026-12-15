@@ -1,6 +1,7 @@
 import {
   formatScreeningDate,
   screeningCountdown,
+  screeningScheduleLabel,
   screeningStatusMeta,
   screeningTestCosts,
   screeningTypeLabels,
@@ -113,10 +114,11 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
   const statusLabel = screeningStatusMeta[screening.status].label;
   const typeLabel = screening.type
     ? screeningTypeLabels[screening.type]
-    : "Genel Sağlık Taraması";
+    : "Periyodik Muayene";
+  const schedule = screeningScheduleLabel(screening);
   const teamNames = screening.teamMembers ?? [];
   const equipmentNames = screening.equipmentNames ?? [];
-  const scheduledLabel = `${formatScreeningDate(screening.date)}  •  ${screening.time}`;
+  const scheduledLabel = `${schedule.dateLabel}  •  ${schedule.timeLabel}`;
 
   const excelLayout = {
     hLineColor: () => BORDER,
@@ -237,10 +239,13 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
       widths: ["22%", "28%", "22%", "28%"],
       body: [
         [
-          ...metaRow("Tarama Tarihi", formatScreeningDate(screening.date)),
+          ...metaRow(
+            schedule.multiDay ? "Tarama Tarih Aralığı" : "Tarama Tarihi",
+            schedule.dateLabel,
+          ),
           ...metaRow(
             "Saat / Süre",
-            `${screening.time}  •  ${screening.durationMinutes} dk`,
+            `${schedule.timeLabel}  •  ${schedule.durationLabel}`,
           ),
         ],
         [
@@ -386,7 +391,7 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
             kpiCell("Test Kalemi", String(rows.length), "tetkik / test"),
             kpiCell(
               "Süre",
-              `${screening.durationMinutes} dk`,
+              schedule.durationLabel,
               `${screening.time} başlangıç`,
             ),
             kpiCell(
@@ -557,7 +562,9 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
                 margin: [0, 0, 0, 5],
               },
               {
-                text: `•  Tarama ${formatScreeningDate(screening.date)} tarihinde saat ${screening.time} itibarıyla planlanmıştır; tahmini süre ${screening.durationMinutes} dakikadır.`,
+                text: schedule.multiDay
+                  ? `•  Tarama ${formatScreeningDate(screening.date)} ${screening.time} – ${formatScreeningDate(schedule.endDate)} ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`
+                  : `•  Tarama ${formatScreeningDate(screening.date)} tarihinde saat ${screening.time} – ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`,
                 style: "footerNote",
                 margin: [0, 0, 0, 3],
               },

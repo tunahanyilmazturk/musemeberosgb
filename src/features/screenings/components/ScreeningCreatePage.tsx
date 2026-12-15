@@ -25,7 +25,11 @@ import type { ScreeningSelectedItem } from "@/features/screenings/components/ste
 import { ScreeningStepSummary } from "@/features/screenings/components/steps/ScreeningStepSummary";
 import { ScreeningStepTeam } from "@/features/screenings/components/steps/ScreeningStepTeam";
 import { ScreeningStepTests } from "@/features/screenings/components/steps/ScreeningStepTests";
-import type { ScreeningType } from "@/features/screenings/data/screenings-data";
+import {
+  scheduleDurationMinutes,
+  scheduleEnd,
+  type ScreeningType,
+} from "@/features/screenings/data/screenings-data";
 import { loadTeam, type TeamMember } from "@/features/team/data/team-data";
 import {
   loadTests,
@@ -55,7 +59,7 @@ const steps: WizardStep[] = [
   {
     id: "planlama",
     label: "Planlama",
-    description: "Tarih, saat, konum ve notlar",
+    description: "Tarih aralığı, saat ve konum",
     icon: CalendarDays,
   },
   {
@@ -68,12 +72,21 @@ const steps: WizardStep[] = [
 
 function buildScreeningTitle(companyName: string, type: ScreeningType): string {
   const suffix =
-    type === "ise-giris"
-      ? "İşe Giriş Taraması"
-      : type === "periyodik"
-        ? "Periyodik Muayene"
-        : "Genel Sağlık Taraması";
+    type === "ise-giris" ? "İşe Giriş Taraması" : "Periyodik Muayene";
   return companyName ? `${companyName} ${suffix}` : suffix;
+}
+
+function durationMinutesFromValues(values: ScreeningFormValues): number {
+  return (
+    scheduleDurationMinutes(
+      values.date,
+      values.time,
+      values.endDate ?? values.date,
+      values.endTime ?? values.time,
+    ) ||
+    Number.parseInt(values.durationMinutes, 10) ||
+    0
+  );
 }
 
 export function ScreeningCreatePage({
@@ -94,24 +107,29 @@ export function ScreeningCreatePage({
   const firstActiveMember =
     teamMembers.find((member) => member.status === "aktif") ?? teamMembers[0];
 
-  const [values, setValues] = useState<ScreeningFormValues>(() => ({
-    companyName: firstCompany?.name ?? "",
-    title: buildScreeningTitle(firstCompany?.name ?? "", "ise-giris"),
-    type: "ise-giris",
-    tests: [],
-    testItems: [],
-    teamMembers: firstActiveMember ? [firstActiveMember.name] : [],
-    equipmentIds: [],
-    equipmentNames: [],
-    date: todayIso(),
-    time: "09:00",
-    location: firstCompany ? `${firstCompany.city} • Tesis` : "",
-    employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
-    assignedTeam: firstActiveMember?.name ?? "",
-    durationMinutes: String(defaultDurationMinutes),
-    status: "planlandi",
-    notes: "",
-  }));
+  const [values, setValues] = useState<ScreeningFormValues>(() => {
+    const initialEnd = scheduleEnd(todayIso(), "09:00", defaultDurationMinutes);
+    return {
+      companyName: firstCompany?.name ?? "",
+      title: buildScreeningTitle(firstCompany?.name ?? "", "ise-giris"),
+      type: "ise-giris",
+      tests: [],
+      testItems: [],
+      teamMembers: firstActiveMember ? [firstActiveMember.name] : [],
+      equipmentIds: [],
+      equipmentNames: [],
+      date: todayIso(),
+      time: "09:00",
+      endDate: initialEnd.endDate,
+      endTime: initialEnd.endTime,
+      location: firstCompany ? `${firstCompany.city} • Tesis` : "",
+      employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
+      assignedTeam: firstActiveMember?.name ?? "",
+      durationMinutes: String(defaultDurationMinutes),
+      status: "planlandi",
+      notes: "",
+    };
+  });
   const [currentStep, setCurrentStep] = useState(0);
   const [titleEdited, setTitleEdited] = useState(false);
   const [testSearch, setTestSearch] = useState("");
@@ -128,7 +146,7 @@ export function ScreeningCreatePage({
   );
   const coverage = selectedCompany ? coveragePercent(selectedCompany) : 0;
   const employeeNumber = Number.parseInt(values.employeeCount, 10) || 0;
-  const durationNumber = Number.parseInt(values.durationMinutes, 10) || 0;
+  const durationNumber = durationMinutesFromValues(values);
   const selectedTeamNames = values.teamMembers ?? [];
   const selectedEquipmentIds = values.equipmentIds ?? [];
 
@@ -189,8 +207,10 @@ export function ScreeningCreatePage({
       ok:
         values.date !== "" &&
         values.time !== "" &&
-        employeeNumber > 0 &&
-        durationNumber > 0,
+        (values.endDate ?? "") !== "" &&
+        (values.endTime ?? "") !== "" &&
+        durationMinutesFromValues(values) > 0 &&
+        employeeNumber > 0,
     },
   ];
 
@@ -355,8 +375,10 @@ export function ScreeningCreatePage({
     selectedTeamNames.length > 0,
     values.date !== "" &&
       values.time !== "" &&
-      employeeNumber > 0 &&
-      durationNumber > 0,
+      (values.endDate ?? "") !== "" &&
+      (values.endTime ?? "") !== "" &&
+      durationMinutesFromValues(values) > 0 &&
+      employeeNumber > 0,
     true,
   ];
 
@@ -367,6 +389,7 @@ export function ScreeningCreatePage({
         title: values.title.trim(),
         companyName: values.companyName.trim(),
         assignedTeam: selectedTeamNames[0] ?? values.assignedTeam,
+        durationMinutes: String(durationNumber),
         tests: selectedItems.map((item) => item.name),
         testItems: selectedItems.map((item) => ({
           name: item.name,

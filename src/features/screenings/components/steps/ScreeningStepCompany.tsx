@@ -1,9 +1,4 @@
-import {
-  CalendarCheck,
-  Stethoscope,
-  UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarCheck, UserPlus, type LucideIcon } from "lucide-react";
 
 import { FormField } from "@/components/layout/FormField";
 import { Input } from "@/components/ui/input";
@@ -24,7 +19,6 @@ const screeningTypeOptions: {
 }[] = [
   { id: "ise-giris", label: "İşe Giriş", icon: UserPlus },
   { id: "periyodik", label: "Periyodik Muayene", icon: CalendarCheck },
-  { id: "genel", label: "Genel Sağlık Taraması", icon: Stethoscope },
 ];
 
 export function ScreeningStepCompany({
@@ -88,7 +82,7 @@ export function ScreeningStepCompany({
           Tarama türü
         </p>
         <div
-          className="mt-2 grid grid-cols-3 gap-2.5"
+          className="mt-2 grid grid-cols-2 gap-2.5"
           role="group"
           aria-label="Tarama türü"
         >

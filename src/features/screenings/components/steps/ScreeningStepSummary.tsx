@@ -18,6 +18,7 @@ import type { ScreeningFormValues } from "@/features/screenings/components/Scree
 import type { ScreeningSelectedItem } from "@/features/screenings/components/steps/ScreeningSelectedItemRow";
 import {
   formatScreeningDate,
+  formatTimeRange,
   screeningStatusMeta,
   screeningTypeLabels,
 } from "@/features/screenings/data/screenings-data";
@@ -105,16 +106,25 @@ export function ScreeningStepSummary({
                 value={values.type ? screeningTypeLabels[values.type] : "—"}
               />
               <SummaryRow
-                label="Tarih"
+                label="Başlangıç"
                 value={`${formatScreeningDate(values.date)} • ${values.time}`}
+              />
+              <SummaryRow
+                label="Bitiş"
+                value={`${formatScreeningDate(values.endDate ?? values.date)} • ${values.endTime ?? values.time}`}
               />
               <SummaryRow
                 label="Çalışan sayısı"
                 value={employeeNumber.toLocaleString("tr-TR")}
               />
               <SummaryRow
-                label="Süre"
-                value={`${values.durationMinutes || "—"} dk`}
+                label="Toplam süre"
+                value={formatTimeRange(
+                  values.date,
+                  values.time,
+                  values.endDate ?? values.date,
+                  values.endTime ?? values.time,
+                )}
               />
               <SummaryRow label="Konum" value={values.location || "—"} />
               <SummaryRow
