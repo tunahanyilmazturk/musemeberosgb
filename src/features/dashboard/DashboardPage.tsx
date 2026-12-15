@@ -84,7 +84,7 @@ export function DashboardPage({
       activeSection={activeSection}
       onNavigate={handleNavigate}
     >
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col px-0.5 pb-2 pt-0.5 sm:px-1.5 lg:h-full">
+      <div className="flex w-full flex-col px-1 pb-1.5 pt-0.5 lg:h-full">
         {activeSection === "overview" ? (
           <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
             <WelcomeHeader

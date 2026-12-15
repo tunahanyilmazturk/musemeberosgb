@@ -2,6 +2,7 @@ import { toast } from "sonner";
 
 import { ThemeProvider } from "@/app/providers/ThemeProvider";
 import { LoginPage } from "@/features/auth/LoginPage";
+import { OfferPdfPreview } from "@/features/offers/components/OfferPdfPreview";
 import { useDemoAuth } from "@/features/auth/useDemoAuth";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 
@@ -21,9 +22,11 @@ function AuthGate() {
 }
 
 export default function App() {
+  const isOfferPdfPreview = window.location.hash === "#/offer-pdf";
+
   return (
     <ThemeProvider>
-      <AuthGate />
+      {isOfferPdfPreview ? <OfferPdfPreview /> : <AuthGate />}
     </ThemeProvider>
   );
 }

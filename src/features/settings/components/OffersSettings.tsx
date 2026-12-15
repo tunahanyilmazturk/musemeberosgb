@@ -4,6 +4,12 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CoverTemplateManager } from "@/features/offers/components/CoverTemplateManager";
+import {
+  loadCoverTemplates,
+  saveCoverTemplates,
+  type CoverTemplate,
+} from "@/features/offers/data/cover-templates-data";
 import {
   SettingsField,
   settingsInputClass,
@@ -21,6 +27,12 @@ export function OffersSettings() {
   const [form, setForm] = useState<OffersSettingsType>(() =>
     loadSettings(OFFERS_SETTINGS_KEY, defaultOffersSettings),
   );
+  const [coverTemplates, setCoverTemplates] = useState(loadCoverTemplates);
+
+  function handleCoverTemplatesChange(next: CoverTemplate[]) {
+    setCoverTemplates(next);
+    saveCoverTemplates(next);
+  }
 
   function update(key: keyof OffersSettingsType, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -99,6 +111,20 @@ export function OffersSettings() {
           </Button>
         </div>
       </form>
+
+      <div className="mt-8 border-t border-neutral-200 pt-6 dark:border-white/10">
+        <h3 className="text-base font-semibold">Önyazı Şablonları</h3>
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+          Yeni teklif oluştururken kullanılacak önyazı şablonlarını oluşturun,
+          düzenleyin veya silin.
+        </p>
+        <div className="mt-4">
+          <CoverTemplateManager
+            templates={coverTemplates}
+            onChange={handleCoverTemplatesChange}
+          />
+        </div>
+      </div>
 
       <p className="mt-4 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
         Para birimi ve KDV oranı yeni teklif formunda önceden seçili gelir.

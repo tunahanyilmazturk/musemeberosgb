@@ -167,6 +167,14 @@ export function ScreeningsPage() {
         companyId,
         companyName: values.companyName,
         title: values.title,
+        type: values.type ?? editingScreening.type,
+        tests: values.tests ?? editingScreening.tests ?? [],
+        testItems: values.testItems ?? editingScreening.testItems ?? [],
+        teamMembers: values.teamMembers ?? editingScreening.teamMembers ?? [],
+        equipmentIds:
+          values.equipmentIds ?? editingScreening.equipmentIds ?? [],
+        equipmentNames:
+          values.equipmentNames ?? editingScreening.equipmentNames ?? [],
         date: values.date,
         time: values.time,
         location: values.location,
@@ -191,6 +199,12 @@ export function ScreeningsPage() {
         companyId,
         companyName: values.companyName,
         title: values.title,
+        type: values.type,
+        tests: values.tests ?? [],
+        testItems: values.testItems ?? [],
+        teamMembers: values.teamMembers ?? [],
+        equipmentIds: values.equipmentIds ?? [],
+        equipmentNames: values.equipmentNames ?? [],
         date: values.date,
         time: values.time,
         location: values.location,
@@ -203,6 +217,7 @@ export function ScreeningsPage() {
       const next = [created, ...screenings];
       setScreenings(next);
       saveScreenings(next);
+      setSelectedScreening(created);
       toast.success("Tarama kaydedildi", {
         description: `${created.companyName} için tarama planlandı.`,
       });
@@ -387,7 +402,7 @@ export function ScreeningsPage() {
 
       <div
         ref={setListContainer}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:none]"
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (

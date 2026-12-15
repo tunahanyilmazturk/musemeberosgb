@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
 
-import { Eye, FileText, Pencil, Plus, Search } from "lucide-react";
+import {
+  Eye,
+  FileDown,
+  FileText,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,14 +26,18 @@ import {
 import { useListPagination } from "@/components/data-list/useListPagination";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
+import { loadCompanies } from "@/features/companies/data/companies-data";
 import { OfferCard } from "@/features/offers/components/OfferCard";
 import { OfferCreatePage } from "@/features/offers/components/OfferCreatePage";
 import { OfferDetailPage } from "@/features/offers/components/OfferDetailPage";
 import { OfferFormModal } from "@/features/offers/components/OfferFormModal";
+import { openOfferPdf } from "@/features/offers/components/offer-pdf";
 import {
   loadOffers,
   offerStatusMeta,
   offerTotals,
+  offerTypeLabels,
   saveOffers,
   type Offer,
   type OfferStatus,
@@ -62,6 +74,7 @@ export function OffersPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
@@ -69,6 +82,14 @@ export function OffersPage() {
   );
 
   const currency = prefs.currency;
+
+  const companiesByName = useMemo(
+    () =>
+      new Map(
+        loadCompanies().map((company) => [company.name, company] as const),
+      ),
+    [],
+  );
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
@@ -79,7 +100,7 @@ export function OffersPage() {
       if (!query) {
         return true;
       }
-      return `${offer.companyName} ${offer.packageName}`
+      return `${offer.title ?? ""} ${offer.companyName} ${offer.packageName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""}`
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
@@ -164,12 +185,16 @@ export function OffersPage() {
         unitPrice,
         vatRate: values.vatRate,
         discountRate: values.discountRate ?? editingOffer.discountRate ?? 0,
+        discountType: values.discountType ?? editingOffer.discountType,
+        discountAmount:
+          values.discountAmount ?? editingOffer.discountAmount ?? 0,
         tests: values.tests ?? editingOffer.tests ?? [],
         offerType: values.offerType ?? editingOffer.offerType,
         offerDate: values.offerDate ?? editingOffer.offerDate,
         coverLetter: values.coverLetter?.trim()
           ? values.coverLetter.trim()
           : editingOffer.coverLetter,
+        conditions: values.conditions ?? editingOffer.conditions ?? [],
         validUntil: values.validUntil,
         status: values.status,
         notes: values.notes.trim(),
@@ -193,12 +218,15 @@ export function OffersPage() {
         unitPrice,
         vatRate: values.vatRate,
         discountRate: values.discountRate ?? 0,
+        discountType: values.discountType,
+        discountAmount: values.discountAmount ?? 0,
         tests: values.tests ?? [],
         offerType: values.offerType,
         offerDate: values.offerDate,
         coverLetter: values.coverLetter?.trim()
           ? values.coverLetter.trim()
           : undefined,
+        conditions: values.conditions ?? [],
         validUntil: values.validUntil,
         status: values.status,
         notes: values.notes.trim(),
@@ -206,6 +234,7 @@ export function OffersPage() {
       const next = [created, ...offers];
       setOffers(next);
       saveOffers(next);
+      setSelectedOffer(created);
       toast.success("Teklif kaydedildi", {
         description: `${created.companyName} için teklif oluşturuldu.`,
       });
@@ -223,6 +252,29 @@ export function OffersPage() {
     toast.success("Teklif silindi", {
       description: `${offer.companyName} teklifi kaldırıldı.`,
     });
+  }
+
+  async function handleOpenPdf(offer: Offer) {
+    try {
+      await openOfferPdf(offer, {
+        currency,
+        paymentDays: prefs.paymentDays,
+      });
+    } catch {
+      toast.error("PDF oluşturulamadı");
+    }
+  }
+
+  function handleRowDelete(offer: Offer) {
+    if (deletingId === offer.id) {
+      setDeletingId(null);
+      handleDelete(offer);
+      return;
+    }
+    setDeletingId(offer.id);
+    window.setTimeout(() => {
+      setDeletingId((current) => (current === offer.id ? null : current));
+    }, 4000);
   }
 
   function handleAccept(offer: Offer) {
@@ -269,6 +321,14 @@ export function OffersPage() {
         onEdit={openEdit}
         onAccept={handleAccept}
         onDelete={handleDelete}
+        onUpdate={(updated) => {
+          const next = offers.map((offer) =>
+            offer.id === updated.id ? updated : offer,
+          );
+          setOffers(next);
+          saveOffers(next);
+          setSelectedOffer(updated);
+        }}
       />
     );
   }
@@ -318,7 +378,7 @@ export function OffersPage() {
               setSearchQuery(event.target.value);
               setPage(1);
             }}
-            placeholder="Firma veya paket ara..."
+            placeholder="Başlık, firma veya paket ara..."
             aria-label="Teklif ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
@@ -381,12 +441,12 @@ export function OffersPage() {
 
       <div
         ref={setListContainer}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:none]"
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (
             <div className={cn(cardClass, "overflow-x-auto")}>
-              <table className="w-full min-w-[760px] text-left text-[13px]">
+              <table className="w-full min-w-[980px] text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-white/10">
                     <th scope="col" className="w-12 px-4 py-3">
@@ -401,7 +461,9 @@ export function OffersPage() {
                       </button>
                     </th>
                     {[
+                      "Başlık",
                       "Firma",
+                      "Teklif Türü",
                       "Kişi",
                       "Birim Fiyat",
                       "Genel Toplam",
@@ -424,6 +486,12 @@ export function OffersPage() {
                 <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
                   {pagedOffers.map((offer) => {
                     const meta = offerStatusMeta[offer.status];
+                    const offerTitle =
+                      offer.title?.trim() ||
+                      `${offer.companyName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""} Teklifi`;
+                    const offerTypeLabel = offer.offerType
+                      ? offerTypeLabels[offer.offerType]
+                      : "—";
                     return (
                       <tr
                         key={offer.id}
@@ -440,6 +508,16 @@ export function OffersPage() {
                             label={`Teklifi seç: ${offer.companyName}`}
                           />
                         </td>
+                        <td className="max-w-[220px] px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOffer(offer)}
+                            title={offerTitle}
+                            className="block w-full truncate text-left font-semibold transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+                          >
+                            {offerTitle}
+                          </button>
+                        </td>
                         <td className="px-4 py-3">
                           <button
                             type="button"
@@ -447,18 +525,44 @@ export function OffersPage() {
                             title="Detayı görüntüle"
                             className="group flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:focus-visible:ring-blue-300/60"
                           >
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
-                              <FileText className="size-4" />
-                            </span>
+                            <CompanyLogo
+                              name={offer.companyName}
+                              logo={
+                                companiesByName.get(offer.companyName)?.logo
+                              }
+                              index={
+                                companiesByName.get(offer.companyName)?.id ??
+                                offer.id
+                              }
+                              className="size-9 rounded-xl"
+                              textClassName="text-xs font-bold"
+                            />
                             <span className="min-w-0">
                               <span className="block truncate font-semibold transition group-hover:text-blue-700 dark:group-hover:text-blue-300">
                                 {offer.companyName}
                               </span>
                               <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                                {offer.packageName}
+                                {companiesByName.get(offer.companyName)
+                                  ?.sector ?? "—"}
                               </span>
                             </span>
                           </button>
+                        </td>
+                        <td className="px-4 py-3">
+                          {offer.offerType ? (
+                            <span
+                              className={cn(
+                                "inline-flex whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
+                                offer.offerType === "ise-giris"
+                                  ? "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
+                                  : "bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
+                              )}
+                            >
+                              {offerTypeLabel}
+                            </span>
+                          ) : (
+                            <span className="text-neutral-400">—</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 font-medium">
                           {offer.employeeCount.toLocaleString("tr-TR")}
@@ -475,7 +579,7 @@ export function OffersPage() {
                         <td className="px-4 py-3">
                           <span
                             className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold",
+                              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
                               meta.chipClass,
                             )}
                           >
@@ -501,12 +605,42 @@ export function OffersPage() {
                             </button>
                             <button
                               type="button"
+                              onClick={() => void handleOpenPdf(offer)}
+                              aria-label="PDF görüntüle"
+                              title="PDF görüntüle"
+                              className={rowActionClass}
+                            >
+                              <FileDown className="size-4" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openEdit(offer)}
                               aria-label="Teklifi düzenle"
                               title="Düzenle"
                               className={rowActionClass}
                             >
                               <Pencil className="size-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRowDelete(offer)}
+                              aria-label={
+                                deletingId === offer.id
+                                  ? "Silmek için tekrar tıkla"
+                                  : "Teklifi sil"
+                              }
+                              title={
+                                deletingId === offer.id
+                                  ? "Emin misiniz? Tekrar tıklayın"
+                                  : "Sil"
+                              }
+                              className={cn(
+                                rowActionClass,
+                                deletingId === offer.id &&
+                                  "border-red-600 bg-red-600 text-white hover:border-red-600 hover:bg-red-600 hover:text-white dark:border-red-500 dark:bg-red-600 dark:hover:border-red-500 dark:hover:bg-red-600",
+                              )}
+                            >
+                              <Trash2 className="size-4" />
                             </button>
                           </div>
                         </td>
@@ -528,6 +662,9 @@ export function OffersPage() {
                   onToggleSelect={toggleSelect}
                   onView={setSelectedOffer}
                   onEdit={openEdit}
+                  onPdf={(offer) => void handleOpenPdf(offer)}
+                  onDelete={handleRowDelete}
+                  deleting={deletingId === offer.id}
                 />
               ))}
             </div>

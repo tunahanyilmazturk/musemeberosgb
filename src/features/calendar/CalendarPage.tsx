@@ -151,7 +151,7 @@ export function CalendarPage() {
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto [scrollbar-width:none] xl:grid-cols-3">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-3">
         <section className={cn(cardClass, "p-3 sm:p-4 xl:col-span-2")}>
           <div className="grid grid-cols-7 gap-1.5">
             {weekdayLabels.map((label) => (

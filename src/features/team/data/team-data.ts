@@ -1,6 +1,6 @@
 import { readStorage, writeStorage } from "@/lib/storage";
 
-export const TEAM_STORAGE_KEY = "osgbhub-team-v1";
+export const TEAM_STORAGE_KEY = "osgbhub-team-v2";
 
 export type TeamMemberStatus = "aktif" | "izinli" | "pasif";
 
@@ -73,7 +73,7 @@ export const demoTeam: TeamMember[] = [
     phone: "0534 333 44 55",
     email: "zeynep.demir@osgbhub.com",
     branch: "İzmir",
-    status: "izinli",
+    status: "aktif",
   },
   {
     id: 4,
@@ -100,7 +100,25 @@ export const demoTeam: TeamMember[] = [
     phone: "0537 666 77 88",
     email: "burak.yilmaz@osgbhub.com",
     branch: "Eskişehir",
-    status: "pasif",
+    status: "izinli",
+  },
+  {
+    id: 7,
+    name: "Canan Yıldız",
+    role: "Hemşire",
+    phone: "0538 777 88 99",
+    email: "canan.yildiz@osgbhub.com",
+    branch: "İstanbul",
+    status: "aktif",
+  },
+  {
+    id: 8,
+    name: "Emre Kaplan",
+    role: "İş Güvenliği Uzmanı",
+    phone: "0539 888 99 00",
+    email: "emre.kaplan@osgbhub.com",
+    branch: "İzmir",
+    status: "aktif",
   },
 ];
 

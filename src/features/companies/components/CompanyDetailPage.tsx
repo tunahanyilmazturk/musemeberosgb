@@ -3,15 +3,21 @@ import { useState } from "react";
 import {
   ArrowLeft,
   Building2,
+  CalendarCheck,
   CalendarDays,
   FileText,
+  Mail,
+  MapPin,
   Pencil,
+  Phone,
+  User,
+  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companyAvatarGradients,
-  companyInitials,
   coveragePercent,
   statusMeta,
   type Company,
@@ -20,6 +26,7 @@ import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
   offerStatusMeta,
   offerTotals,
+  offerTypeLabels,
   loadOffers,
 } from "@/features/offers/data/offers-data";
 import {
@@ -58,7 +65,68 @@ function InfoItem({
   );
 }
 
-const fallbackUpcomingItems = ["Genel sağlık taraması", "İşitme testi"];
+function MetricCard({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  highlight = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  sub?: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border p-3",
+        highlight
+          ? "border-transparent bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25"
+          : "border-neutral-200 bg-white dark:border-white/10 dark:bg-neutral-900",
+      )}
+    >
+      <div className="flex items-center gap-2">
+        <span
+          className={cn(
+            "flex size-8 shrink-0 items-center justify-center rounded-lg",
+            highlight
+              ? "bg-white/20 text-white"
+              : "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <p
+          className={cn(
+            "truncate text-[11px] font-medium",
+            highlight
+              ? "text-white/80"
+              : "text-neutral-500 dark:text-neutral-400",
+          )}
+        >
+          {label}
+        </p>
+      </div>
+      <p className="mt-2 truncate text-base font-bold tracking-tight">
+        {value}
+      </p>
+      {sub ? (
+        <p
+          className={cn(
+            "mt-0.5 truncate text-[11px]",
+            highlight
+              ? "text-white/75"
+              : "text-neutral-500 dark:text-neutral-400",
+          )}
+        >
+          {sub}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 export function CompanyDetailPage({
   company,
@@ -66,12 +134,14 @@ export function CompanyDetailPage({
   onEdit,
   onOffer,
   onDelete,
+  onUpdate,
 }: {
   company: Company;
   onBack: () => void;
   onEdit: (company: Company) => void;
   onOffer: (company: Company) => void;
   onDelete: (company: Company) => void;
+  onUpdate?: (company: Company) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>("genel");
@@ -97,12 +167,12 @@ export function CompanyDetailPage({
     (offer) => offer.companyName === company.name,
   );
 
-  const planLabel =
-    company.status === "pasif"
-      ? "Beklemede"
-      : company.status === "teklif"
-        ? "Teklif bekleniyor"
-        : "Planlandı";
+  const openOffersValue = relatedOffers
+    .filter((offer) => offer.status === "beklemede" || offer.status === "kabul")
+    .reduce((sum, offer) => sum + offerTotals(offer).grandTotal, 0);
+  const nextUpcoming = [...upcomingScreenings].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  )[0];
 
   function handleDelete() {
     if (!confirmDelete) {
@@ -135,38 +205,34 @@ export function CompanyDetailPage({
   ];
 
   return (
-    <div className="animate-in fade-in slide-in-from-right-3 flex flex-col gap-4 duration-500 lg:min-h-0 lg:flex-1">
-      {/* Geri düğmesi */}
-      <div className="flex shrink-0 items-center">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onBack}
-          className="h-9 rounded-xl"
-        >
-          <ArrowLeft />
-          <span className="hidden sm:inline">Firmalara Dön</span>
-        </Button>
-      </div>
-
-      <div className="grid flex-1 gap-4 overflow-y-auto [scrollbar-width:none] lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="animate-in fade-in slide-in-from-right-3 flex flex-col duration-500 lg:min-h-0 lg:flex-1">
+      <div className="grid flex-1 gap-3 overflow-y-auto lg:min-h-0 lg:overflow-y-visible lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Sol: Profil kartı */}
         <aside
-          className={cn(cardClass, "h-fit p-5 lg:sticky lg:top-0")}
+          className={cn(
+            cardClass,
+            "min-h-0 p-4 lg:sticky lg:top-0 lg:h-full lg:overflow-y-auto",
+          )}
           aria-label="Firma profili"
         >
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onBack}
+            className="mb-3 h-9 w-full rounded-xl"
+          >
+            <ArrowLeft />
+            Firmalara Dön
+          </Button>
           <div className="flex flex-col items-center text-center">
-            <span
-              className={cn(
-                "flex size-20 items-center justify-center rounded-3xl bg-gradient-to-br text-2xl font-bold text-white shadow-lg shadow-blue-600/25",
-                companyAvatarGradients[
-                  company.id % companyAvatarGradients.length
-                ],
-              )}
-            >
-              {companyInitials(company.name)}
-            </span>
-            <h1 className="mt-3.5 w-full truncate text-lg font-bold tracking-tight">
+            <CompanyLogo
+              name={company.name}
+              logo={company.logo}
+              index={company.id}
+              className="size-16 rounded-2xl shadow-lg shadow-blue-600/25"
+              textClassName="text-xl font-bold"
+            />
+            <h1 className="mt-2.5 line-clamp-2 w-full text-base font-bold leading-snug tracking-tight">
               {company.name}
             </h1>
             <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
@@ -184,7 +250,7 @@ export function CompanyDetailPage({
           </div>
 
           {/* Tarama kapsamı */}
-          <div className="mt-5 rounded-2xl bg-neutral-50 p-3.5 dark:bg-white/5">
+          <div className="mt-3 rounded-2xl bg-neutral-50 p-3 dark:bg-white/5">
             <div className="flex items-end justify-between gap-2">
               <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                 Tarama kapsamı
@@ -206,7 +272,7 @@ export function CompanyDetailPage({
           </div>
 
           {/* Hızlı istatistikler */}
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
             <InfoItem
               label="Çalışan"
               value={company.employeeCount.toLocaleString("tr-TR")}
@@ -223,11 +289,11 @@ export function CompanyDetailPage({
           </div>
 
           {/* Aksiyonlar */}
-          <div className="mt-5 flex flex-col gap-2.5">
+          <div className="mt-3 flex flex-col gap-2">
             <Button
               type="button"
               onClick={() => onEdit(company)}
-              className="h-10 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+              className="h-9 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
             >
               <Pencil />
               Düzenle
@@ -236,7 +302,7 @@ export function CompanyDetailPage({
               type="button"
               variant="outline"
               onClick={() => onOffer(company)}
-              className="h-10 w-full rounded-xl"
+              className="h-9 w-full rounded-xl"
             >
               <FileText />
               Teklif Ver
@@ -244,7 +310,7 @@ export function CompanyDetailPage({
           </div>
 
           {/* Tehlikeli bölge */}
-          <div className="mt-5 border-t border-red-200 pt-4 dark:border-red-400/20">
+          <div className="mt-3 border-t border-red-200 pt-3 dark:border-red-400/20">
             <p className="text-xs font-semibold text-red-700 dark:text-red-300">
               Tehlikeli Bölge
             </p>
@@ -256,7 +322,7 @@ export function CompanyDetailPage({
               type="button"
               onClick={handleDelete}
               className={cn(
-                "mt-3 h-9 w-full rounded-xl border px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40",
+                "mt-2 h-9 w-full rounded-xl border px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40",
                 confirmDelete
                   ? "border-red-600 bg-red-600 text-white shadow-lg shadow-red-600/25"
                   : "border-red-300 bg-white text-red-700 hover:bg-red-600 hover:text-white dark:border-red-400/30 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white",
@@ -268,11 +334,11 @@ export function CompanyDetailPage({
         </aside>
 
         {/* Sağ: Sekmeli içerik */}
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex min-h-0 flex-col gap-3">
           <div
             role="tablist"
             aria-label="Firma detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto [scrollbar-width:none]"
+            className="flex shrink-0 gap-1.5 overflow-x-auto"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;
@@ -310,94 +376,225 @@ export function CompanyDetailPage({
           </div>
 
           {activeTab === "genel" ? (
-            <div role="tabpanel" className="flex flex-col gap-4">
-              <section className={cn(cardClass, "p-4 sm:p-5")}>
-                <h2 className="text-[15px] font-semibold">
-                  İletişim Bilgileri
-                </h2>
-                <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-                  <InfoItem
-                    label="Yetkili kişi"
-                    value={company.contactName || "—"}
-                  />
-                  <InfoItem label="Telefon" value={company.phone || "—"} />
-                  <InfoItem
-                    label="E-posta"
-                    value={company.email || "—"}
-                    className="sm:col-span-2"
-                  />
-                  <InfoItem label="Şehir" value={company.city || "—"} />
-                  <InfoItem label="Sektör" value={company.sector} />
-                </div>
-              </section>
+            <div
+              role="tabpanel"
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
+            >
+              <div className="grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
+                <MetricCard
+                  icon={Wallet}
+                  label="Açık Teklif Değeri"
+                  value={formatMoney(openOffersValue, offersPrefs.currency)}
+                  sub={`${relatedOffers.length} teklif`}
+                  highlight
+                />
+                <MetricCard
+                  icon={FileText}
+                  label="Toplam Teklif"
+                  value={String(relatedOffers.length)}
+                  sub="kayıtlı teklif"
+                />
+                <MetricCard
+                  icon={CalendarCheck}
+                  label="Yaklaşan Tarama"
+                  value={String(upcomingScreenings.length)}
+                  sub={
+                    nextUpcoming
+                      ? formatScreeningDate(nextUpcoming.date)
+                      : "planlanan yok"
+                  }
+                />
+                <MetricCard
+                  icon={CalendarDays}
+                  label="Son Tarama"
+                  value={company.lastScreening || "—"}
+                  sub={`${company.screeningCount} tarama`}
+                />
+              </div>
 
-              <section className={cn(cardClass, "p-4 sm:p-5")}>
-                <h2 className="text-[15px] font-semibold">Yaklaşan Planlama</h2>
-                <ul className="mt-3 space-y-2">
-                  {upcomingScreenings.length > 0
-                    ? upcomingScreenings.map((screening) => (
-                        <li
-                          key={screening.id}
-                          className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
+              <div className="grid shrink-0 gap-3 xl:grid-cols-2">
+                <section className={cn(cardClass, "p-4")}>
+                  <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                      <Phone className="size-4" />
+                    </span>
+                    İletişim Bilgileri
+                  </h2>
+                  <ul className="mt-3 divide-y divide-neutral-100 rounded-xl border border-neutral-200 dark:divide-white/5 dark:border-white/10">
+                    <li className="flex items-center gap-3 px-3.5 py-2.5">
+                      <User className="size-4 shrink-0 text-neutral-400" />
+                      <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        Yetkili kişi
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {company.contactName || "—"}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-3 px-3.5 py-2.5">
+                      <Phone className="size-4 shrink-0 text-neutral-400" />
+                      <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        Telefon
+                      </span>
+                      {company.phone ? (
+                        <a
+                          href={`tel:${company.phone.replace(/\s+/g, "")}`}
+                          className="min-w-0 flex-1 truncate text-sm font-medium text-blue-700 transition hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200"
                         >
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
-                            <CalendarDays className="size-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-medium">
-                              {screening.title}
-                            </span>
-                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                              {formatScreeningDate(screening.date)} •{" "}
-                              {screening.time}
-                            </span>
-                          </span>
-                          <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-medium text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
-                            {planLabel}
-                          </span>
-                        </li>
-                      ))
-                    : fallbackUpcomingItems.map((title) => (
-                        <li
-                          key={title}
-                          className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
+                          {company.phone}
+                        </a>
+                      ) : (
+                        <span className="flex-1 text-sm text-neutral-400">
+                          —
+                        </span>
+                      )}
+                    </li>
+                    <li className="flex items-center gap-3 px-3.5 py-2.5">
+                      <Mail className="size-4 shrink-0 text-neutral-400" />
+                      <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        E-posta
+                      </span>
+                      {company.email ? (
+                        <a
+                          href={`mailto:${company.email}`}
+                          className="min-w-0 flex-1 truncate text-sm font-medium text-blue-700 transition hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200"
                         >
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
-                            <CalendarDays className="size-4" />
-                          </span>
-                          <span className="flex-1 truncate text-[13px] font-medium">
-                            {title}
-                          </span>
-                          <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-medium text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
-                            {planLabel}
-                          </span>
-                        </li>
-                      ))}
-                </ul>
-              </section>
+                          {company.email}
+                        </a>
+                      ) : (
+                        <span className="flex-1 text-sm text-neutral-400">
+                          —
+                        </span>
+                      )}
+                    </li>
+                    <li className="flex items-center gap-3 px-3.5 py-2.5">
+                      <MapPin className="size-4 shrink-0 text-neutral-400" />
+                      <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        Şehir
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {company.city || "—"}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-3 px-3.5 py-2.5">
+                      <Building2 className="size-4 shrink-0 text-neutral-400" />
+                      <span className="w-24 shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        Sektör
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {company.sector}
+                      </span>
+                    </li>
+                  </ul>
+                </section>
 
-              <section className={cn(cardClass, "p-4 sm:p-5")}>
-                <h2 className="text-[15px] font-semibold">Notlar</h2>
-                {company.notes ? (
-                  <p className="mt-2.5 whitespace-pre-line text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-                    {company.notes}
-                  </p>
-                ) : (
-                  <p className="mt-2.5 text-sm text-neutral-400 dark:text-neutral-500">
-                    Bu firma için not bulunmuyor.
-                  </p>
+                <section className={cn(cardClass, "p-4")}>
+                  <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                      <CalendarDays className="size-4" />
+                    </span>
+                    Yaklaşan Planlama
+                    {upcomingScreenings.length > 0 ? (
+                      <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                        {upcomingScreenings.length} tarama
+                      </span>
+                    ) : null}
+                  </h2>
+                  {upcomingScreenings.length > 0 ? (
+                    <ul className="mt-3 space-y-2">
+                      {upcomingScreenings.map((screening) => {
+                        const screeningMeta =
+                          screeningStatusMeta[screening.status];
+                        return (
+                          <li
+                            key={screening.id}
+                            className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
+                          >
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                              <CalendarDays className="size-4" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] font-medium">
+                                {screening.title}
+                              </span>
+                              <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                                {formatScreeningDate(screening.date)} •{" "}
+                                {screening.time} •{" "}
+                                {screening.employeeCount.toLocaleString(
+                                  "tr-TR",
+                                )}{" "}
+                                kişi
+                              </span>
+                            </span>
+                            <span
+                              className={cn(
+                                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
+                                screeningMeta.chipClass,
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "size-1.5 rounded-full",
+                                  screeningMeta.dotClass,
+                                )}
+                              />
+                              {screeningMeta.label}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 rounded-xl bg-neutral-50 p-3.5 text-sm text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+                      Yaklaşan tarama planı bulunmuyor.
+                    </p>
+                  )}
+                </section>
+              </div>
+
+              <section
+                className={cn(
+                  cardClass,
+                  "flex min-h-0 flex-1 shrink-0 flex-col p-4",
                 )}
+              >
+                <div className="flex items-center gap-2">
+                  <h2 className="text-[15px] font-semibold">Notlar</h2>
+                  <span className="ml-auto text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Değişiklikler anında kaydedilir.
+                  </span>
+                </div>
+                <textarea
+                  aria-label="Firma notları"
+                  value={company.notes ?? ""}
+                  onChange={(event) =>
+                    onUpdate?.({ ...company, notes: event.target.value })
+                  }
+                  placeholder="Firma ile ilgili notlarınızı buraya yazın..."
+                  className="mt-3 min-h-24 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-700 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/25 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:focus:border-blue-400"
+                />
               </section>
             </div>
           ) : null}
 
           {activeTab === "taramalar" ? (
-            <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
-              <h2 className="text-[15px] font-semibold">
-                Taramalar ({relatedScreenings.length})
+            <section
+              role="tabpanel"
+              className={cn(
+                cardClass,
+                "flex min-h-0 flex-1 flex-col overflow-hidden p-4",
+              )}
+            >
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                  <CalendarDays className="size-4" />
+                </span>
+                Taramalar
+                <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                  {relatedScreenings.length} kayıt
+                </span>
               </h2>
               {relatedScreenings.length > 0 ? (
-                <ul className="mt-3.5 space-y-2">
+                <ul className="mt-3.5 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
                   {relatedScreenings.map((screening) => {
                     const screeningMeta = screeningStatusMeta[screening.status];
                     return (
@@ -405,16 +602,23 @@ export function CompanyDetailPage({
                         key={screening.id}
                         className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
                       >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
-                          <CalendarDays className="size-4" />
+                        <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-blue-600/10 px-1 py-1.5 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                          <span className="text-sm font-bold leading-none">
+                            {screening.date.slice(8, 10)}
+                          </span>
+                          <span className="mt-0.5 text-[9px] font-semibold uppercase">
+                            {formatScreeningDate(screening.date).split(" ")[1]}
+                          </span>
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-medium">
                             {screening.title}
                           </span>
                           <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {formatScreeningDate(screening.date)} •{" "}
-                            {screening.location || "—"}
+                            {screening.location || "—"} • {screening.time} •{" "}
+                            {screening.assignedTeam} •{" "}
+                            {screening.employeeCount.toLocaleString("tr-TR")}{" "}
+                            kişi
                           </span>
                         </span>
                         <span
@@ -444,12 +648,24 @@ export function CompanyDetailPage({
           ) : null}
 
           {activeTab === "teklifler" ? (
-            <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
-              <h2 className="text-[15px] font-semibold">
-                Teklifler ({relatedOffers.length})
+            <section
+              role="tabpanel"
+              className={cn(
+                cardClass,
+                "flex min-h-0 flex-1 flex-col overflow-hidden p-4",
+              )}
+            >
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                  <FileText className="size-4" />
+                </span>
+                Teklifler
+                <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                  {relatedOffers.length} kayıt
+                </span>
               </h2>
               {relatedOffers.length > 0 ? (
-                <ul className="mt-3.5 space-y-2">
+                <ul className="mt-3.5 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
                   {relatedOffers.map((offer) => {
                     const offerMeta = offerStatusMeta[offer.status];
                     return (
@@ -462,12 +678,26 @@ export function CompanyDetailPage({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-medium">
-                            {offer.packageName}
+                            {offer.title?.trim() ||
+                              `${offer.companyName} Teklifi`}
                           </span>
                           <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                            Geçerlilik: {formatDateTr(offer.validUntil)}
+                            {offer.packageName} • Geçerlilik:{" "}
+                            {formatDateTr(offer.validUntil)}
                           </span>
                         </span>
+                        {offer.offerType ? (
+                          <span
+                            className={cn(
+                              "hidden shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold lg:inline-flex",
+                              offer.offerType === "ise-giris"
+                                ? "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
+                                : "bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
+                            )}
+                          >
+                            {offerTypeLabels[offer.offerType]}
+                          </span>
+                        ) : null}
                         <span className="hidden shrink-0 text-sm font-semibold sm:block">
                           {formatMoney(
                             offerTotals(offer).grandTotal,
@@ -476,7 +706,7 @@ export function CompanyDetailPage({
                         </span>
                         <span
                           className={cn(
-                            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold",
+                            "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
                             offerMeta.chipClass,
                           )}
                         >

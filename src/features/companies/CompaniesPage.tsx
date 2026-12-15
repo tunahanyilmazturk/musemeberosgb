@@ -247,6 +247,7 @@ export function CompaniesPage() {
       const updated: Company = {
         ...editingCompany,
         name: values.name,
+        logo: values.logo?.trim() ? values.logo : undefined,
         sector: values.sector,
         city: values.city,
         contactName: values.contactName,
@@ -273,6 +274,7 @@ export function CompaniesPage() {
       const created: Company = {
         id: Date.now(),
         name: values.name,
+        logo: values.logo?.trim() ? values.logo : undefined,
         sector: values.sector,
         city: values.city,
         contactName: values.contactName,
@@ -324,6 +326,14 @@ export function CompaniesPage() {
         onEdit={openEdit}
         onOffer={handleOffer}
         onDelete={handleDelete}
+        onUpdate={(updated) => {
+          const next = companies.map((item) =>
+            item.id === updated.id ? updated : item,
+          );
+          setCompanies(next);
+          saveCompanies(next);
+          setSelectedCompany(updated);
+        }}
       />
     );
   }
@@ -479,7 +489,7 @@ export function CompaniesPage() {
       {/* Liste */}
       <div
         ref={setListContainer}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:none]"
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (

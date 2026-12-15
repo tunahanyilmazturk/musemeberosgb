@@ -1,12 +1,13 @@
 import { readStorage, writeStorage } from "@/lib/storage";
 
-export const COMPANIES_STORAGE_KEY = "osgbhub-companies-v2";
+export const COMPANIES_STORAGE_KEY = "osgbhub-companies-v3";
 
 export type CompanyStatus = "aktif" | "teklif" | "pasif";
 
 export type Company = {
   id: number;
   name: string;
+  logo?: string;
   sector: string;
   city: string;
   contactName: string;
@@ -77,7 +78,8 @@ export const demoCompanies: Company[] = [
     status: "aktif",
     screeningCount: 14,
     lastScreening: "12 Ara 2026",
-    notes: "Ana şantiyede gece vardiyası mevcut.",
+    notes:
+      "Ana şantiyede gece vardiyası mevcut. Yeni işe giriş paketi teklif aşamasında.",
   },
   {
     id: 2,
@@ -91,7 +93,7 @@ export const demoCompanies: Company[] = [
     screenedEmployees: 118,
     status: "aktif",
     screeningCount: 6,
-    lastScreening: "28 Kas 2026",
+    lastScreening: "08 Ara 2026",
     notes: "",
   },
   {
@@ -106,8 +108,8 @@ export const demoCompanies: Company[] = [
     screenedEmployees: 812,
     status: "aktif",
     screeningCount: 22,
-    lastScreening: "05 Ara 2026",
-    notes: "Yıllık periyodik tarama anlaşması yenilendi.",
+    lastScreening: "10 Ara 2026",
+    notes: "Yıllık periyodik tarama anlaşması yenilendi; ilk grup tamamlandı.",
   },
   {
     id: 4,
@@ -122,7 +124,7 @@ export const demoCompanies: Company[] = [
     status: "teklif",
     screeningCount: 0,
     lastScreening: "—",
-    notes: "Teklif görüşmesi sürüyor.",
+    notes: "Periyodik muayene teklifi gönderildi, yanıt bekleniyor.",
   },
   {
     id: 5,
@@ -181,7 +183,7 @@ export const demoCompanies: Company[] = [
     screenedEmployees: 187,
     status: "aktif",
     screeningCount: 7,
-    lastScreening: "15 Kas 2026",
+    lastScreening: "14 Ara 2026",
     notes: "",
   },
   {

@@ -40,7 +40,7 @@ export function AppLayout({
       {/* Masaüstü yan menü: geniş modda tam boy panel, dar modda yüzen dock */}
       <aside
         className={cn(
-          "relative z-40 hidden shrink-0 p-3 transition-all duration-300 lg:flex",
+          "relative z-40 hidden shrink-0 p-2 transition-all duration-300 lg:flex",
           sidebarCollapsed ? "w-[96px]" : "w-[240px]",
         )}
       >
@@ -97,15 +97,13 @@ export function AppLayout({
         </div>
       ) : null}
 
-      <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-3 p-2.5 sm:p-3">
+      <div className="flex min-w-0 min-h-0 flex-1 flex-col gap-2 p-2">
         <Topbar
           activeLabel={activeLabel}
           onOpenMenu={() => setMenuOpen(true)}
         />
 
-        <main className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
-          {children}
-        </main>
+        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
 
       <Toaster

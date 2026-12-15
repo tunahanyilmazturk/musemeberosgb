@@ -1,4 +1,10 @@
-import { ArrowLeft, ArrowRight, Check, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
@@ -9,6 +15,7 @@ export type WizardStep = {
   label: string;
   description: string;
   icon: LucideIcon;
+  valid?: boolean;
 };
 
 export function WizardShell({
@@ -43,6 +50,11 @@ export function WizardShell({
   children: React.ReactNode;
 }) {
   const isFirstStep = currentStep === 0;
+  const validCount = steps.filter(
+    (step, index) => step.valid ?? index < currentStep,
+  ).length;
+  const progressPercent =
+    steps.length > 0 ? Math.round((validCount / steps.length) * 100) : 0;
 
   return (
     <div className="animate-in fade-in slide-in-from-right-3 flex flex-col gap-4 duration-500 lg:min-h-0 lg:flex-1">
@@ -77,12 +89,29 @@ export function WizardShell({
           className="shrink-0 border-b border-neutral-200 bg-neutral-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03] lg:border-b-0 lg:border-r"
           aria-label="Oluşturma adımları"
         >
+          <div className="mb-3 hidden lg:block">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                İlerleme
+              </span>
+              <span className="font-medium text-neutral-500 dark:text-neutral-400">
+                {validCount}/{steps.length} adım
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-500"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+
           <nav
             aria-label="Adımlar"
-            className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:gap-0 lg:overflow-visible"
+            className="flex gap-1.5 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible"
           >
             {steps.map((step, index) => {
-              const isCompleted = index < currentStep;
+              const isCompleted = step.valid ?? index < currentStep;
               const isActive = index === currentStep;
               const StepIcon = step.icon;
               return (
@@ -90,14 +119,13 @@ export function WizardShell({
                   key={step.id}
                   type="button"
                   onClick={() => onSelectStep(index)}
-                  disabled={index > currentStep}
                   aria-current={isActive ? "step" : undefined}
+                  aria-label={`Adım ${index + 1}: ${step.label}${isCompleted ? " (tamamlandı)" : ""}`}
                   className={cn(
-                    "group relative flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 lg:w-full dark:focus-visible:ring-blue-300/60",
-                    isActive && "bg-blue-600/10 dark:bg-blue-400/10",
-                    index < currentStep &&
-                      "hover:bg-neutral-100 dark:hover:bg-white/5",
-                    index > currentStep && "cursor-not-allowed opacity-60",
+                    "group relative flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 lg:w-full dark:focus-visible:ring-blue-300/60",
+                    isActive
+                      ? "bg-blue-600/10 ring-1 ring-blue-600/20 dark:bg-blue-400/10 dark:ring-blue-400/20"
+                      : "hover:bg-neutral-100 dark:hover:bg-white/5",
                   )}
                 >
                   {/* Bağlantı çizgisi */}
@@ -105,7 +133,7 @@ export function WizardShell({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "absolute left-[26px] top-[42px] hidden h-[calc(100%-38px)] w-px lg:block",
+                        "absolute left-[29px] top-[46px] hidden h-[calc(100%-36px)] w-px lg:block",
                         isCompleted
                           ? "bg-blue-600 dark:bg-blue-400"
                           : "bg-neutral-200 dark:bg-white/10",
@@ -114,27 +142,29 @@ export function WizardShell({
                   ) : null}
                   <span
                     className={cn(
-                      "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition",
+                      "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition",
                       isCompleted &&
                         "bg-blue-600 text-white shadow-lg shadow-blue-600/25 dark:bg-blue-500",
                       isActive &&
                         "bg-blue-600 text-white shadow-lg shadow-blue-600/25 ring-4 ring-blue-600/15 dark:bg-blue-500 dark:ring-blue-400/15",
                       !isCompleted &&
                         !isActive &&
-                        "border border-neutral-300 bg-white text-neutral-500 dark:border-white/15 dark:bg-white/5 dark:text-neutral-400",
+                        "border border-neutral-300 bg-white text-neutral-400 transition group-hover:border-blue-600/40 group-hover:text-blue-600 dark:border-white/15 dark:bg-white/5 dark:text-neutral-400 dark:group-hover:text-blue-300",
                     )}
                   >
                     {isCompleted ? (
                       <Check className="size-4" />
                     ) : (
-                      <StepIcon className="size-4" />
+                      <StepIcon className="size-[18px]" />
                     )}
                   </span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span
                       className={cn(
                         "block truncate text-[13px] font-semibold",
-                        isActive && "text-blue-700 dark:text-blue-300",
+                        isActive
+                          ? "text-blue-700 dark:text-blue-300"
+                          : "text-neutral-700 dark:text-neutral-200",
                       )}
                     >
                       {step.label}
@@ -143,20 +173,23 @@ export function WizardShell({
                       {step.description}
                     </span>
                   </span>
+                  {isActive ? (
+                    <ChevronRight className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
+                  ) : null}
                 </button>
               );
             })}
           </nav>
 
           <p className="mt-3 hidden border-t border-neutral-200 pt-3 text-[11px] leading-5 text-neutral-500 dark:border-white/10 dark:text-neutral-400 lg:block">
-            Adım {currentStep + 1} / {steps.length} — tamamladığınız adımlara
-            tıklayarak geri dönebilirsiniz.
+            Adım {currentStep + 1} / {steps.length} — tüm adımlara tıklayarak
+            özgürce gezinebilirsiniz.
           </p>
         </aside>
 
         {/* Sağ: içerik + alt gezinme */}
         <div className="flex min-w-0 flex-col lg:min-h-0">
-          <div className="p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:[scrollbar-width:none]">
+          <div className="p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
             {children}
           </div>
 

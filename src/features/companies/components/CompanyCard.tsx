@@ -11,9 +11,8 @@ import {
 import { SelectionCheckbox } from "@/components/data-list/SelectionCheckbox";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companyAvatarGradients,
-  companyInitials,
   coveragePercent,
   statusMeta,
   type Company,
@@ -61,14 +60,13 @@ export function CompanyCard({
         />
       ) : null}
       <div className="flex items-start gap-3">
-        <span
-          className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-bold text-white shadow-lg shadow-blue-600/20",
-            companyAvatarGradients[index % companyAvatarGradients.length],
-          )}
-        >
-          {companyInitials(company.name)}
-        </span>
+        <CompanyLogo
+          name={company.name}
+          logo={company.logo}
+          index={index}
+          className="size-11 rounded-2xl shadow-lg shadow-blue-600/20"
+          textClassName="text-sm font-bold"
+        />
         <div className="min-w-0 flex-1">
           <h3 className="truncate">
             <button

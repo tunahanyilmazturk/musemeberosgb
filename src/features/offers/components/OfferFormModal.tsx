@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/layout/ModalShell";
 import { loadCompanies } from "@/features/companies/data/companies-data";
 import type {
+  DiscountType,
   Offer,
+  OfferCondition,
   OfferStatus,
   OfferType,
 } from "@/features/offers/data/offers-data";
@@ -33,10 +35,13 @@ export type OfferFormValues = {
   unitPrice: string;
   vatRate: number;
   discountRate?: number;
+  discountType?: DiscountType;
+  discountAmount?: number;
   tests?: string[];
   offerType?: OfferType;
   offerDate?: string;
   coverLetter?: string;
+  conditions?: OfferCondition[];
   validUntil: string;
   status: OfferStatus;
   notes: string;
@@ -104,12 +109,15 @@ export function OfferFormModal({
     offerType: initialOffer?.offerType ?? "ise-giris",
     offerDate: initialOffer?.offerDate ?? todayIso(),
     coverLetter: initialOffer?.coverLetter ?? "",
+    conditions: initialOffer?.conditions ?? [],
     companyName: initialOffer?.companyName ?? companies[0]?.name ?? "",
     packageName: initialOffer?.packageName ?? testOptions[0],
     employeeCount: initialOffer ? String(initialOffer.employeeCount) : "",
     unitPrice: initialOffer ? String(initialOffer.unitPrice) : "",
     vatRate: initialOffer?.vatRate ?? defaultVatRate,
     discountRate: initialOffer?.discountRate ?? 0,
+    discountType: initialOffer?.discountType ?? "percent",
+    discountAmount: initialOffer?.discountAmount ?? 0,
     tests: initialOffer?.tests ?? [],
     validUntil:
       initialOffer?.validUntil ?? addDaysIso(todayIso(), validityDays),
@@ -132,6 +140,8 @@ export function OfferFormModal({
     unitPrice: Number.parseFloat(values.unitPrice.replace(",", ".")) || 0,
     vatRate: values.vatRate,
     discountRate: values.discountRate ?? 0,
+    discountType: values.discountType,
+    discountAmount: values.discountAmount ?? 0,
   });
 
   function handleSubmit(event: React.FormEvent) {
@@ -263,9 +273,18 @@ export function OfferFormModal({
               <span>Ara toplam</span>
               <span>{formatMoney(previewTotals.subtotal, currency)}</span>
             </div>
-            {(values.discountRate ?? 0) > 0 ? (
+            {(
+              (values.discountType ?? "percent") === "amount"
+                ? (values.discountAmount ?? 0) > 0
+                : (values.discountRate ?? 0) > 0
+            ) ? (
               <div className="mt-1.5 flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-                <span>İskonto (%{values.discountRate})</span>
+                <span>
+                  İndirim
+                  {(values.discountType ?? "percent") === "percent"
+                    ? ` (%${values.discountRate ?? 0})`
+                    : ""}
+                </span>
                 <span>
                   -{formatMoney(previewTotals.discountAmount, currency)}
                 </span>

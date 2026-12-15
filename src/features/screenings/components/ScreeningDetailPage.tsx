@@ -10,9 +10,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companyAvatarGradients,
-  companyInitials,
   coveragePercent,
   loadCompanies,
 } from "@/features/companies/data/companies-data";
@@ -101,7 +100,7 @@ export function ScreeningDetailPage({
         </Button>
       </div>
 
-      <div className="grid flex-1 gap-4 overflow-y-auto [scrollbar-width:none] lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid flex-1 gap-4 overflow-y-auto lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* Sol: Profil kartı */}
         <aside
           className={cn(cardClass, "h-fit p-5 lg:sticky lg:top-0")}
@@ -216,7 +215,7 @@ export function ScreeningDetailPage({
           <div
             role="tablist"
             aria-label="Tarama detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto [scrollbar-width:none]"
+            className="flex shrink-0 gap-1.5 overflow-x-auto"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;
@@ -272,6 +271,71 @@ export function ScreeningDetailPage({
                 </div>
               </section>
 
+              {screening.tests && screening.tests.length > 0 ? (
+                <section className={cn(cardClass, "p-4 sm:p-5")}>
+                  <h2 className="text-[15px] font-semibold">
+                    Testler ({screening.tests.length})
+                  </h2>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {screening.testItems && screening.testItems.length > 0
+                      ? screening.testItems.map((item) => (
+                          <span
+                            key={item.name}
+                            className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
+                          >
+                            {item.name} • {item.qty.toLocaleString("tr-TR")}{" "}
+                            adet
+                          </span>
+                        ))
+                      : screening.tests.map((testName) => (
+                          <span
+                            key={testName}
+                            className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
+                          >
+                            {testName}
+                          </span>
+                        ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {screening.teamMembers && screening.teamMembers.length > 0 ? (
+                <section className={cn(cardClass, "p-4 sm:p-5")}>
+                  <h2 className="text-[15px] font-semibold">
+                    Ekip Üyeleri ({screening.teamMembers.length})
+                  </h2>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {screening.teamMembers.map((name) => (
+                      <span
+                        key={name}
+                        className="rounded-full bg-blue-600/10 px-2.5 py-1 text-[11px] font-medium text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
+                      >
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {screening.equipmentNames &&
+              screening.equipmentNames.length > 0 ? (
+                <section className={cn(cardClass, "p-4 sm:p-5")}>
+                  <h2 className="text-[15px] font-semibold">
+                    Ekipmanlar ({screening.equipmentNames.length})
+                  </h2>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {screening.equipmentNames.map((name) => (
+                      <span
+                        key={name}
+                        className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
+                      >
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
               <section className={cn(cardClass, "p-4 sm:p-5")}>
                 <h2 className="text-[15px] font-semibold">Notlar</h2>
                 {screening.notes ? (
@@ -293,16 +357,13 @@ export function ScreeningDetailPage({
               {company ? (
                 <div className="mt-3.5 flex flex-col gap-4">
                   <div className="flex items-center gap-3">
-                    <span
-                      className={cn(
-                        "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-bold text-white shadow-lg shadow-blue-600/20",
-                        companyAvatarGradients[
-                          company.id % companyAvatarGradients.length
-                        ],
-                      )}
-                    >
-                      {companyInitials(company.name)}
-                    </span>
+                    <CompanyLogo
+                      name={company.name}
+                      logo={company.logo}
+                      index={company.id}
+                      className="size-11 rounded-2xl shadow-lg shadow-blue-600/20"
+                      textClassName="text-sm font-bold"
+                    />
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-semibold">
                         {company.name}

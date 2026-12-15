@@ -383,7 +383,7 @@ export function EquipmentPage() {
 
       <div
         ref={setListContainer}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:none]"
+        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (

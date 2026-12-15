@@ -6,7 +6,7 @@ Bu dosya, bu projede çalışan herkesin (insan ve yapay zekâ) uyması gereken 
 
 - Tüm sayfalar (giriş, dashboard ve ilerideki modüller) **mümkün olduğunca tek ekrana (100dvh) sığmalıdır.**
 - Sayfa genelinde ve ana içerik alanında **scroll kullanılmamalıdır.** İçerik taşıyorsa kartları küçült, boşlukları daralt, grafikleri esnek (`flex-1` + `min-h-0`) yap; önce yerleşimi sıkıştır.
-- Kaydırma çubuğu hiçbir yerde görünmemelidir (sayfa geçişleri ve animasyonlar sırasında da). Kaydırma işlevi gerekirse korunur ama çubuk gizlenir (`scrollbar-width: none` + webkit gizleme).
+- Kaydırma çubukları gizlenmez; yalnızca içerik taşan alanlarda görünen ince, yarı saydam ve şık çubuklar kullanılır (Firefox: `scrollbar-width: thin`, WebKit: 8px yuvarlak başparmak).
 - Masaüstü yerleşimi (`lg` ve üzeri) tam ekran ve kaydırma olmadan tasarlanmalıdır.
 - Çok kısa ekranlarda içerik asla kesilmemelidir; fiziksel olarak sığmayan durumlarda yalnızca ana içerik alanının kaydırılmasına izin verilir (istisna, normal durum değil).
 - Mobilde içerik alt alta geldiği için kaydırma kabul edilebilir; ancak mobilde de gereksiz boşluk bırakılmamalıdır.
@@ -74,7 +74,8 @@ src/
     offers/
       OffersPage.tsx             Teklif listesi ve istatistikleri
       data/offers-data.ts        Teklif tipleri, demo veriler ve tutar hesabı
-      components/                Teklif formu, oluşturma sihirbazı ve detay sayfası
+      data/cover-templates-data.ts Önyazı şablonları, yer tutucular ve metin üretimi
+      components/                Teklif formu, oluşturma sihirbazı, detay sayfası, şablon yöneticisi ve PDF üretimi
     screenings/
       ScreeningsPage.tsx         Tarama listesi ve istatistikleri
       data/screenings-data.ts    Tarama tipleri, demo veriler, tamamlama akışı

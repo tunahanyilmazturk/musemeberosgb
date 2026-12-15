@@ -9,12 +9,14 @@ export function ModalShell({
   description,
   onClose,
   wide = false,
+  className,
   children,
 }: {
   title: string;
   description?: string;
   onClose: () => void;
   wide?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -27,8 +29,9 @@ export function ModalShell({
       />
       <div
         className={cn(
-          "animate-in fade-in zoom-in-95 slide-in-from-bottom-3 relative max-h-[92dvh] w-full overflow-y-auto rounded-[24px] border border-neutral-200 bg-white shadow-2xl duration-300 [scrollbar-width:none] dark:border-white/10 dark:bg-neutral-900",
+          "animate-in fade-in zoom-in-95 slide-in-from-bottom-3 relative max-h-[92dvh] w-full overflow-y-auto rounded-[24px] border border-neutral-200 bg-white shadow-2xl duration-300 dark:border-white/10 dark:bg-neutral-900",
           wide ? "max-w-xl" : "max-w-lg",
+          className,
         )}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6">

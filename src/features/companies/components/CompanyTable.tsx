@@ -2,9 +2,8 @@ import { Eye, FileText, Pencil } from "lucide-react";
 
 import { CheckboxVisual } from "@/components/data-list/SelectionCheckbox";
 
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companyAvatarGradients,
-  companyInitials,
   coveragePercent,
   statusMeta,
   type Company,
@@ -38,7 +37,7 @@ export function CompanyTable({
   onOffer: (company: Company) => void;
 }) {
   return (
-    <div className={cn(cardClass, "overflow-x-auto [scrollbar-width:none]")}>
+    <div className={cn(cardClass, "overflow-x-auto")}>
       <table className="w-full min-w-[760px] text-left text-[13px]">
         <thead>
           <tr className="border-b border-neutral-200 dark:border-white/10">
@@ -110,16 +109,13 @@ export function CompanyTable({
                     title="Detayı görüntüle"
                     className="group flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:focus-visible:ring-blue-300/60"
                   >
-                    <span
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-bold text-white",
-                        companyAvatarGradients[
-                          index % companyAvatarGradients.length
-                        ],
-                      )}
-                    >
-                      {companyInitials(company.name)}
-                    </span>
+                    <CompanyLogo
+                      name={company.name}
+                      logo={company.logo}
+                      index={index}
+                      className="size-9 rounded-xl"
+                      textClassName="text-xs font-bold"
+                    />
                     <span className="min-w-0">
                       <span className="block truncate font-semibold transition group-hover:text-blue-700 dark:group-hover:text-blue-300">
                         {company.name}

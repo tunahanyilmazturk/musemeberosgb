@@ -35,10 +35,7 @@ export function SettingsPage({ username }: { username: string }) {
         <SettingsTabs activeTab={activeTab} onChange={setActiveTab} />
 
         <section
-          className={cn(
-            cardClass,
-            "min-h-0 flex-1 overflow-y-auto p-4 sm:p-5 [scrollbar-width:none]",
-          )}
+          className={cn(cardClass, "min-h-0 flex-1 overflow-y-auto p-4 sm:p-5")}
         >
           {activeTab === "profile" ? (
             <ProfileSettings username={username} />

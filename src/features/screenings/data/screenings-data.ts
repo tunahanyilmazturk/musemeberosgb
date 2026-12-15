@@ -4,15 +4,35 @@ import {
 } from "@/features/companies/data/companies-data";
 import { readStorage, writeStorage } from "@/lib/storage";
 
-export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v1";
+export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v2";
 
 export type ScreeningStatus = "planlandi" | "devam" | "tamamlandi" | "iptal";
+
+export type ScreeningType = "ise-giris" | "periyodik" | "genel";
+
+export const screeningTypeLabels: Record<ScreeningType, string> = {
+  "ise-giris": "İşe Giriş",
+  periyodik: "Periyodik Muayene",
+  genel: "Genel Sağlık Taraması",
+};
+
+export type ScreeningTestItem = {
+  name: string;
+  qty: number;
+  price: number;
+};
 
 export type Screening = {
   id: number;
   companyId: number;
   companyName: string;
   title: string;
+  type?: ScreeningType;
+  tests?: string[];
+  testItems?: ScreeningTestItem[];
+  teamMembers?: string[];
+  equipmentIds?: number[];
+  equipmentNames?: string[];
   date: string;
   time: string;
   location: string;
@@ -67,6 +87,11 @@ export const demoScreenings: Screening[] = [
     durationMinutes: 180,
     status: "tamamlandi",
     notes: "İlk grup tamamlandı.",
+    type: "periyodik",
+    tests: ["Albumin", "ALT", "AST", "Glukoz (Açlık)", "Hemoglobin"],
+    teamMembers: ["Mert Arslan", "Selin Aksoy"],
+    equipmentIds: [2, 4],
+    equipmentNames: ["Portatif EKG", "Spirometre"],
   },
   {
     id: 2,
@@ -100,7 +125,7 @@ export const demoScreenings: Screening[] = [
     id: 4,
     companyId: 1,
     companyName: "Atlas İnşaat A.Ş.",
-    title: "Genel sağlık taraması",
+    title: "İşe giriş sağlık taraması",
     date: "2026-12-16",
     time: "08:30",
     location: "İstanbul • Ana şantiye",
@@ -109,6 +134,11 @@ export const demoScreenings: Screening[] = [
     durationMinutes: 240,
     status: "planlandi",
     notes: "Gece vardiyası için erken başlangıç.",
+    type: "ise-giris",
+    tests: ["Albumin", "ALP", "ALT", "Amilaz", "AST", "BUN"],
+    teamMembers: ["Elif Kaya", "Canan Yıldız"],
+    equipmentIds: [1, 3],
+    equipmentNames: ["Mobil Röntgen Cihazı", "Odyometre ve Sessiz Kabin"],
   },
   {
     id: 5,
@@ -165,6 +195,34 @@ export const demoScreenings: Screening[] = [
     durationMinutes: 300,
     status: "planlandi",
     notes: "Sezon öncesi planlandı.",
+  },
+  {
+    id: 9,
+    companyId: 9,
+    companyName: "NovaFarma İlaç",
+    title: "İşe giriş sağlık taraması",
+    date: "2027-01-08",
+    time: "09:00",
+    location: "İstanbul • Genel merkez",
+    employeeCount: 60,
+    assignedTeam: "Selin Aksoy",
+    durationMinutes: 180,
+    status: "planlandi",
+    notes: "Teklif kabulüne bağlı ön planlama.",
+  },
+  {
+    id: 10,
+    companyId: 10,
+    companyName: "Vertex Bilişim Ltd.",
+    title: "Genel sağlık taraması",
+    date: "2026-11-22",
+    time: "10:00",
+    location: "Eskişehir • Ofis kampüsü",
+    employeeCount: 96,
+    assignedTeam: "Kerem Soylu",
+    durationMinutes: 240,
+    status: "tamamlandi",
+    notes: "Tüm çalışanlar tarandı.",
   },
 ];
 

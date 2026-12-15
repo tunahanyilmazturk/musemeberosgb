@@ -1,7 +1,7 @@
 import { formatDateTr } from "@/lib/format";
 import { readStorage, writeStorage } from "@/lib/storage";
 
-export const EQUIPMENT_STORAGE_KEY = "osgbhub-equipment-v2";
+export const EQUIPMENT_STORAGE_KEY = "osgbhub-equipment-v3";
 
 export type EquipmentStatus = "calisir" | "bakimda" | "kalibrasyon";
 
@@ -148,6 +148,16 @@ export const demoEquipment: Equipment[] = [
     location: "Mobil ekip - 2 rotası",
     status: "calisir",
     nextCalibration: "2026-12-30",
+  },
+  {
+    id: 11,
+    name: "Taşınabilir Ultrason",
+    category: "Görüntüleme",
+    brandModel: "SonoSite SII",
+    serialNo: "SN-1204",
+    location: "Mobil ekip A çantası",
+    status: "calisir",
+    nextCalibration: "2027-02-10",
   },
 ];
 

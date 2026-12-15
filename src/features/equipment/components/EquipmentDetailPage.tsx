@@ -95,7 +95,7 @@ export function EquipmentDetailPage({
         </Button>
       </div>
 
-      <div className="grid flex-1 gap-4 overflow-y-auto [scrollbar-width:none] lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid flex-1 gap-4 overflow-y-auto lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* Sol: Profil kartı */}
         <aside
           className={cn(cardClass, "h-fit p-5 lg:sticky lg:top-0")}
@@ -200,7 +200,7 @@ export function EquipmentDetailPage({
           <div
             role="tablist"
             aria-label="Ekipman detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto [scrollbar-width:none]"
+            className="flex shrink-0 gap-1.5 overflow-x-auto"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;

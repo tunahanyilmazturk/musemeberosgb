@@ -7,6 +7,8 @@ import { loadCompanies } from "@/features/companies/data/companies-data";
 import type {
   Screening,
   ScreeningStatus,
+  ScreeningTestItem,
+  ScreeningType,
 } from "@/features/screenings/data/screenings-data";
 import {
   SettingsField,
@@ -21,6 +23,12 @@ import { cn } from "@/lib/utils";
 export type ScreeningFormValues = {
   companyName: string;
   title: string;
+  type?: ScreeningType;
+  tests?: string[];
+  testItems?: ScreeningTestItem[];
+  teamMembers?: string[];
+  equipmentIds?: number[];
+  equipmentNames?: string[];
   date: string;
   time: string;
   location: string;
@@ -76,6 +84,12 @@ export function ScreeningFormModal({
   const [values, setValues] = useState<ScreeningFormValues>({
     companyName: initialScreening?.companyName ?? companies[0]?.name ?? "",
     title: initialScreening?.title ?? "Genel sağlık taraması",
+    type: initialScreening?.type,
+    tests: initialScreening?.tests ?? [],
+    testItems: initialScreening?.testItems ?? [],
+    teamMembers: initialScreening?.teamMembers ?? [],
+    equipmentIds: initialScreening?.equipmentIds ?? [],
+    equipmentNames: initialScreening?.equipmentNames ?? [],
     date: initialScreening?.date ?? todayIso(),
     time: initialScreening?.time ?? "09:00",
     location: initialScreening?.location ?? "",

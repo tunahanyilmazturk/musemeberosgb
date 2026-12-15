@@ -2,9 +2,8 @@ import { useMemo, useState } from "react";
 
 import { TrendingUp } from "lucide-react";
 
+import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companyAvatarGradients,
-  companyInitials,
   coveragePercent,
   loadCompanies,
 } from "@/features/companies/data/companies-data";
@@ -118,7 +117,7 @@ export function StatisticsPage() {
         </p>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto [scrollbar-width:none] xl:grid-cols-3">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-3">
         <section
           className={cn(
             cardClass,
@@ -273,16 +272,13 @@ export function StatisticsPage() {
               const coverage = coveragePercent(company);
               return (
                 <li key={company.id} className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[11px] font-bold text-white",
-                      companyAvatarGradients[
-                        index % companyAvatarGradients.length
-                      ],
-                    )}
-                  >
-                    {companyInitials(company.name)}
-                  </span>
+                  <CompanyLogo
+                    name={company.name}
+                    logo={company.logo}
+                    index={index}
+                    className="size-8 rounded-lg"
+                    textClassName="text-[11px] font-bold"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-medium">
                       {company.name}
