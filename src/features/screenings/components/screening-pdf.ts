@@ -341,53 +341,67 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
     bold: true,
     margin: [0, 4, 0, 0],
   };
-  const headerLeftCell = (organization.logo
-    ? {
-        columns: [
-          { image: organization.logo, fit: [104, 42] as [number, number] },
-          { width: "*", stack: [headerNameText, headerSubText] },
-        ],
-      }
-    : { stack: [headerNameText, headerSubText] }) as unknown as Content;
+  const headerName = {
+    ...headerNameText,
+    margin: [organization.logo ? 10 : 0, 2, 0, 0] as [
+      number,
+      number,
+      number,
+      number,
+    ],
+  };
+  const headerSub = {
+    ...headerSubText,
+    margin: [organization.logo ? 10 : 0, 4, 0, 0] as [
+      number,
+      number,
+      number,
+      number,
+    ],
+  };
 
   const content: NonNullable<ScreeningPdfDoc["content"]> = [
     {
-      table: {
-        widths: ["*", "auto"],
-        body: [
-          [
-            headerLeftCell,
+      columns: [
+        ...(organization.logo
+          ? [{ image: organization.logo, width: 104 }]
+          : []),
+        { width: "*", stack: [headerName, headerSub] },
+        {
+          width: "auto",
+          stack: [
             {
-              stack: [
-                {
-                  text: "TARAMA PLAN RAPORU",
-                  bold: true,
-                  color: "#172554",
-                  fontSize: 11,
-                  alignment: "right" as const,
-                },
-                {
-                  text: formatDateTr(new Date().toISOString().slice(0, 10)),
-                  color: "#64748b",
-                  fontSize: 9,
-                  alignment: "right" as const,
-                  margin: [0, 3, 0, 0],
-                },
-              ],
+              text: "TARAMA PLAN RAPORU",
+              bold: true,
+              color: "#172554",
+              fontSize: 11,
+              alignment: "right" as const,
+            },
+            {
+              text: formatDateTr(new Date().toISOString().slice(0, 10)),
+              color: "#64748b",
+              fontSize: 9,
+              alignment: "right" as const,
+              margin: [0, 3, 0, 0],
             },
           ],
-        ],
-      },
-      layout: {
-        hLineWidth: (index) => (index === 1 ? 1.4 : 0),
-        hLineColor: () => "#2563eb",
-        vLineWidth: () => 0,
-        paddingLeft: () => 18,
-        paddingRight: () => 18,
-        paddingTop: () => 11,
-        paddingBottom: () => 11,
-      },
-      margin: [0, 0, 0, 0],
+        },
+      ],
+      margin: [18, 11, 18, 0],
+    },
+    {
+      canvas: [
+        {
+          type: "line" as const,
+          x1: 0,
+          x2: 487,
+          y1: 0,
+          y2: 0,
+          lineWidth: 1.4,
+          lineColor: "#2563eb",
+        },
+      ],
+      margin: [18, 11, 18, 0],
     },
     {
       table: {
