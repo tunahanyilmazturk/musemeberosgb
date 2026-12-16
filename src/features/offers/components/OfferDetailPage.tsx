@@ -828,8 +828,8 @@ export function OfferDetailPage({
                 </span>
               </div>
 
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-xl border border-neutral-200 dark:border-white/10">
-                <table className="w-full text-left text-[13px]">
+              <div className="mt-3 min-h-0 flex-1 overflow-auto overscroll-contain rounded-xl border border-neutral-200 dark:border-white/10">
+                <table className="w-full min-w-[540px] text-left text-[13px]">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-blue-600 text-white">
                       <th

@@ -110,7 +110,7 @@ export function OfferStepPricing({
           </div>
 
           {selectedItems.length > 0 ? (
-            <div className="max-h-80 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto md:max-h-none md:min-h-0 dark:divide-white/5">
+            <div className="max-h-80 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto overscroll-contain md:max-h-none md:min-h-0 dark:divide-white/5">
               {selectedItems.map((item) => (
                 <SelectedOfferItemRow
                   key={item.name}

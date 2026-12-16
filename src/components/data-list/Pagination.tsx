@@ -27,7 +27,7 @@ function pageItems(current: number, total: number): (number | "ellipsis")[] {
 }
 
 const pageButtonClass =
-  "flex size-8 items-center justify-center rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60";
+  "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 sm:size-8 dark:focus-visible:ring-blue-300/60";
 
 export function Pagination({
   page,

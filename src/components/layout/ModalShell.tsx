@@ -20,7 +20,7 @@ export function ModalShell({
   children: ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center p-4">
+    <div className="fixed inset-0 z-[60] grid place-items-center p-3 sm:p-4">
       <button
         type="button"
         aria-label="Kapat"

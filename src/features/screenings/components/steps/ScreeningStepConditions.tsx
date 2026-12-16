@@ -110,7 +110,7 @@ export function ScreeningStepConditions({
           </span>
         </div>
 
-        <div className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto dark:divide-white/5">
+        <div className="max-h-96 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto overscroll-contain lg:max-h-none lg:min-h-0 dark:divide-white/5">
           {conditions.length > 0 ? (
             conditions.map((condition, index) => (
               <div
