@@ -12,6 +12,7 @@ import {
   Clock,
   FileText,
   FlaskConical,
+  LogOut,
   Menu,
   Moon,
   Search,
@@ -95,10 +96,12 @@ export function Topbar({
   activeLabel,
   onOpenMenu,
   onOpenDetail,
+  onLogout,
 }: {
   activeLabel: string;
   onOpenMenu: () => void;
   onOpenDetail?: DetailNavigationRequest;
+  onLogout?: () => void;
 }) {
   const { isDark, toggleTheme } = useTheme();
   const [openPanel, setOpenPanel] = useState<"search" | "notifications" | null>(
@@ -611,6 +614,21 @@ export function Topbar({
         >
           {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </button>
+
+        {onLogout ? (
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Çıkış yap"
+            title="Çıkış yap"
+            className={cn(
+              iconButtonClass,
+              "hover:border-red-300 hover:text-red-600 dark:hover:border-red-400/40 dark:hover:text-red-300",
+            )}
+          >
+            <LogOut className="size-4" />
+          </button>
+        ) : null}
       </div>
 
       {openPanel === "search" ? (

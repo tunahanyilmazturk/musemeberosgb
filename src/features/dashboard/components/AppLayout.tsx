@@ -123,6 +123,7 @@ export function AppLayout({
           activeLabel={activeLabel}
           onOpenMenu={() => setMenuOpen(true)}
           onOpenDetail={onOpenDetail}
+          onLogout={onLogout}
         />
 
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
