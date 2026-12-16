@@ -360,73 +360,63 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
     ],
   };
 
+  const headerLastIndex = organization.logo ? 2 : 1;
+
   const content: NonNullable<ScreeningPdfDoc["content"]> = [
     {
-      columns: [
-        ...(organization.logo
-          ? [{ image: organization.logo, width: 104 }]
-          : []),
-        { width: "*", stack: [headerName, headerSub] },
-        {
-          width: "auto",
-          stack: [
-            {
-              text: "TARAMA PLAN RAPORU",
-              bold: true,
-              color: "#172554",
-              fontSize: 11,
-              alignment: "right" as const,
-            },
-            {
-              text: formatDateTr(new Date().toISOString().slice(0, 10)),
-              color: "#64748b",
-              fontSize: 9,
-              alignment: "right" as const,
-              margin: [0, 3, 0, 0],
-            },
-            ...(screening.code
-              ? [
-                  {
-                    text: `No: ${screening.code}`,
-                    color: "#64748b",
-                    fontSize: 9,
-                    alignment: "right" as const,
-                    margin: [0, 3, 0, 0] as [number, number, number, number],
-                  },
-                ]
-              : []),
-          ],
-        },
-      ],
-      margin: [18, 11, 18, 0],
-    },
-    {
-      canvas: [
-        {
-          type: "line" as const,
-          x1: 0,
-          x2: 487,
-          y1: 0,
-          y2: 0,
-          lineWidth: 1.4,
-          lineColor: "#2563eb",
-        },
-      ],
-      margin: [18, 11, 18, 0],
-    },
-    {
       table: {
-        widths: ["*"],
-        body: [[{ text: " ", fontSize: 2 }]],
+        widths: organization.logo ? ["auto", "*", "auto"] : ["*", "auto"],
+        body: [
+          [
+            ...(organization.logo
+              ? [{ image: organization.logo, width: 104 }]
+              : []),
+            { stack: [headerName, headerSub] },
+            {
+              stack: [
+                {
+                  text: "TARAMA PLAN RAPORU",
+                  bold: true,
+                  color: "#172554",
+                  fontSize: 11,
+                  alignment: "right" as const,
+                },
+                {
+                  text: formatDateTr(new Date().toISOString().slice(0, 10)),
+                  color: "#64748b",
+                  fontSize: 9,
+                  alignment: "right" as const,
+                  margin: [0, 3, 0, 0],
+                },
+                ...(screening.code
+                  ? [
+                      {
+                        text: `No: ${screening.code}`,
+                        color: "#64748b",
+                        fontSize: 9,
+                        alignment: "right" as const,
+                        margin: [0, 3, 0, 0] as [
+                          number,
+                          number,
+                          number,
+                          number,
+                        ],
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          ],
+        ],
       },
       layout: {
-        hLineWidth: () => 0,
+        hLineWidth: (index) => (index === 1 ? 1.4 : 0),
+        hLineColor: () => "#2563eb",
         vLineWidth: () => 0,
-        paddingLeft: () => 0,
-        paddingRight: () => 0,
-        paddingTop: () => 2,
-        paddingBottom: () => 2,
-        fillColor: () => BLUE,
+        paddingLeft: (index) => (index === 0 ? 18 : 0),
+        paddingRight: (index) => (index === headerLastIndex ? 18 : 0),
+        paddingTop: () => 11,
+        paddingBottom: () => 11,
       },
       margin: [0, 0, 0, 16],
     },
