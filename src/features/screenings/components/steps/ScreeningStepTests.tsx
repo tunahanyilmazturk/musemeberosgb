@@ -55,8 +55,8 @@ export function ScreeningStepTests({
   onAdjustQty: (name: string, delta: number) => void;
 }) {
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[15px] font-semibold">Test Seçimi</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -102,7 +102,7 @@ export function ScreeningStepTests({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:h-[calc(100%-1rem)] lg:grid-cols-2">
+      <div className="mt-4 grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
         <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10">
           <div className="flex items-center gap-2 border-b border-neutral-200 p-3 dark:border-white/10">
             <div className="relative min-w-0 flex-1">
@@ -140,7 +140,7 @@ export function ScreeningStepTests({
             </button>
           </div>
 
-          <div className="max-h-96 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto lg:max-h-none lg:min-h-0 dark:divide-white/5">
+          <div className="max-h-96 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto overscroll-contain lg:max-h-none lg:min-h-0 dark:divide-white/5">
             {filteredTests.length > 0 ? (
               filteredTests.map((test) => (
                 <div
@@ -207,7 +207,7 @@ export function ScreeningStepTests({
           </div>
 
           {selectedItems.length > 0 ? (
-            <div className="max-h-96 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto lg:max-h-none lg:min-h-0 dark:divide-white/5">
+            <div className="max-h-96 min-h-60 flex-1 divide-y divide-neutral-100 overflow-y-auto overscroll-contain lg:max-h-none lg:min-h-0 dark:divide-white/5">
               {selectedItems.map((item) => (
                 <ScreeningSelectedItemRow
                   key={item.name}
@@ -239,7 +239,7 @@ export function ScreeningStepTests({
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
+      <p className="mt-3 shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
         Ekip ve ekipman seçimini bir sonraki adımda yapacaksınız.
       </p>
     </div>
