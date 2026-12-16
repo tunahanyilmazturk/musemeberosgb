@@ -1,3 +1,5 @@
+import { Building2, Mail, Phone } from "lucide-react";
+
 import { InfoItem } from "@/components/detail/detail-bits";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
@@ -66,16 +68,49 @@ export function ScreeningCompanyTab({ company }: { company: Company | null }) {
               value={company.screenedEmployees.toLocaleString("tr-TR")}
             />
             <InfoItem
+              label="Kalan çalışan"
+              value={Math.max(
+                0,
+                company.employeeCount - company.screenedEmployees,
+              ).toLocaleString("tr-TR")}
+            />
+            <InfoItem
               label="Toplam tarama"
               value={String(company.screeningCount)}
             />
             <InfoItem label="Son tarama" value={company.lastScreening || "—"} />
+            <InfoItem label="Şehir" value={company.city || "—"} />
           </div>
+          {company.phone || company.email ? (
+            <div className="flex flex-wrap gap-2">
+              {company.phone ? (
+                <a
+                  href={`tel:${company.phone.replace(/\s/g, "")}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 text-xs font-semibold text-neutral-700 transition hover:border-blue-600/40 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:text-blue-300"
+                >
+                  <Phone className="size-3.5" />
+                  Hemen Ara
+                </a>
+              ) : null}
+              {company.email ? (
+                <a
+                  href={`mailto:${company.email}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 text-xs font-semibold text-neutral-700 transition hover:border-blue-600/40 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:text-blue-300"
+                >
+                  <Mail className="size-3.5" />
+                  E-posta Gönder
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : (
-        <p className="mt-3 rounded-xl bg-neutral-50 p-3.5 text-sm text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
-          Bu taramaya ait firma kaydı bulunamadı.
-        </p>
+        <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed border-neutral-300 p-6 text-center dark:border-white/15">
+          <Building2 className="size-8 text-neutral-300 dark:text-neutral-600" />
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            Bu taramaya ait firma kaydı bulunamadı.
+          </p>
+        </div>
       )}
     </section>
   );

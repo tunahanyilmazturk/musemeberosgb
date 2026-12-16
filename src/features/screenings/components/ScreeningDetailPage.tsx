@@ -182,11 +182,18 @@ export function ScreeningDetailPage({
           ) : null}
 
           {activeTab === "testler" ? (
-            <ScreeningTestsTab screening={screening} cost={cost} />
+            <ScreeningTestsTab
+              screening={screening}
+              cost={cost}
+              onEdit={() => onEdit(screening)}
+            />
           ) : null}
 
           {activeTab === "ekip" ? (
-            <ScreeningTeamTab screening={screening} />
+            <ScreeningTeamTab
+              screening={screening}
+              onEdit={() => onEdit(screening)}
+            />
           ) : null}
 
           {activeTab === "firma" ? (
