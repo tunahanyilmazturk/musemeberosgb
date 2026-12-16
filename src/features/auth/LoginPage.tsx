@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FileText, Moon, ShieldCheck, Stethoscope, Sun } from "lucide-react";
 import { Toaster } from "sonner";
@@ -35,6 +35,11 @@ export function LoginPage({
   onLogin: (username: string, password: string, remember: boolean) => boolean;
 }) {
   const { isDark, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    document.title = "Giriş Yap | osgbhub";
+  }, []);
+
   const [stats] = useState(() => ({
     companies: loadCompanies().length,
     screenings: loadScreenings().filter(

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Download, X } from "lucide-react";
 
@@ -17,6 +17,10 @@ function base64ToBlob(base64: string): Blob {
 }
 
 export function OfferPdfPreview() {
+  useEffect(() => {
+    document.title = "Teklif PDF | osgbhub";
+  }, []);
+
   const [initial] = useState(() => {
     try {
       const base64 = window.sessionStorage.getItem(OFFER_PDF_PREVIEW_KEY);

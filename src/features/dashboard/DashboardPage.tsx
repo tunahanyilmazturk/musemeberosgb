@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 import {
   Building2,
@@ -109,6 +109,13 @@ export function DashboardPage({
     id: number;
     nonce: number;
   } | null>(null);
+
+  useEffect(() => {
+    const label =
+      sections.find((section) => section.id === activeSection)?.label ??
+      "Genel Bakış";
+    document.title = `${label} | osgbhub`;
+  }, [activeSection]);
 
   function handleNavigate(id: string) {
     setActiveSection(id);

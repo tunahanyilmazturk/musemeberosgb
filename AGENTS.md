@@ -104,6 +104,8 @@ src/
       components/                Profil, görünüm, bildirim, güvenlik, organizasyon,
                                  veri panelleri; modül ayar panelleri (Firmalar,
                                  Teklifler, Taramalar, Ekipmanlar) ve kontroller
+  public/ (kök)
+    favicon.svg                Sekme ikonu (marka kalkanı); favicon-32.png ve apple-touch-icon.png yedekleri
   assets/
     cetka-logo.svg             Çetka OSGB logosu (vektör kaynak)
     cetka-logo.png             Aynı logo (PNG; varsayılan kurum logosu olarak ?inline içe aktarılır)
