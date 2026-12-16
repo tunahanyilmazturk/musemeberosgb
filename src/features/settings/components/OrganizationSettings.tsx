@@ -346,32 +346,15 @@ export function OrganizationSettings() {
                 />
               </SettingsField>
 
-              <div className="grid grid-cols-2 gap-3">
-                <SettingsField label="Web sitesi" htmlFor="settings-website">
-                  <Input
-                    id="settings-website"
-                    value={form.website}
-                    onChange={(event) => update("website", event.target.value)}
-                    placeholder="www.osgb.example"
-                    className={cn(settingsInputClass, "h-9")}
-                  />
-                </SettingsField>
-                <SettingsField
-                  label="Personel sayısı"
-                  htmlFor="settings-employees"
-                >
-                  <Input
-                    id="settings-employees"
-                    inputMode="numeric"
-                    value={form.employeeCount}
-                    onChange={(event) =>
-                      update("employeeCount", event.target.value)
-                    }
-                    placeholder="48"
-                    className={cn(settingsInputClass, "h-9")}
-                  />
-                </SettingsField>
-              </div>
+              <SettingsField label="Web sitesi" htmlFor="settings-website">
+                <Input
+                  id="settings-website"
+                  value={form.website}
+                  onChange={(event) => update("website", event.target.value)}
+                  placeholder="www.osgb.example"
+                  className={cn(settingsInputClass, "h-9")}
+                />
+              </SettingsField>
 
               <SettingsField label="Adres" htmlFor="settings-address">
                 <textarea

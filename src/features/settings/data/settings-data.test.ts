@@ -42,7 +42,6 @@ const fullSettings: OrganizationSettings = {
   taxNo: "1234567890",
   taxOffice: "Kadıköy",
   yetkiNo: "OSGB-2026-001",
-  employeeCount: "120",
   address: "Caferağa Mah. No:1, Kadıköy",
   phone: "0216 000 00 00",
   email: "info@atlas.example",

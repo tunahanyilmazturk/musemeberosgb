@@ -26,7 +26,6 @@ export type OrganizationSettings = {
   taxNo: string;
   taxOffice: string;
   yetkiNo: string;
-  employeeCount: string;
   address: string;
   phone: string;
   email: string;
@@ -122,7 +121,6 @@ export const defaultOrganization: OrganizationSettings = {
   taxNo: "",
   taxOffice: "",
   yetkiNo: "",
-  employeeCount: "248",
   address: "Ömerağa, Cemil Karakadılar Cd. 18/A, 41310 İzmit/Kocaeli",
   phone: "0533 502 69 80",
   email: "",
@@ -199,7 +197,14 @@ export const defaultCompaniesSettings: CompaniesSettings = {
 };
 
 export function loadOrganizationSettings(): OrganizationSettings {
-  const loaded = loadSettings(ORGANIZATION_STORAGE_KEY, defaultOrganization);
+  const loaded = loadSettings(
+    ORGANIZATION_STORAGE_KEY,
+    defaultOrganization,
+  ) as OrganizationSettings & {
+    employeeCount?: string;
+  };
+  // Kaldırılan "personel sayısı" alanı eski kayıtlardan da temizlenir.
+  delete loaded.employeeCount;
 
   // Eski demo varsayılanı ("Demo OSGB") kayıtlıysa Çetka OSGB bilgileriyle taşı;
   // kullanıcının doldurduğu diğer alanlara dokunma.
