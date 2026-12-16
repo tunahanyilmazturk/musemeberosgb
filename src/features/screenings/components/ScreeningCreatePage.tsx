@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   FlaskConical,
   Users,
+  Wrench,
 } from "lucide-react";
 
 import { WizardShell, type WizardStep } from "@/components/layout/WizardShell";
@@ -23,12 +24,16 @@ import { ScreeningStepCompany } from "@/features/screenings/components/steps/Scr
 import { ScreeningStepPlanning } from "@/features/screenings/components/steps/ScreeningStepPlanning";
 import type { ScreeningSelectedItem } from "@/features/screenings/components/steps/ScreeningSelectedItemRow";
 import { ScreeningStepSummary } from "@/features/screenings/components/steps/ScreeningStepSummary";
-import { ScreeningStepTeam } from "@/features/screenings/components/steps/ScreeningStepTeam";
+import { ScreeningStepEquipment } from "@/features/screenings/components/steps/ScreeningStepEquipment";
+import { ScreeningStepTeamMembers } from "@/features/screenings/components/steps/ScreeningStepTeamMembers";
 import { ScreeningStepTests } from "@/features/screenings/components/steps/ScreeningStepTests";
 import {
+  allScreeningSessions,
   buildScreeningTitle,
   isScheduleSessionsValid,
+  loadScreenings,
   scheduleEnd,
+  scheduleSessionsOverlap,
   sessionsDurationMinutes,
   type ScreeningScheduleSession,
   type ScreeningType,
@@ -55,9 +60,15 @@ const steps: WizardStep[] = [
   },
   {
     id: "ekip",
-    label: "Ekip ve Ekipman",
-    description: "Atama ve cihaz seçimi",
+    label: "Ekip Seçimi",
+    description: "Sorumlu ekip atanması",
     icon: Users,
+  },
+  {
+    id: "ekipman",
+    label: "Ekipman Seçimi",
+    description: "Cihaz ve araç seçimi",
+    icon: Wrench,
   },
   {
     id: "planlama",
@@ -177,6 +188,45 @@ export function ScreeningCreatePage({
   const selectedEquipment = equipment.filter((item) =>
     selectedEquipmentIds.includes(item.id),
   );
+
+  const [existingScreenings] = useState(loadScreenings);
+  const teamConflicts: Record<string, string> = {};
+  const equipmentConflicts: Record<number, string> = {};
+  {
+    const currentSessions = valuesSessions(values);
+    const overlappingCompany = (
+      predicate: (screening: (typeof existingScreenings)[number]) => boolean,
+    ) =>
+      existingScreenings.find(
+        (screening) =>
+          (screening.status === "planlandi" || screening.status === "devam") &&
+          predicate(screening) &&
+          scheduleSessionsOverlap(
+            allScreeningSessions(screening),
+            currentSessions,
+          ),
+      )?.companyName;
+    teamMembers.forEach((member) => {
+      const company = overlappingCompany(
+        (screening) =>
+          (screening.teamMembers ?? []).includes(member.name) ||
+          screening.assignedTeam === member.name,
+      );
+      if (company) {
+        teamConflicts[member.name] = company;
+      }
+    });
+    equipment.forEach((item) => {
+      const company = overlappingCompany(
+        (screening) =>
+          (screening.equipmentIds ?? []).includes(item.id) ||
+          (screening.equipmentNames ?? []).includes(item.name),
+      );
+      if (company) {
+        equipmentConflicts[item.id] = company;
+      }
+    });
+  }
 
   const filteredTests = allTests.filter((test) => {
     if (test.status !== "aktif") {
@@ -399,6 +449,68 @@ export function ScreeningCreatePage({
     }));
   }
 
+  function setResponsibleTeamMember(name: string) {
+    setValues((current) => {
+      const rest = (current.teamMembers ?? []).filter(
+        (entry) => entry !== name,
+      );
+      const next = [name, ...rest];
+      return { ...current, teamMembers: next, assignedTeam: name };
+    });
+  }
+
+  function selectTeamMembers(members: TeamMember[]) {
+    const names = members
+      .filter((member) => member.status === "aktif")
+      .map((member) => member.name);
+    setValues((current) => {
+      const next = [...(current.teamMembers ?? [])];
+      names.forEach((name) => {
+        if (!next.includes(name)) {
+          next.push(name);
+        }
+      });
+      return { ...current, teamMembers: next, assignedTeam: next[0] ?? "" };
+    });
+  }
+
+  function clearTeamSelection() {
+    setValues((current) => ({
+      ...current,
+      teamMembers: [],
+      assignedTeam: "",
+    }));
+  }
+
+  function selectEquipmentItems(items: Equipment[]) {
+    const idsToAdd = items
+      .filter((item) => item.status === "calisir")
+      .map((item) => item.id);
+    setValues((current) => {
+      const nextIds = [...(current.equipmentIds ?? [])];
+      idsToAdd.forEach((id) => {
+        if (!nextIds.includes(id)) {
+          nextIds.push(id);
+        }
+      });
+      return {
+        ...current,
+        equipmentIds: nextIds,
+        equipmentNames: equipment
+          .filter((entry) => nextIds.includes(entry.id))
+          .map((entry) => entry.name),
+      };
+    });
+  }
+
+  function clearEquipmentSelection() {
+    setValues((current) => ({
+      ...current,
+      equipmentIds: [],
+      equipmentNames: [],
+    }));
+  }
+
   const stepValid = [
     values.companyName.trim() !== "" &&
       values.title.trim() !== "" &&
@@ -410,6 +522,7 @@ export function ScreeningCreatePage({
       isScheduleSessionsValid(valuesSessions(values)),
     selectedItems.length > 0,
     selectedTeamNames.length > 0,
+    true,
     values.date !== "" &&
       values.time !== "" &&
       (values.endDate ?? "") !== "" &&
@@ -506,18 +619,29 @@ export function ScreeningCreatePage({
       ) : null}
 
       {currentStep === 2 ? (
-        <ScreeningStepTeam
+        <ScreeningStepTeamMembers
           teamMembers={teamMembers}
-          equipment={equipment}
           selectedTeamNames={selectedTeamNames}
-          selectedEquipmentIds={selectedEquipmentIds}
-          selectedEquipmentCount={selectedEquipment.length}
+          conflicts={teamConflicts}
           onToggleTeamMember={toggleTeamMember}
-          onToggleEquipment={toggleEquipment}
+          onSetResponsible={setResponsibleTeamMember}
+          onSelectMembers={selectTeamMembers}
+          onClearSelection={clearTeamSelection}
         />
       ) : null}
 
       {currentStep === 3 ? (
+        <ScreeningStepEquipment
+          equipment={equipment}
+          selectedEquipmentIds={selectedEquipmentIds}
+          conflicts={equipmentConflicts}
+          onToggleEquipment={toggleEquipment}
+          onSelectItems={selectEquipmentItems}
+          onClearSelection={clearEquipmentSelection}
+        />
+      ) : null}
+
+      {currentStep === 4 ? (
         <ScreeningStepPlanning
           values={values}
           employeeNumber={employeeNumber}
@@ -526,7 +650,7 @@ export function ScreeningCreatePage({
         />
       ) : null}
 
-      {currentStep === 4 ? (
+      {currentStep === 5 ? (
         <ScreeningStepSummary
           values={values}
           employeeNumber={employeeNumber}

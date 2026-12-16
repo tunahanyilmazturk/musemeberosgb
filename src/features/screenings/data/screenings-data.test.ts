@@ -9,6 +9,7 @@ import {
   isScheduleSessionsValid,
   scheduleDurationMinutes,
   scheduleEnd,
+  scheduleSessionsOverlap,
   screeningCountdown,
   screeningScheduleLabel,
   screeningTestCosts,
@@ -269,6 +270,34 @@ describe("çoklu saat aralıkları (vardiyalar)", () => {
       extraSessions: [morning],
     });
     expect(sessions).toEqual([morning, evening]);
+  });
+
+  it("farklı vardiya kümelerinin çakışmasını bulur", () => {
+    const nextDay = {
+      date: "2026-12-16",
+      time: "18:00",
+      endDate: "2026-12-16",
+      endTime: "22:00",
+    };
+    expect(scheduleSessionsOverlap([morning], [evening])).toBe(false);
+    expect(scheduleSessionsOverlap([morning], [nextDay])).toBe(false);
+    expect(
+      scheduleSessionsOverlap([morning], [{ ...evening, time: "11:00" }]),
+    ).toBe(true);
+    expect(
+      scheduleSessionsOverlap(
+        [morning],
+        [
+          {
+            date: "2026-12-15",
+            time: "12:00",
+            endDate: "2026-12-15",
+            endTime: "13:00",
+          },
+        ],
+      ),
+    ).toBe(false);
+    expect(scheduleSessionsOverlap([morning], [])).toBe(false);
   });
 
   it("etikette iki vardiyanın saatlerini ve toplam süreyi gösterir", () => {

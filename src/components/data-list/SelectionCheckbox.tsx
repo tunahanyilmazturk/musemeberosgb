@@ -22,20 +22,23 @@ export function SelectionCheckbox({
   onToggle,
   label,
   className,
+  disabled = false,
 }: {
   checked: boolean;
   onToggle: () => void;
   label: string;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onToggle}
+      disabled={disabled}
       aria-pressed={checked}
       aria-label={label}
       className={cn(
-        "flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50",
+        "flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:opacity-40",
         className,
       )}
     >

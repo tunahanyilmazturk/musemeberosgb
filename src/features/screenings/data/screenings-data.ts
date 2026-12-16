@@ -381,6 +381,33 @@ export function isScheduleSessionsValid(
   );
 }
 
+export function scheduleSessionsOverlap(
+  a: ScreeningScheduleSession[],
+  b: ScreeningScheduleSession[],
+): boolean {
+  const spansOf = (sessions: ScreeningScheduleSession[]) =>
+    sessions
+      .map((session) => {
+        const start = parseSchedule(session.date, session.time);
+        const end = parseSchedule(
+          session.endDate || session.date,
+          session.endTime || session.time,
+        );
+        return start && end
+          ? { start: start.getTime(), end: end.getTime() }
+          : null;
+      })
+      .filter(
+        (span): span is { start: number; end: number } =>
+          span !== null && span.end > span.start,
+      );
+  const aSpans = spansOf(a);
+  const bSpans = spansOf(b);
+  return aSpans.some((x) =>
+    bSpans.some((y) => x.start < y.end && y.start < x.end),
+  );
+}
+
 export function allScreeningSessions(
   screening: Pick<
     Screening,
