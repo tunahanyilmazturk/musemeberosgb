@@ -1,7 +1,6 @@
 import { LogOut, ShieldCheck, X } from "lucide-react";
 
 import { BrandName } from "@/components/layout/BrandName";
-import { cardClass } from "@/features/dashboard/dashboard.styles";
 import { sections } from "@/features/dashboard/data/dashboard-data";
 import { cn } from "@/lib/utils";
 
@@ -167,23 +166,6 @@ export function Sidebar({
             : "space-y-2.5 p-3",
         )}
       >
-        {!collapsed ? (
-          <div className={cn(cardClass, "rounded-2xl p-3 dark:bg-neutral-900")}>
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium">Depolama kullanımı</span>
-              <span className="font-semibold text-blue-700 dark:text-blue-300">
-                %68
-              </span>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
-              <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-blue-600 to-indigo-500" />
-            </div>
-            <p className="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-              68 GB / 100 GB (demo)
-            </p>
-          </div>
-        ) : null}
-
         {collapsed ? (
           <>
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-xs font-bold text-white">
@@ -209,7 +191,7 @@ export function Sidebar({
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium">{username}</p>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                Demo Hesap
+                {username === "demo" ? "Demo Hesap" : "Ekip Üyesi"}
               </p>
             </div>
             <button
