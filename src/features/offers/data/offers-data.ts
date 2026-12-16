@@ -22,6 +22,7 @@ export const offerTypeLabels: Record<OfferType, string> = {
 
 export type Offer = {
   id: number;
+  code?: string;
   title?: string;
   companyName: string;
   packageName: string;
@@ -501,17 +502,85 @@ const rawDemoOffers: Offer[] = [
 
 export const demoOffers: Offer[] = rawDemoOffers.map(withDemoTexts);
 
+export const OFFER_CODE_PREFIX = "TKL";
+
+function offerCodeYear(dateIso: string | undefined): string {
+  const year = dateIso?.slice(0, 4);
+  return year && /^\d{4}$/.test(year) ? year : String(new Date().getFullYear());
+}
+
+function parseOfferCode(
+  code: string | undefined,
+): { year: string; seq: number } | null {
+  if (!code) {
+    return null;
+  }
+  const match = code.match(/^TKL-(\d{4})-(\d+)$/);
+  return match ? { year: match[1], seq: Number(match[2]) } : null;
+}
+
+function formatOfferCode(year: string, seq: number): string {
+  return `${OFFER_CODE_PREFIX}-${year}-${String(seq).padStart(3, "0")}`;
+}
+
+export function nextOfferCode(offers: Offer[], offerDate?: string): string {
+  const year = offerCodeYear(offerDate);
+  let max = 0;
+  offers.forEach((offer) => {
+    const parsed = parseOfferCode(offer.code);
+    if (parsed?.year === year) {
+      max = Math.max(max, parsed.seq);
+    }
+  });
+  return formatOfferCode(year, max + 1);
+}
+
+export function withOfferCodes(offers: Offer[]): Offer[] {
+  const counters = new Map<string, number>();
+  offers.forEach((offer) => {
+    const parsed = parseOfferCode(offer.code);
+    if (parsed) {
+      counters.set(
+        parsed.year,
+        Math.max(counters.get(parsed.year) ?? 0, parsed.seq),
+      );
+    }
+  });
+
+  const byDate = [...offers].sort(
+    (a, b) =>
+      (a.offerDate ?? "").localeCompare(b.offerDate ?? "") || a.id - b.id,
+  );
+  const assigned = new Map<number, string>();
+  byDate.forEach((offer) => {
+    if (offer.code) {
+      return;
+    }
+    const year = offerCodeYear(offer.offerDate);
+    const seq = (counters.get(year) ?? 0) + 1;
+    counters.set(year, seq);
+    assigned.set(offer.id, formatOfferCode(year, seq));
+  });
+
+  return offers.map((offer) => {
+    const code = assigned.get(offer.id);
+    return code ? { ...offer, code } : offer;
+  });
+}
+
 export function loadOffers(): Offer[] {
   try {
     migrateStorageKey("osgbhub-offers-v1", OFFERS_STORAGE_KEY);
     const raw = readStorage(OFFERS_STORAGE_KEY);
     if (!raw) {
-      return demoOffers;
+      return withOfferCodes(demoOffers);
     }
     const parsed = JSON.parse(raw) as Offer[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : demoOffers;
+    return withOfferCodes(
+      Array.isArray(parsed) && parsed.length > 0 ? parsed : demoOffers,
+    );
   } catch {
-    return demoOffers;
+    return withOfferCodes(demoOffers);
   }
 }
 

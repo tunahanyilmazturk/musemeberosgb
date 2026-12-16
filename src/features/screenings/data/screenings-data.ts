@@ -51,6 +51,7 @@ export type ScreeningCondition = {
 
 export type Screening = {
   id: number;
+  code?: string;
   companyId: number;
   companyName: string;
   title: string;
@@ -603,19 +604,90 @@ function normalizeScreening(raw: Screening): Screening {
   };
 }
 
+export const SCREENING_CODE_PREFIX = "TRM";
+
+function screeningCodeYear(dateIso: string | undefined): string {
+  const year = dateIso?.slice(0, 4);
+  return year && /^\d{4}$/.test(year) ? year : String(new Date().getFullYear());
+}
+
+function parseScreeningCode(
+  code: string | undefined,
+): { year: string; seq: number } | null {
+  if (!code) {
+    return null;
+  }
+  const match = code.match(/^TRM-(\d{4})-(\d+)$/);
+  return match ? { year: match[1], seq: Number(match[2]) } : null;
+}
+
+function formatScreeningCode(year: string, seq: number): string {
+  return `${SCREENING_CODE_PREFIX}-${year}-${String(seq).padStart(3, "0")}`;
+}
+
+export function nextScreeningCode(
+  screenings: Screening[],
+  date?: string,
+): string {
+  const year = screeningCodeYear(date);
+  let max = 0;
+  screenings.forEach((screening) => {
+    const parsed = parseScreeningCode(screening.code);
+    if (parsed?.year === year) {
+      max = Math.max(max, parsed.seq);
+    }
+  });
+  return formatScreeningCode(year, max + 1);
+}
+
+export function withScreeningCodes(screenings: Screening[]): Screening[] {
+  const counters = new Map<string, number>();
+  screenings.forEach((screening) => {
+    const parsed = parseScreeningCode(screening.code);
+    if (parsed) {
+      counters.set(
+        parsed.year,
+        Math.max(counters.get(parsed.year) ?? 0, parsed.seq),
+      );
+    }
+  });
+
+  const byDate = [...screenings].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      a.time.localeCompare(b.time) ||
+      a.id - b.id,
+  );
+  const assigned = new Map<number, string>();
+  byDate.forEach((screening) => {
+    if (screening.code) {
+      return;
+    }
+    const year = screeningCodeYear(screening.date);
+    const seq = (counters.get(year) ?? 0) + 1;
+    counters.set(year, seq);
+    assigned.set(screening.id, formatScreeningCode(year, seq));
+  });
+
+  return screenings.map((screening) => {
+    const code = assigned.get(screening.id);
+    return code ? { ...screening, code } : screening;
+  });
+}
+
 export function loadScreenings(): Screening[] {
   try {
     migrateStorageKey("osgbhub-screenings-v1", SCREENINGS_STORAGE_KEY);
     const raw = readStorage(SCREENINGS_STORAGE_KEY);
     if (!raw) {
-      return demoScreenings.map(normalizeScreening);
+      return withScreeningCodes(demoScreenings.map(normalizeScreening));
     }
     const parsed = JSON.parse(raw) as Screening[];
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed.map(normalizeScreening)
-      : demoScreenings.map(normalizeScreening);
+    const source =
+      Array.isArray(parsed) && parsed.length > 0 ? parsed : demoScreenings;
+    return withScreeningCodes(source.map(normalizeScreening));
   } catch {
-    return demoScreenings.map(normalizeScreening);
+    return withScreeningCodes(demoScreenings.map(normalizeScreening));
   }
 }
 

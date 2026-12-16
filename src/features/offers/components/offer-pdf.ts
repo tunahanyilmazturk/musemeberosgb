@@ -366,6 +366,17 @@ export function buildOfferPdfDoc(
               alignment: "right" as const,
               margin: [0, 3, 0, 0],
             },
+            ...(offer.code
+              ? [
+                  {
+                    text: `No: ${offer.code}`,
+                    color: "#64748b",
+                    fontSize: 9,
+                    alignment: "right" as const,
+                    margin: [0, 3, 0, 0] as [number, number, number, number],
+                  },
+                ]
+              : []),
           ],
         },
       ],

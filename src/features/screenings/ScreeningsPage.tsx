@@ -40,6 +40,7 @@ import { ScreeningFormModal } from "@/features/screenings/components/ScreeningFo
 import {
   completeScreening,
   loadScreenings,
+  nextScreeningCode,
   saveScreenings,
   sessionsDurationMinutes,
   screeningScheduleLabel,
@@ -66,9 +67,21 @@ import { cn } from "@/lib/utils";
 type StatusFilter = "all" | ScreeningStatus;
 
 type ScreeningSortKey =
-  "title" | "date" | "time" | "location" | "employees" | "team" | "status";
+  | "code"
+  | "title"
+  | "date"
+  | "time"
+  | "location"
+  | "employees"
+  | "team"
+  | "status";
 
 const screeningSortColumns: SortColumn<Screening, ScreeningSortKey>[] = [
+  {
+    key: "code",
+    label: "Tarama No",
+    value: (screening) => screening.code ?? "",
+  },
   { key: "title", label: "Tarama", value: (screening) => screening.title },
   {
     key: "date",
@@ -149,7 +162,7 @@ export function ScreeningsPage({
       if (!query) {
         return true;
       }
-      return `${screening.title} ${screening.companyName} ${screening.assignedTeam} ${screening.location}`
+      return `${screening.code ?? ""} ${screening.title} ${screening.companyName} ${screening.assignedTeam} ${screening.location}`
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
@@ -305,6 +318,7 @@ export function ScreeningsPage({
     } else {
       const created: Screening = {
         id: Date.now(),
+        code: nextScreeningCode(screenings, values.date),
         companyId,
         companyName: values.companyName,
         title: values.title,
@@ -575,7 +589,7 @@ export function ScreeningsPage({
         {filtered.length > 0 ? (
           viewMode === "list" ? (
             <div className={cn(cardClass, "overflow-x-auto")}>
-              <table className="w-full min-w-[820px] text-left text-[13px]">
+              <table className="w-full min-w-[920px] text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-white/10">
                     <th scope="col" className="w-12 px-4 py-3">
@@ -620,6 +634,9 @@ export function ScreeningsPage({
                             onToggle={() => toggleSelect(screening)}
                             label={`Taramayı seç: ${screening.title}`}
                           />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                          {screening.code ?? "—"}
                         </td>
                         <td className="px-4 py-3">
                           <button

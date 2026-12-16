@@ -4,7 +4,10 @@ import {
   buildAutoOfferTitle,
   buildOfferConditions,
   enabledOfferConditions,
+  nextOfferCode,
   offerTotals,
+  withOfferCodes,
+  type Offer,
   type OfferConditionContext,
 } from "@/features/offers/data/offers-data";
 
@@ -196,5 +199,28 @@ describe("buildAutoOfferTitle", () => {
     const title = buildAutoOfferTitle("Atlas", "ise-giris", "2026-01-15");
     expect(title).toContain("2026");
     expect(title.endsWith(")")).toBe(true);
+  });
+});
+
+describe("teklif kodu", () => {
+  const make = (id: number, offerDate: string, code?: string): Offer =>
+    ({ id, offerDate, code }) as Offer;
+
+  it("eksik kodları tarihe göre sırayla doldurur", () => {
+    const coded = withOfferCodes([
+      make(2, "2026-02-01"),
+      make(1, "2026-01-01"),
+      make(3, "2025-12-01", "TKL-2025-007"),
+    ]);
+    expect(coded.find((offer) => offer.id === 1)?.code).toBe("TKL-2026-001");
+    expect(coded.find((offer) => offer.id === 2)?.code).toBe("TKL-2026-002");
+    expect(coded.find((offer) => offer.id === 3)?.code).toBe("TKL-2025-007");
+  });
+
+  it("sonraki kodu yıl bazında en büyük sıranın üstünden verir", () => {
+    expect(
+      nextOfferCode([make(1, "2026-01-01", "TKL-2026-002")], "2026-03-01"),
+    ).toBe("TKL-2026-003");
+    expect(nextOfferCode([], "2027-01-01")).toBe("TKL-2027-001");
   });
 });

@@ -67,9 +67,16 @@ export function ScreeningCard({
               {screening.title}
             </button>
           </h3>
-          <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
-            {screening.companyName}
-          </p>
+          <div className="mt-0.5 flex items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-xs text-neutral-500 dark:text-neutral-400">
+              {screening.companyName}
+            </p>
+            {screening.code ? (
+              <span className="shrink-0 font-mono text-[10px] font-semibold text-neutral-400 dark:text-neutral-500">
+                {screening.code}
+              </span>
+            ) : null}
+          </div>
         </div>
         <span
           className={cn(

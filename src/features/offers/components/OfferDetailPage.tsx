@@ -326,15 +326,22 @@ export function OfferDetailPage({
                 </p>
               </>
             )}
-            <span
-              className={cn(
-                "mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                meta.chipClass,
-              )}
-            >
-              <span className={cn("size-1.5 rounded-full", meta.dotClass)} />
-              {meta.label}
-            </span>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                  meta.chipClass,
+                )}
+              >
+                <span className={cn("size-1.5 rounded-full", meta.dotClass)} />
+                {meta.label}
+              </span>
+              {offer.code ? (
+                <span className="inline-flex items-center rounded-full bg-neutral-600/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
+                  {offer.code}
+                </span>
+              ) : null}
+            </div>
           </div>
 
           {/* Geçerlilik göstergesi */}

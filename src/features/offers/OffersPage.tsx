@@ -37,6 +37,7 @@ import { OfferFormModal } from "@/features/offers/components/OfferFormModal";
 import { openOfferPdf } from "@/features/offers/components/offer-pdf";
 import {
   loadOffers,
+  nextOfferCode,
   offerStatusMeta,
   offerTotals,
   offerTypeLabels,
@@ -61,6 +62,7 @@ import { cn } from "@/lib/utils";
 type StatusFilter = "all" | OfferStatus;
 
 type OfferSortKey =
+  | "code"
   | "title"
   | "company"
   | "type"
@@ -71,6 +73,7 @@ type OfferSortKey =
   | "status";
 
 const offerSortColumns: SortColumn<Offer, OfferSortKey>[] = [
+  { key: "code", label: "Teklif No", value: (offer) => offer.code ?? "" },
   {
     key: "title",
     label: "Başlık",
@@ -165,7 +168,7 @@ export function OffersPage({
       if (!query) {
         return true;
       }
-      return `${offer.title ?? ""} ${offer.companyName} ${offer.packageName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""}`
+      return `${offer.code ?? ""} ${offer.title ?? ""} ${offer.companyName} ${offer.packageName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""}`
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
@@ -287,6 +290,7 @@ export function OffersPage({
     } else {
       const created: Offer = {
         id: Date.now(),
+        code: nextOfferCode(offers, values.offerDate),
         title: values.title?.trim() ? values.title.trim() : undefined,
         companyName: values.companyName,
         packageName: values.packageName,
@@ -531,7 +535,7 @@ export function OffersPage({
         {filtered.length > 0 ? (
           viewMode === "list" ? (
             <div className={cn(cardClass, "overflow-x-auto")}>
-              <table className="w-full min-w-[980px] text-left text-[13px]">
+              <table className="w-full min-w-[1080px] text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-white/10">
                     <th scope="col" className="w-12 px-4 py-3">
@@ -582,6 +586,9 @@ export function OffersPage({
                             onToggle={() => toggleSelect(offer)}
                             label={`Teklifi seç: ${offer.companyName}`}
                           />
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                          {offer.code ?? "—"}
                         </td>
                         <td className="max-w-[220px] px-4 py-3">
                           <button

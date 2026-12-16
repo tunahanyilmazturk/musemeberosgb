@@ -109,12 +109,19 @@ export function OfferCard({
               </span>
             ) : null}
           </div>
-          <p
-            title={offerTitle}
-            className="mt-1 truncate text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
-          >
-            {offerTitle}
-          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <p
+              title={offerTitle}
+              className="min-w-0 flex-1 truncate text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
+            >
+              {offerTitle}
+            </p>
+            {offer.code ? (
+              <span className="shrink-0 font-mono text-[10px] font-semibold text-neutral-400 dark:text-neutral-500">
+                {offer.code}
+              </span>
+            ) : null}
+          </div>
         </div>
         <span
           className={cn(

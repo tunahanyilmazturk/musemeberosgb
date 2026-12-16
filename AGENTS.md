@@ -73,7 +73,7 @@ src/
       components/                Ekipman formu ve detay sayfası
     offers/
       OffersPage.tsx             Teklif listesi ve istatistikleri
-      data/offers-data.ts        Teklif tipleri, demo veriler, tutar/koşul/başlık hesabı
+      data/offers-data.ts        Teklif tipleri, demo veriler, tutar/koşul/başlık ve teklif no (TKL-YIL-SIRA) hesabı
       data/cover-templates-data.ts Önyazı şablonları, yer tutucular ve metin üretimi
       components/                Teklif formu, oluşturma sihirbazı, detay sayfası,
                                  şablon yöneticisi (CoverTemplateManager), PDF üretimi
@@ -81,7 +81,7 @@ src/
         steps/                   OfferCreatePage adım bileşenleri
     screenings/
       ScreeningsPage.tsx         Tarama listesi ve istatistikleri
-      data/screenings-data.ts    Tarama tipleri, demo veriler, maliyet/geri sayım, tamamlama akışı
+      data/screenings-data.ts    Tarama tipleri, demo veriler, maliyet/geri sayım, tamamlama akışı, tarama no (TRM-YIL-SIRA)
       components/                Tarama formu, oluşturma sihirbazı (ScreeningCreatePage),
                                  detay sayfası (ScreeningDetailPage) ve PDF üretimi
                                  (screening-pdf.ts) + PDF önizlemesi (ScreeningPdfPreview)
