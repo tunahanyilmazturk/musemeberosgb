@@ -1,5 +1,12 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 
+import {
+  Building2,
+  ChevronRight,
+  FileText,
+  Stethoscope,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { ActivityChart } from "@/features/dashboard/components/ActivityChart";
@@ -15,7 +22,11 @@ import {
   sections,
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
+import { loadCompanies } from "@/features/companies/data/companies-data";
+import { loadOffers } from "@/features/offers/data/offers-data";
+import { loadScreenings } from "@/features/screenings/data/screenings-data";
 import { loadTeam, memberPermissions } from "@/features/team/data/team-data";
+import { todayIso } from "@/lib/format";
 import type { DetailSection } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 
@@ -153,6 +164,53 @@ export function DashboardPage({
     );
   }
 
+  function completeAllTasks() {
+    setTasks((current) => current.map((task) => ({ ...task, done: true })));
+  }
+
+  function clearCompletedTasks() {
+    setTasks((current) => current.filter((task) => !task.done));
+  }
+
+  const [companies] = useState(loadCompanies);
+  const [allScreenings] = useState(loadScreenings);
+  const [allOffers] = useState(loadOffers);
+  const [teamMembers] = useState(loadTeam);
+  const todayKey = todayIso();
+  const kpis = [
+    {
+      id: "companies",
+      label: "Toplam Firma",
+      value: companies.length,
+      sub: `${companies.filter((company) => company.status === "aktif").length} aktif`,
+      icon: Building2,
+    },
+    {
+      id: "screenings",
+      label: "Aktif Tarama",
+      value: allScreenings.filter(
+        (screening) =>
+          screening.status === "planlandi" || screening.status === "devam",
+      ).length,
+      sub: `${allScreenings.filter((screening) => screening.date === todayKey).length} bugün`,
+      icon: Stethoscope,
+    },
+    {
+      id: "offers",
+      label: "Bekleyen Teklif",
+      value: allOffers.filter((offer) => offer.status === "beklemede").length,
+      sub: `${allOffers.filter((offer) => offer.status === "beklemede" && offer.validUntil < todayKey).length} süresi dolmuş`,
+      icon: FileText,
+    },
+    {
+      id: "team",
+      label: "Ekip Üyesi",
+      value: teamMembers.filter((member) => member.status === "aktif").length,
+      sub: `${teamMembers.length} toplam üye`,
+      icon: Users,
+    },
+  ];
+
   function addInspection() {
     const title =
       extraTaskTitles[
@@ -188,7 +246,39 @@ export function DashboardPage({
                 <WelcomeHeader
                   username={username}
                   onAddInspection={addInspection}
+                  onNavigate={handleNavigate}
                 />
+
+                <div className="grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
+                  {kpis.map((kpi) => {
+                    const KpiIcon = kpi.icon;
+                    return (
+                      <button
+                        key={kpi.id}
+                        type="button"
+                        onClick={() => handleNavigate(kpi.id)}
+                        title={`${kpi.label} bölümüne git`}
+                        className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-3.5 text-left shadow-sm shadow-neutral-900/[0.04] transition duration-300 hover:-translate-y-0.5 hover:border-blue-600/30 hover:shadow-lg hover:shadow-neutral-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-neutral-900 dark:shadow-none dark:hover:border-blue-400/30 dark:hover:shadow-black/30 dark:focus-visible:ring-blue-300/60"
+                      >
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25">
+                          <KpiIcon className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-lg font-bold leading-tight tabular-nums">
+                            {kpi.value}
+                          </span>
+                          <span className="block truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                            {kpi.label}
+                          </span>
+                          <span className="block truncate text-[11px] text-neutral-400 dark:text-neutral-500">
+                            {kpi.sub}
+                          </span>
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-neutral-600 dark:group-hover:text-blue-300" />
+                      </button>
+                    );
+                  })}
+                </div>
 
                 {/* Grafik + risk dağılımı */}
                 <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3">
@@ -198,7 +288,12 @@ export function DashboardPage({
 
                 {/* Görevler + ekip */}
                 <div className="grid shrink-0 gap-3 xl:grid-cols-3">
-                  <TasksCard tasks={tasks} onToggleTask={toggleTask} />
+                  <TasksCard
+                    tasks={tasks}
+                    onToggleTask={toggleTask}
+                    onCompleteAll={completeAllTasks}
+                    onClearCompleted={clearCompletedTasks}
+                  />
                   <TeamCard
                     onOpenMember={(id) => handleOpenDetail("team", id)}
                   />

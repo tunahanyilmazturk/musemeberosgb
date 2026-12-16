@@ -7,9 +7,13 @@ import { cn } from "@/lib/utils";
 export function TasksCard({
   tasks,
   onToggleTask,
+  onCompleteAll,
+  onClearCompleted,
 }: {
   tasks: Task[];
   onToggleTask: (id: number) => void;
+  onCompleteAll?: () => void;
+  onClearCompleted?: () => void;
 }) {
   const completedTasks = tasks.filter((task) => task.done).length;
   const taskProgress =
@@ -35,6 +39,36 @@ export function TasksCard({
           className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500 transition-all duration-500"
         />
       </div>
+
+      {(onCompleteAll && completedTasks < tasks.length) ||
+      (onClearCompleted && completedTasks > 0) ? (
+        <div className="mt-2 flex justify-end gap-3">
+          {onCompleteAll && completedTasks < tasks.length ? (
+            <button
+              type="button"
+              onClick={onCompleteAll}
+              className="text-[11px] font-semibold text-blue-700 transition hover:underline focus-visible:outline-none dark:text-blue-300"
+            >
+              Tümünü tamamla
+            </button>
+          ) : null}
+          {onClearCompleted && completedTasks > 0 ? (
+            <button
+              type="button"
+              onClick={onClearCompleted}
+              className="text-[11px] font-semibold text-neutral-500 transition hover:text-red-600 hover:underline focus-visible:outline-none dark:text-neutral-400 dark:hover:text-red-300"
+            >
+              Bitenleri temizle
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tasks.length === 0 ? (
+        <p className="mt-3 rounded-xl bg-neutral-50 p-3 text-center text-xs text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+          Görev yok. Üstteki "Yeni Denetim" ile görev ekleyebilirsiniz.
+        </p>
+      ) : null}
 
       <div className="mt-3 space-y-2">
         {tasks.map((task) => (

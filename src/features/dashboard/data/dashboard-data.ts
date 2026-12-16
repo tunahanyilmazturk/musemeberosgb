@@ -12,6 +12,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import {
+  coveragePercent,
+  type Company,
+} from "@/features/companies/data/companies-data";
 import { loadOffers } from "@/features/offers/data/offers-data";
 import { loadScreenings } from "@/features/screenings/data/screenings-data";
 
@@ -58,6 +62,134 @@ export const sections: Section[] = [
   { id: "statistics", label: "İstatistikler", icon: TrendingUp },
   { id: "settings", label: "Ayarlar", icon: Settings },
 ];
+
+function isoDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function shiftDays(from: Date, days: number): Date {
+  return new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+}
+
+export type ActivitySeries = {
+  labels: string[];
+  values: number[];
+  total: number;
+  trendPercent: number | null;
+};
+
+export function buildActivitySeries(
+  screenings: { date: string }[],
+  range: ChartRangeKey,
+  today: Date = new Date(),
+): ActivitySeries {
+  const countOn = (iso: string) =>
+    screenings.filter((item) => item.date === iso).length;
+  const countMonth = (year: number, month: number) =>
+    screenings.filter((item) =>
+      item.date.startsWith(`${year}-${String(month + 1).padStart(2, "0")}`),
+    ).length;
+
+  let labels: string[];
+  let values: number[];
+  let previousTotal: number;
+
+  if (range === "7G") {
+    labels = Array.from({ length: 7 }, (_, index) =>
+      shiftDays(today, index - 6).toLocaleDateString("tr-TR", {
+        weekday: "short",
+      }),
+    );
+    values = Array.from({ length: 7 }, (_, index) =>
+      countOn(isoDay(shiftDays(today, index - 6))),
+    );
+    previousTotal = Array.from({ length: 7 }, (_, index) =>
+      countOn(isoDay(shiftDays(today, index - 13))),
+    ).reduce((sum, value) => sum + value, 0);
+  } else if (range === "30G") {
+    labels = Array.from({ length: 5 }, (_, group) => {
+      const date = shiftDays(today, group * 6 - 29);
+      const raw = date.toLocaleDateString("tr-TR", {
+        day: "numeric",
+        month: "short",
+      });
+      return raw.replace(".", "");
+    });
+    values = Array.from({ length: 5 }, (_, group) =>
+      Array.from({ length: 6 }, (_, day) =>
+        countOn(isoDay(shiftDays(today, group * 6 - 29 + day))),
+      ).reduce((sum, value) => sum + value, 0),
+    );
+    previousTotal = Array.from({ length: 30 }, (_, index) =>
+      countOn(isoDay(shiftDays(today, index - 59))),
+    ).reduce((sum, value) => sum + value, 0);
+  } else {
+    labels = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth() - (11 - index),
+        1,
+      );
+      const raw = date.toLocaleDateString("tr-TR", { month: "short" });
+      return raw.replace(".", "");
+    });
+    values = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth() - (11 - index),
+        1,
+      );
+      return countMonth(date.getFullYear(), date.getMonth());
+    });
+    previousTotal = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth() - (23 - index),
+        1,
+      );
+      return countMonth(date.getFullYear(), date.getMonth());
+    }).reduce((sum, value) => sum + value, 0);
+  }
+
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return {
+    labels: labels.map(
+      (label) => label.charAt(0).toUpperCase() + label.slice(1),
+    ),
+    values,
+    total,
+    trendPercent:
+      previousTotal > 0
+        ? Math.round(((total - previousTotal) / previousTotal) * 100)
+        : null,
+  };
+}
+
+export type RiskBucket = {
+  label: string;
+  count: number;
+  percent: number;
+};
+
+export function buildRiskDistribution(
+  companies: Pick<Company, "employeeCount" | "screenedEmployees">[],
+): RiskBucket[] {
+  const labels = ["Düşük", "Orta", "Yüksek", "Kritik"];
+  const counts = [0, 0, 0, 0];
+  companies.forEach((company) => {
+    const risk = 100 - coveragePercent(company);
+    const index = risk < 25 ? 0 : risk < 50 ? 1 : risk < 75 ? 2 : 3;
+    counts[index] += 1;
+  });
+  const total = companies.length;
+  return labels.map((label, index) => ({
+    label,
+    count: counts[index],
+    percent: total > 0 ? Math.round((counts[index] / total) * 100) : 0,
+  }));
+}
 
 export const chartData: Record<
   ChartRangeKey,

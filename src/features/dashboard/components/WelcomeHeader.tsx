@@ -1,7 +1,6 @@
 import { useState } from "react";
 
-import { CalendarDays, Download, Plus, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
+import { CalendarDays, Plus, ShieldCheck, Stethoscope } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { loadOffers } from "@/features/offers/data/offers-data";
@@ -10,9 +9,11 @@ import { loadScreenings } from "@/features/screenings/data/screenings-data";
 export function WelcomeHeader({
   username,
   onAddInspection,
+  onNavigate,
 }: {
   username: string;
   onAddInspection: () => void;
+  onNavigate?: (id: string) => void;
 }) {
   const [screenings] = useState(loadScreenings);
   const [offers] = useState(loadOffers);
@@ -40,12 +41,6 @@ export function WelcomeHeader({
     activeScreenings > 0 || pendingOffers > 0
       ? `${activeScreenings} aktif tarama, ${pendingOffers} bekleyen teklif sizi bekliyor.`
       : "Her şey yolunda görünüyor.";
-
-  function handleReport() {
-    toast.info("Rapor indirme yakında", {
-      description: "Backend olmadığı için bu demo sürümde rapor kapalı.",
-    });
-  }
 
   return (
     <section className="relative shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 px-5 py-5 text-white shadow-xl shadow-blue-600/20 sm:px-7">
@@ -88,11 +83,11 @@ export function WelcomeHeader({
           <Button
             type="button"
             variant="outline"
-            onClick={handleReport}
+            onClick={() => onNavigate?.("screenings")}
             className="h-10 rounded-full border-white/35 bg-white/10 px-4 text-white shadow-none backdrop-blur hover:bg-white/20 hover:text-white dark:border-white/35 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
           >
-            <Download />
-            Raporu İndir
+            <Stethoscope />
+            Yeni Tarama
           </Button>
           <Button
             type="button"
