@@ -79,7 +79,7 @@ export function ScreeningStepCompany({
             id="screening-create-title"
             value={values.title}
             onChange={(event) => onTitleChange(event.target.value)}
-            placeholder="Örn: Atlas İnşaat A.Ş. İşe Giriş Taraması"
+            placeholder="Örn: Atlas İnşaat A.Ş. İşe Giriş Taraması (15 Ara 2026)"
             className={cn(settingsInputClass, "h-9")}
           />
         </FormField>
@@ -117,8 +117,8 @@ export function ScreeningStepCompany({
           })}
         </div>
         <p className="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
-          Başlık, firma ve türe göre otomatik oluşur. Değiştirirseniz otomatik
-          güncelleme durur.
+          Başlık; firma, tarama türü ve başlangıç tarihine göre otomatik oluşur.
+          Değiştirirseniz otomatik güncelleme durur.
         </p>
       </div>
 

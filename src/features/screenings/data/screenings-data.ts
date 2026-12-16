@@ -2,6 +2,7 @@ import {
   loadCompanies,
   saveCompanies,
 } from "@/features/companies/data/companies-data";
+import { formatDateTr } from "@/lib/format";
 import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v2";
@@ -14,6 +15,17 @@ export const screeningTypeLabels: Record<ScreeningType, string> = {
   "ise-giris": "İşe Giriş",
   periyodik: "Periyodik Muayene",
 };
+
+export function buildScreeningTitle(
+  companyName: string,
+  type: ScreeningType,
+  date?: string,
+): string {
+  const suffix =
+    type === "ise-giris" ? "İşe Giriş Taraması" : "Periyodik Muayene";
+  const base = companyName ? `${companyName} ${suffix}` : suffix;
+  return date ? `${base} (${formatDateTr(date)})` : base;
+}
 
 export type ScreeningTestItem = {
   name: string;

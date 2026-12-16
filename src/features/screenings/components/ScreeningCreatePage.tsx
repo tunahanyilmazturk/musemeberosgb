@@ -26,6 +26,7 @@ import { ScreeningStepSummary } from "@/features/screenings/components/steps/Scr
 import { ScreeningStepTeam } from "@/features/screenings/components/steps/ScreeningStepTeam";
 import { ScreeningStepTests } from "@/features/screenings/components/steps/ScreeningStepTests";
 import {
+  buildScreeningTitle,
   scheduleDurationMinutes,
   scheduleEnd,
   type ScreeningType,
@@ -70,12 +71,6 @@ const steps: WizardStep[] = [
   },
 ];
 
-function buildScreeningTitle(companyName: string, type: ScreeningType): string {
-  const suffix =
-    type === "ise-giris" ? "İşe Giriş Taraması" : "Periyodik Muayene";
-  return companyName ? `${companyName} ${suffix}` : suffix;
-}
-
 function durationMinutesFromValues(values: ScreeningFormValues): number {
   return (
     scheduleDurationMinutes(
@@ -111,7 +106,11 @@ export function ScreeningCreatePage({
     const initialEnd = scheduleEnd(todayIso(), "09:00", defaultDurationMinutes);
     return {
       companyName: firstCompany?.name ?? "",
-      title: buildScreeningTitle(firstCompany?.name ?? "", "ise-giris"),
+      title: buildScreeningTitle(
+        firstCompany?.name ?? "",
+        "ise-giris",
+        todayIso(),
+      ),
       type: "ise-giris",
       tests: [],
       testItems: [],
@@ -221,6 +220,24 @@ export function ScreeningCreatePage({
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  function handleFieldChange<K extends keyof ScreeningFormValues>(
+    key: K,
+    value: ScreeningFormValues[K],
+  ) {
+    update(key, value);
+    if (key === "date" && !titleEdited) {
+      const nextDate = value as string;
+      setValues((current) => ({
+        ...current,
+        title: buildScreeningTitle(
+          current.companyName,
+          current.type ?? "ise-giris",
+          nextDate,
+        ),
+      }));
+    }
+  }
+
   function handleCompanyChange(name: string) {
     const company = companies.find((entry) => entry.name === name);
     if (company) {
@@ -231,7 +248,7 @@ export function ScreeningCreatePage({
       companyName: name,
       title: titleEdited
         ? current.title
-        : buildScreeningTitle(name, current.type ?? "ise-giris"),
+        : buildScreeningTitle(name, current.type ?? "ise-giris", current.date),
       employeeCount: company
         ? String(company.employeeCount)
         : current.employeeCount,
@@ -245,7 +262,7 @@ export function ScreeningCreatePage({
       type,
       title: titleEdited
         ? current.title
-        : buildScreeningTitle(current.companyName, type),
+        : buildScreeningTitle(current.companyName, type, current.date),
     }));
   }
 
@@ -446,7 +463,7 @@ export function ScreeningCreatePage({
             update("title", title);
           }}
           onTypeChange={handleTypeChange}
-          onFieldChange={update}
+          onFieldChange={handleFieldChange}
         />
       ) : null}
 
@@ -490,7 +507,7 @@ export function ScreeningCreatePage({
           values={values}
           employeeNumber={employeeNumber}
           durationNumber={durationNumber}
-          onFieldChange={update}
+          onFieldChange={handleFieldChange}
         />
       ) : null}
 

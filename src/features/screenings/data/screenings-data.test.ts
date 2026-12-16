@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildScreeningTitle,
   formatScreeningDate,
   formatTimeRange,
   scheduleDurationMinutes,
@@ -92,6 +93,32 @@ describe("screeningCountdown", () => {
 describe("formatScreeningDate", () => {
   it("tarihi gün ay yıl biçiminde biçimlendirir", () => {
     expect(formatScreeningDate("2026-12-05")).toBe("05 Ara 2026");
+  });
+});
+
+describe("buildScreeningTitle", () => {
+  it("firma, tür ve başlangıç tarihini başlığa yazar", () => {
+    expect(buildScreeningTitle("Atlas A.Ş.", "ise-giris", "2026-12-15")).toBe(
+      "Atlas A.Ş. İşe Giriş Taraması (15 Ara 2026)",
+    );
+    expect(buildScreeningTitle("Atlas A.Ş.", "periyodik", "2027-01-05")).toBe(
+      "Atlas A.Ş. Periyodik Muayene (05 Oca 2027)",
+    );
+  });
+
+  it("tarih yoksa başlığı tarihsiz kurar", () => {
+    expect(buildScreeningTitle("Atlas A.Ş.", "periyodik")).toBe(
+      "Atlas A.Ş. Periyodik Muayene",
+    );
+    expect(buildScreeningTitle("Atlas A.Ş.", "periyodik", "")).toBe(
+      "Atlas A.Ş. Periyodik Muayene",
+    );
+  });
+
+  it("firma yoksa yalnızca tür ve tarihi yazar", () => {
+    expect(buildScreeningTitle("", "ise-giris", "2026-12-15")).toBe(
+      "İşe Giriş Taraması (15 Ara 2026)",
+    );
   });
 });
 
