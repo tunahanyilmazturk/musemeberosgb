@@ -16,6 +16,7 @@ import { todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const weekdayLabels = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+const weekendIndexes = new Set([5, 6]);
 
 function isoOf(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -78,6 +79,7 @@ export function CalendarPage({
         date,
         iso: isoOf(date),
         inMonth: date.getMonth() === view.month,
+        weekdayIndex: index % 7,
       };
     });
   }, [view]);
@@ -101,6 +103,15 @@ export function CalendarPage({
   })();
 
   const selectedEvents = eventsByDate.get(selectedIso) ?? [];
+  const todayCount = eventsByDate.get(todayIso())?.length ?? 0;
+  const monthCount = useMemo(() => {
+    const ids = new Set<number>();
+    cells.forEach((cell) => {
+      if (!cell.inMonth) return;
+      (eventsByDate.get(cell.iso) ?? []).forEach((event) => ids.add(event.id));
+    });
+    return ids.size;
+  }, [cells, eventsByDate]);
 
   const upcoming = useMemo(() => {
     const todayKey = todayIso();
@@ -125,14 +136,22 @@ export function CalendarPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             Takvim
           </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
+          <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
             Tarama planınızı aylık görünümde takip edin.
           </p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center rounded-full bg-blue-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+              Bu ay {monthCount} tarama
+            </span>
+            <span className="inline-flex items-center rounded-full bg-neutral-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
+              Bugün {todayCount} tarama
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -154,7 +173,7 @@ export function CalendarPage({
           >
             <ChevronLeft className="size-4" />
           </button>
-          <p className="min-w-36 text-center text-sm font-semibold">
+          <p className="min-w-32 text-center text-sm font-semibold sm:min-w-36">
             {monthLabel}
           </p>
           <button
@@ -170,13 +189,23 @@ export function CalendarPage({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto xl:grid-cols-3">
-        <section className={cn(cardClass, "p-3 sm:p-4 xl:col-span-2")}>
-          <div className="grid grid-cols-7 gap-1.5">
-            {weekdayLabels.map((label) => (
+      <div className="grid min-h-0 flex-1 gap-3 lg:overflow-hidden xl:grid-cols-3">
+        <section
+          className={cn(
+            cardClass,
+            "flex min-h-0 flex-col p-3 sm:p-4 xl:col-span-2",
+          )}
+        >
+          <div className="grid min-h-0 flex-1 auto-rows-[4rem] grid-cols-7 gap-1.5 sm:gap-2 lg:auto-rows-auto lg:grid-rows-[auto_repeat(6,minmax(0,1fr))]">
+            {weekdayLabels.map((label, index) => (
               <div
                 key={label}
-                className="py-1 text-center text-[11px] font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500"
+                className={cn(
+                  "flex items-center justify-center py-1 text-center text-[11px] font-semibold uppercase tracking-wide",
+                  weekendIndexes.has(index)
+                    ? "text-red-500/70 dark:text-red-400/70"
+                    : "text-neutral-400 dark:text-neutral-500",
+                )}
               >
                 {label}
               </div>
@@ -185,6 +214,7 @@ export function CalendarPage({
               const events = eventsByDate.get(cell.iso) ?? [];
               const isToday = cell.iso === todayIso();
               const isSelected = cell.iso === selectedIso;
+              const isWeekend = weekendIndexes.has(cell.weekdayIndex);
               return (
                 <button
                   key={cell.iso}
@@ -193,10 +223,12 @@ export function CalendarPage({
                   aria-pressed={isSelected}
                   aria-label={`${formatScreeningDate(cell.iso)}${events.length ? `, ${events.length} tarama` : ""}`}
                   className={cn(
-                    "flex h-16 flex-col items-start rounded-xl p-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 sm:h-24",
+                    "flex min-h-0 min-w-0 flex-col items-stretch overflow-hidden rounded-xl p-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 sm:p-2",
                     isSelected
-                      ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                      : "hover:bg-neutral-100 dark:hover:bg-white/5",
+                      ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25"
+                      : isWeekend
+                        ? "bg-neutral-50 hover:bg-neutral-100 dark:bg-white/[0.03] dark:hover:bg-white/5"
+                        : "hover:bg-neutral-100 dark:hover:bg-white/5",
                     !cell.inMonth &&
                       !isSelected &&
                       "text-neutral-300 dark:text-neutral-600",
@@ -205,28 +237,62 @@ export function CalendarPage({
                       "text-neutral-800 dark:text-neutral-100",
                     isToday &&
                       !isSelected &&
-                      "ring-2 ring-blue-600/50 dark:ring-blue-400/60",
+                      "ring-2 ring-inset ring-blue-600/50 dark:ring-blue-400/60",
                   )}
                 >
-                  <span className="text-xs font-semibold">
-                    {cell.date.getDate()}
+                  <span className="flex items-center justify-between gap-1">
+                    <span
+                      className={cn(
+                        "text-xs font-semibold leading-none",
+                        isToday &&
+                          !isSelected &&
+                          "flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-600/30",
+                      )}
+                    >
+                      {cell.date.getDate()}
+                    </span>
+                    {events.length > 0 ? (
+                      <span
+                        className={cn(
+                          "hidden rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none sm:inline-block",
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
+                        )}
+                      >
+                        {events.length}
+                      </span>
+                    ) : null}
                   </span>
+
                   {events.length > 0 ? (
-                    <span className="mt-1 hidden w-full flex-col gap-1 sm:flex">
-                      {events.slice(0, 2).map((event) => (
-                        <span
-                          key={event.id}
-                          className={cn(
-                            "truncate rounded-md px-1.5 py-0.5 text-[9px] font-medium leading-4",
-                            isSelected
-                              ? "bg-white/20 text-white"
-                              : "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
-                          )}
-                        >
-                          {event.companyName}
-                        </span>
-                      ))}
-                      {events.length > 2 ? (
+                    <span className="mt-1 hidden min-h-0 w-full flex-col gap-1 overflow-hidden sm:flex">
+                      {events.slice(0, 3).map((event) => {
+                        const meta = screeningStatusMeta[event.status];
+                        return (
+                          <span
+                            key={event.id}
+                            className={cn(
+                              "flex min-w-0 items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-[9px] font-medium leading-4",
+                              isSelected
+                                ? "bg-white/20 text-white"
+                                : meta.chipClass,
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "size-1.5 shrink-0 rounded-full",
+                                isSelected ? "bg-white" : meta.dotClass,
+                              )}
+                            />
+                            <span className="truncate">
+                              {event.companyName}
+                            </span>
+                          </span>
+                        );
+                      })}
+                      {events.length > 3 ? (
                         <span
                           className={cn(
                             "px-1.5 text-[9px] leading-4",
@@ -235,13 +301,14 @@ export function CalendarPage({
                               : "text-neutral-400 dark:text-neutral-500",
                           )}
                         >
-                          +{events.length - 2} daha
+                          +{events.length - 3} daha
                         </span>
                       ) : null}
                     </span>
                   ) : null}
+
                   {events.length > 0 ? (
-                    <span className="mt-auto flex gap-1 sm:hidden">
+                    <span className="mt-auto flex gap-1 pt-1 sm:hidden">
                       {events.slice(0, 3).map((event) => (
                         <span
                           key={event.id}
@@ -249,7 +316,7 @@ export function CalendarPage({
                             "size-1.5 rounded-full",
                             isSelected
                               ? "bg-white"
-                              : "bg-blue-600 dark:bg-blue-400",
+                              : screeningStatusMeta[event.status].dotClass,
                           )}
                         />
                       ))}
@@ -261,15 +328,24 @@ export function CalendarPage({
           </div>
         </section>
 
-        <div className="flex flex-col gap-4">
-          <section className={cn(cardClass, "p-4 sm:p-5")}>
-            <h2 className="text-[15px] font-semibold">Günün Gündemi</h2>
-            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="flex min-h-0 flex-col gap-3">
+          <section
+            className={cn(cardClass, "flex min-h-0 flex-1 flex-col p-4 sm:p-5")}
+          >
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold">Günün Gündemi</h2>
+              {selectedEvents.length > 0 ? (
+                <span className="rounded-full bg-blue-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                  {selectedEvents.length} tarama
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-0.5 shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
               {selectedDateLabel}
             </p>
 
             {selectedEvents.length > 0 ? (
-              <ul className="mt-3.5 space-y-2">
+              <ul className="mt-3.5 min-h-0 space-y-2 overflow-y-auto pr-0.5 lg:flex-1">
                 {selectedEvents.map((screening) => {
                   const meta = screeningStatusMeta[screening.status];
                   return (
@@ -306,6 +382,10 @@ export function CalendarPage({
                           meta.chipClass,
                         )}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-1.5 rounded-full", meta.dotClass)}
+                        />
                         {meta.label}
                       </span>
                     </li>
@@ -319,12 +399,13 @@ export function CalendarPage({
             )}
           </section>
 
-          <section className={cn(cardClass, "p-4 sm:p-5")}>
+          <section className={cn(cardClass, "shrink-0 p-4 sm:p-5")}>
             <h2 className="text-[15px] font-semibold">Yaklaşan Taramalar</h2>
             {upcoming.length > 0 ? (
-              <ul className="mt-3.5 space-y-2">
+              <ul className="mt-3.5 space-y-1.5">
                 {upcoming.map((screening) => {
                   const date = new Date(`${screening.date}T00:00:00`);
+                  const meta = screeningStatusMeta[screening.status];
                   return (
                     <li
                       key={screening.id}
@@ -335,7 +416,7 @@ export function CalendarPage({
                       }
                       title={onOpenScreening ? "Tarama detayını aç" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-1 py-1",
+                        "flex items-center gap-3 rounded-xl px-1.5 py-1.5",
                         onOpenScreening &&
                           "cursor-pointer transition hover:bg-neutral-50 dark:hover:bg-white/5",
                       )}
@@ -357,6 +438,14 @@ export function CalendarPage({
                           {screeningScheduleLabel(screening).timeLabel}
                         </span>
                       </span>
+                      <span
+                        aria-hidden="true"
+                        title={meta.label}
+                        className={cn(
+                          "size-2 shrink-0 rounded-full",
+                          meta.dotClass,
+                        )}
+                      />
                     </li>
                   );
                 })}
