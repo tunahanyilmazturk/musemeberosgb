@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/layout/ModalShell";
 import { loadCompanies } from "@/features/companies/data/companies-data";
+import { ScreeningExtraSessionsEditor } from "@/features/screenings/components/ScreeningExtraSessionsEditor";
 import {
-  scheduleDurationMinutes,
+  isScheduleSessionsValid,
   scheduleEnd,
   screeningEnd,
+  sessionsDurationMinutes,
   type Screening,
+  type ScreeningScheduleSession,
   type ScreeningStatus,
   type ScreeningTestItem,
   type ScreeningType,
@@ -36,6 +39,7 @@ export type ScreeningFormValues = {
   time: string;
   endDate?: string;
   endTime?: string;
+  extraSessions?: ScreeningScheduleSession[];
   location: string;
   employeeCount: string;
   assignedTeam: string;
@@ -102,6 +106,8 @@ export function ScreeningFormModal({
     time: initialScreening?.time ?? "09:00",
     endDate: initialEnd.endDate,
     endTime: initialEnd.endTime,
+    extraSessions:
+      initialScreening?.extraSessions?.map((session) => ({ ...session })) ?? [],
     location: initialScreening?.location ?? "",
     employeeCount: initialScreening
       ? String(initialScreening.employeeCount)
@@ -142,14 +148,26 @@ export function ScreeningFormModal({
     );
     const endDate = values.endDate || end.endDate;
     const endTime = values.endTime || end.endTime;
-    const durationMinutes = scheduleDurationMinutes(
-      values.date || todayIso(),
-      values.time || "09:00",
-      endDate,
-      endTime,
-    );
-    if (values.date && values.time && durationMinutes <= 0) {
-      setRangeError("Bitiş tarihi ve saati, başlangıçtan sonra olmalıdır.");
+    const extras = (values.extraSessions ?? []).map((session) => ({
+      date: session.date,
+      time: session.time,
+      endDate: session.endDate || session.date,
+      endTime: session.endTime || session.time,
+    }));
+    const sessions: ScreeningScheduleSession[] = [
+      {
+        date: values.date || todayIso(),
+        time: values.time || "09:00",
+        endDate,
+        endTime,
+      },
+      ...extras,
+    ];
+    const durationMinutes = sessionsDurationMinutes(sessions);
+    if (!isScheduleSessionsValid(sessions)) {
+      setRangeError(
+        "Bitiş tarihi ve saati, başlangıçtan sonra olmalı ve aralıklar birbiriyle çakışmamalıdır.",
+      );
       return;
     }
     setRangeError(null);
@@ -161,6 +179,7 @@ export function ScreeningFormModal({
       time: values.time || "09:00",
       endDate,
       endTime,
+      extraSessions: extras,
       durationMinutes: String(
         durationMinutes > 0 ? durationMinutes : defaultDurationMinutes,
       ),
@@ -245,6 +264,30 @@ export function ScreeningFormModal({
               className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
             />
           </Field>
+
+          <div className="sm:col-span-2">
+            <ScreeningExtraSessionsEditor
+              primary={{
+                date: values.date,
+                time: values.time,
+                endDate: values.endDate ?? values.date,
+                endTime: values.endTime ?? values.time,
+              }}
+              extras={values.extraSessions ?? []}
+              fallbackMinutes={
+                sessionsDurationMinutes([
+                  {
+                    date: values.date || todayIso(),
+                    time: values.time || "09:00",
+                    endDate: values.endDate ?? values.date,
+                    endTime: values.endTime ?? values.time,
+                  },
+                ]) || defaultDurationMinutes
+              }
+              idPrefix="screening-extra"
+              onChange={(next) => update("extraSessions", next)}
+            />
+          </div>
 
           <Field label="Konum" htmlFor="screening-location">
             <Input

@@ -17,10 +17,12 @@ import type { Equipment } from "@/features/equipment/data/equipment-data";
 import type { ScreeningFormValues } from "@/features/screenings/components/ScreeningFormModal";
 import type { ScreeningSelectedItem } from "@/features/screenings/components/steps/ScreeningSelectedItemRow";
 import {
+  formatDurationMinutes,
   formatScreeningDate,
-  formatTimeRange,
+  formatSessionRange,
   screeningStatusMeta,
   screeningTypeLabels,
+  sessionsDurationMinutes,
 } from "@/features/screenings/data/screenings-data";
 import type { TeamMember } from "@/features/team/data/team-data";
 import { formatMoney } from "@/lib/format";
@@ -113,17 +115,30 @@ export function ScreeningStepSummary({
                 label="Bitiş"
                 value={`${formatScreeningDate(values.endDate ?? values.date)} • ${values.endTime ?? values.time}`}
               />
+              {(values.extraSessions?.length ?? 0) > 0 ? (
+                <SummaryRow
+                  label="Ekstra aralıklar"
+                  value={(values.extraSessions ?? [])
+                    .map((session) => formatSessionRange(session))
+                    .join("  •  ")}
+                />
+              ) : null}
               <SummaryRow
                 label="Çalışan sayısı"
                 value={employeeNumber.toLocaleString("tr-TR")}
               />
               <SummaryRow
                 label="Toplam süre"
-                value={formatTimeRange(
-                  values.date,
-                  values.time,
-                  values.endDate ?? values.date,
-                  values.endTime ?? values.time,
+                value={formatDurationMinutes(
+                  sessionsDurationMinutes([
+                    {
+                      date: values.date,
+                      time: values.time,
+                      endDate: values.endDate ?? values.date,
+                      endTime: values.endTime ?? values.time,
+                    },
+                    ...(values.extraSessions ?? []),
+                  ]),
                 )}
               />
               <SummaryRow label="Konum" value={values.location || "—"} />

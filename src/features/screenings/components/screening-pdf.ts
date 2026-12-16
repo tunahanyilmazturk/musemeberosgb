@@ -1,5 +1,7 @@
 import {
+  allScreeningSessions,
   formatScreeningDate,
+  formatSessionRange,
   screeningCountdown,
   screeningScheduleLabel,
   screeningStatusMeta,
@@ -562,9 +564,16 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
                 margin: [0, 0, 0, 5],
               },
               {
-                text: schedule.multiDay
-                  ? `•  Tarama ${formatScreeningDate(screening.date)} ${screening.time} – ${formatScreeningDate(schedule.endDate)} ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`
-                  : `•  Tarama ${formatScreeningDate(screening.date)} tarihinde saat ${screening.time} – ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`,
+                text:
+                  schedule.sessionCount > 1
+                    ? `•  Tarama vardiyaları: ${allScreeningSessions(screening)
+                        .map((session) => formatSessionRange(session))
+                        .join(
+                          ", ",
+                        )}; toplam çalışma süresi ${schedule.durationLabel}.`
+                    : schedule.multiDay
+                      ? `•  Tarama ${formatScreeningDate(screening.date)} ${screening.time} – ${formatScreeningDate(schedule.endDate)} ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`
+                      : `•  Tarama ${formatScreeningDate(screening.date)} tarihinde saat ${screening.time} – ${schedule.endTime} aralığında planlanmıştır; tahmini süre ${schedule.durationLabel}.`,
                 style: "footerNote",
                 margin: [0, 0, 0, 3],
               },

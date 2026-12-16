@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  allScreeningSessions,
   buildScreeningTitle,
   formatScreeningDate,
+  formatSessionRange,
   formatTimeRange,
+  isScheduleSessionsValid,
   scheduleDurationMinutes,
   scheduleEnd,
   screeningCountdown,
   screeningScheduleLabel,
   screeningTestCosts,
+  sessionsDurationMinutes,
 } from "@/features/screenings/data/screenings-data";
 
 describe("screeningTestCosts", () => {
@@ -180,6 +184,7 @@ describe("screeningScheduleLabel", () => {
       multiDay: false,
       endDate: "2026-12-15",
       endTime: "11:30",
+      sessionCount: 1,
     });
   });
 
@@ -207,5 +212,79 @@ describe("screeningScheduleLabel", () => {
     expect(schedule.dateLabel).toBe("15 Ara 2026 – 16 Ara 2026");
     expect(schedule.timeLabel).toBe("09:00 – 16 Ara 2026 17:00");
     expect(schedule.durationLabel).toBe("1 gün 8 sa");
+  });
+});
+
+describe("çoklu saat aralıkları (vardiyalar)", () => {
+  const morning = {
+    date: "2026-12-15",
+    time: "08:00",
+    endDate: "2026-12-15",
+    endTime: "12:00",
+  };
+  const evening = {
+    date: "2026-12-15",
+    time: "18:00",
+    endDate: "2026-12-15",
+    endTime: "22:00",
+  };
+
+  it("oturum aralığını gün içi ve çok günlü biçimlendirir", () => {
+    expect(formatSessionRange(morning)).toBe("08:00 – 12:00");
+    expect(
+      formatSessionRange({
+        date: "2026-12-15",
+        time: "22:00",
+        endDate: "2026-12-16",
+        endTime: "02:00",
+      }),
+    ).toBe("15 Ara 2026 22:00 – 16 Ara 2026 02:00");
+  });
+
+  it("toplam süreyi tüm aralıkların toplamı olarak hesaplar", () => {
+    expect(sessionsDurationMinutes([morning, evening])).toBe(480);
+  });
+
+  it("çakışmayan vardiyaları geçerli, çakışanları geçersiz sayar", () => {
+    expect(isScheduleSessionsValid([morning, evening])).toBe(true);
+    expect(
+      isScheduleSessionsValid([
+        morning,
+        { ...evening, time: "11:00", endTime: "13:00" },
+      ]),
+    ).toBe(false);
+    expect(isScheduleSessionsValid([{ ...morning, endTime: "07:00" }])).toBe(
+      false,
+    );
+    expect(isScheduleSessionsValid([])).toBe(false);
+  });
+
+  it("tüm oturumları başlangıç sırasına göre döner", () => {
+    const sessions = allScreeningSessions({
+      date: "2026-12-15",
+      time: "18:00",
+      endDate: "2026-12-15",
+      endTime: "22:00",
+      durationMinutes: 240,
+      extraSessions: [morning],
+    });
+    expect(sessions).toEqual([morning, evening]);
+  });
+
+  it("etikette iki vardiyanın saatlerini ve toplam süreyi gösterir", () => {
+    const schedule = screeningScheduleLabel({
+      date: "2026-12-15",
+      time: "08:00",
+      endDate: "2026-12-15",
+      endTime: "12:00",
+      durationMinutes: 240,
+      extraSessions: [evening],
+    });
+    expect(schedule.sessionCount).toBe(2);
+    expect(schedule.timeLabel).toBe("08:00 – 12:00  •  18:00 – 22:00");
+    expect(schedule.durationLabel).toBe("8 sa");
+    expect(schedule.dateLabel).toBe("15 Ara 2026");
+    expect(schedule.multiDay).toBe(false);
+    expect(schedule.endTime).toBe("22:00");
   });
 });

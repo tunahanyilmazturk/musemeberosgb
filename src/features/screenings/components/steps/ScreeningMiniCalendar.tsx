@@ -22,10 +22,12 @@ function monthKeyOf(iso: string): string | null {
 export function ScreeningMiniCalendar({
   startDate,
   endDate,
+  extraRanges,
   onSelectDate,
 }: {
   startDate: string;
   endDate: string;
+  extraRanges?: { startDate: string; endDate: string }[];
   onSelectDate: (iso: string) => void;
 }) {
   const initialMonth =
@@ -138,6 +140,17 @@ export function ScreeningMiniCalendar({
             hasRange && cell.iso > startDate && cell.iso < rangeEnd && !isEnd;
           const isSingle = isStart && isEnd;
           const isToday = cell.iso === todayIso();
+          const inExtraRange = (extraRanges ?? []).some(
+            (range) =>
+              range.startDate !== "" &&
+              cell.iso >= range.startDate &&
+              cell.iso <= (range.endDate || range.startDate),
+          );
+          const isExtraEdge = (extraRanges ?? []).some(
+            (range) =>
+              cell.iso === range.startDate ||
+              cell.iso === (range.endDate || range.startDate),
+          );
           return (
             <button
               key={cell.iso}
@@ -147,9 +160,9 @@ export function ScreeningMiniCalendar({
               aria-label={`${formatScreeningDate(cell.iso)} tarihini seç`}
               className={cn(
                 "flex h-7 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 [@media(max-height:1000px)]:h-6",
-                isStart || isEnd
+                isStart || isEnd || isExtraEdge
                   ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25"
-                  : inRange
+                  : inRange || inExtraRange
                     ? "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
                     : cell.inMonth
                       ? "text-neutral-700 hover:bg-neutral-200/70 dark:text-neutral-200 dark:hover:bg-white/10"

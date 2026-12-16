@@ -27,8 +27,10 @@ import { ScreeningStepTeam } from "@/features/screenings/components/steps/Screen
 import { ScreeningStepTests } from "@/features/screenings/components/steps/ScreeningStepTests";
 import {
   buildScreeningTitle,
-  scheduleDurationMinutes,
+  isScheduleSessionsValid,
   scheduleEnd,
+  sessionsDurationMinutes,
+  type ScreeningScheduleSession,
   type ScreeningType,
 } from "@/features/screenings/data/screenings-data";
 import { loadTeam, type TeamMember } from "@/features/team/data/team-data";
@@ -71,14 +73,23 @@ const steps: WizardStep[] = [
   },
 ];
 
+function valuesSessions(
+  values: ScreeningFormValues,
+): ScreeningScheduleSession[] {
+  return [
+    {
+      date: values.date,
+      time: values.time,
+      endDate: values.endDate ?? values.date,
+      endTime: values.endTime ?? values.time,
+    },
+    ...(values.extraSessions ?? []),
+  ];
+}
+
 function durationMinutesFromValues(values: ScreeningFormValues): number {
   return (
-    scheduleDurationMinutes(
-      values.date,
-      values.time,
-      values.endDate ?? values.date,
-      values.endTime ?? values.time,
-    ) ||
+    sessionsDurationMinutes(valuesSessions(values)) ||
     Number.parseInt(values.durationMinutes, 10) ||
     0
   );
@@ -121,6 +132,7 @@ export function ScreeningCreatePage({
       time: "09:00",
       endDate: initialEnd.endDate,
       endTime: initialEnd.endTime,
+      extraSessions: [],
       location: firstCompany ? `${firstCompany.city} • Tesis` : "",
       employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
       assignedTeam: firstActiveMember?.name ?? "",
@@ -209,6 +221,7 @@ export function ScreeningCreatePage({
         (values.endDate ?? "") !== "" &&
         (values.endTime ?? "") !== "" &&
         durationMinutesFromValues(values) > 0 &&
+        isScheduleSessionsValid(valuesSessions(values)) &&
         employeeNumber > 0,
     },
   ];
@@ -393,7 +406,8 @@ export function ScreeningCreatePage({
       values.time !== "" &&
       (values.endDate ?? "") !== "" &&
       (values.endTime ?? "") !== "" &&
-      durationMinutesFromValues(values) > 0,
+      durationMinutesFromValues(values) > 0 &&
+      isScheduleSessionsValid(valuesSessions(values)),
     selectedItems.length > 0,
     selectedTeamNames.length > 0,
     values.date !== "" &&
@@ -401,6 +415,7 @@ export function ScreeningCreatePage({
       (values.endDate ?? "") !== "" &&
       (values.endTime ?? "") !== "" &&
       durationMinutesFromValues(values) > 0 &&
+      isScheduleSessionsValid(valuesSessions(values)) &&
       employeeNumber > 0,
     true,
   ];

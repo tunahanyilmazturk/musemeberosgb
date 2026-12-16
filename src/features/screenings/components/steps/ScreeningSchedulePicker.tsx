@@ -2,13 +2,16 @@ import { CalendarDays, Clock } from "lucide-react";
 
 import { FormField } from "@/components/layout/FormField";
 import { Input } from "@/components/ui/input";
+import { ScreeningExtraSessionsEditor } from "@/features/screenings/components/ScreeningExtraSessionsEditor";
 import type { ScreeningFormValues } from "@/features/screenings/components/ScreeningFormModal";
 import { ScreeningMiniCalendar } from "@/features/screenings/components/steps/ScreeningMiniCalendar";
 import {
   formatDurationMinutes,
+  isScheduleSessionsValid,
   scheduleDurationMinutes,
   scheduleEnd,
   syncScheduleEnd,
+  type ScreeningScheduleSession,
 } from "@/features/screenings/data/screenings-data";
 import { settingsInputClass } from "@/features/settings/components/SettingsControls";
 import { cn } from "@/lib/utils";
@@ -29,13 +32,25 @@ export function ScreeningSchedulePicker({
 }) {
   const endDate = values.endDate ?? values.date;
   const endTime = values.endTime ?? values.time;
+  const extras = values.extraSessions ?? [];
+  const primarySession: ScreeningScheduleSession = {
+    date: values.date,
+    time: values.time,
+    endDate,
+    endTime,
+  };
+  const allSessions = [primarySession, ...extras];
   const fallbackDuration = Math.max(60, durationNumber || 60);
+  const primaryFallback = Math.max(
+    60,
+    scheduleDurationMinutes(values.date, values.time, endDate, endTime) || 240,
+  );
   const invalidRange =
     values.date !== "" &&
     values.time !== "" &&
     endDate !== "" &&
     endTime !== "" &&
-    scheduleDurationMinutes(values.date, values.time, endDate, endTime) <= 0;
+    !isScheduleSessionsValid(allSessions);
 
   function applyStart(nextDate: string, nextTime: string) {
     const next = syncScheduleEnd(
@@ -200,12 +215,26 @@ export function ScreeningSchedulePicker({
               {invalidRange ? "—" : formatDurationMinutes(durationNumber)}
             </span>
           </div>
+
+          <div className="mt-3">
+            <ScreeningExtraSessionsEditor
+              primary={primarySession}
+              extras={extras}
+              fallbackMinutes={primaryFallback}
+              idPrefix={`${idPrefix}-extra`}
+              onChange={(next) => onFieldChange("extraSessions", next)}
+            />
+          </div>
         </div>
 
         <div className="lg:sticky lg:top-0 lg:self-start">
           <ScreeningMiniCalendar
             startDate={values.date}
             endDate={endDate}
+            extraRanges={extras.map((session) => ({
+              startDate: session.date,
+              endDate: session.endDate || session.date,
+            }))}
             onSelectDate={handleCalendarSelect}
           />
           <p className="mt-1.5 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">

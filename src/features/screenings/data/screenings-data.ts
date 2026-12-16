@@ -33,6 +33,13 @@ export type ScreeningTestItem = {
   price: number;
 };
 
+export type ScreeningScheduleSession = {
+  date: string;
+  time: string;
+  endDate: string;
+  endTime: string;
+};
+
 export type Screening = {
   id: number;
   companyId: number;
@@ -48,6 +55,7 @@ export type Screening = {
   time: string;
   endDate?: string;
   endTime?: string;
+  extraSessions?: ScreeningScheduleSession[];
   location: string;
   employeeCount: number;
   assignedTeam: string;
@@ -315,6 +323,93 @@ export function screeningEnd(
   return scheduleEnd(screening.date, screening.time, screening.durationMinutes);
 }
 
+export function formatSessionRange(session: ScreeningScheduleSession): string {
+  if (!session.date || !session.time) {
+    return "—";
+  }
+  const endDate = session.endDate || session.date;
+  const endTime = session.endTime || session.time;
+  if (endDate === session.date) {
+    return `${session.time} – ${endTime}`;
+  }
+  return `${formatScreeningDate(session.date)} ${session.time} – ${formatScreeningDate(endDate)} ${endTime}`;
+}
+
+export function sessionsDurationMinutes(
+  sessions: ScreeningScheduleSession[],
+): number {
+  return sessions.reduce(
+    (sum, session) =>
+      sum +
+      scheduleDurationMinutes(
+        session.date,
+        session.time,
+        session.endDate || session.date,
+        session.endTime || session.time,
+      ),
+    0,
+  );
+}
+
+export function isScheduleSessionsValid(
+  sessions: ScreeningScheduleSession[],
+): boolean {
+  if (sessions.length === 0) {
+    return false;
+  }
+  const spans = sessions
+    .map((session) => {
+      const start = parseSchedule(session.date, session.time);
+      const end = parseSchedule(
+        session.endDate || session.date,
+        session.endTime || session.time,
+      );
+      return start && end
+        ? { start: start.getTime(), end: end.getTime() }
+        : null;
+    })
+    .filter(
+      (span): span is { start: number; end: number } =>
+        span !== null && span.end > span.start,
+    );
+  if (spans.length !== sessions.length) {
+    return false;
+  }
+  const sorted = [...spans].sort((a, b) => a.start - b.start);
+  return sorted.every(
+    (span, index) => index === 0 || span.start >= sorted[index - 1].end,
+  );
+}
+
+export function allScreeningSessions(
+  screening: Pick<
+    Screening,
+    "date" | "time" | "endDate" | "endTime" | "durationMinutes"
+  > &
+    Partial<Pick<Screening, "extraSessions">>,
+): ScreeningScheduleSession[] {
+  const end = screeningEnd(screening);
+  const primary: ScreeningScheduleSession = {
+    date: screening.date,
+    time: screening.time,
+    endDate: end.endDate,
+    endTime: end.endTime,
+  };
+  const extras = (screening.extraSessions ?? [])
+    .filter((session) => session.date && session.time)
+    .map((session) => ({
+      date: session.date,
+      time: session.time,
+      endDate: session.endDate || session.date,
+      endTime: session.endTime || session.time,
+    }));
+  return [primary, ...extras].sort(
+    (a, b) =>
+      (parseSchedule(a.date, a.time)?.getTime() ?? 0) -
+      (parseSchedule(b.date, b.time)?.getTime() ?? 0),
+  );
+}
+
 export function formatTimeRange(
   date: string,
   time: string,
@@ -344,7 +439,8 @@ export function screeningScheduleLabel(
   screening: Pick<
     Screening,
     "date" | "time" | "endDate" | "endTime" | "durationMinutes"
-  >,
+  > &
+    Partial<Pick<Screening, "extraSessions">>,
 ): {
   dateLabel: string;
   timeLabel: string;
@@ -352,27 +448,35 @@ export function screeningScheduleLabel(
   multiDay: boolean;
   endDate: string;
   endTime: string;
+  sessionCount: number;
 } {
-  const end = screeningEnd(screening);
+  const sessions = allScreeningSessions(screening);
+  const first = sessions[0];
+  const lastByEnd = sessions.reduce((latest, session) => {
+    const endMs =
+      parseSchedule(session.endDate, session.endTime)?.getTime() ?? 0;
+    const latestMs =
+      parseSchedule(latest.endDate, latest.endTime)?.getTime() ?? 0;
+    return endMs > latestMs ? session : latest;
+  }, first);
   const minutes =
-    scheduleDurationMinutes(
-      screening.date,
-      screening.time,
-      end.endDate,
-      end.endTime,
-    ) || screening.durationMinutes;
-  const multiDay = end.endDate !== screening.date;
+    sessionsDurationMinutes(sessions) || screening.durationMinutes;
+  const multiDay = lastByEnd.endDate !== first.date;
+  const single = sessions.length === 1;
   return {
     dateLabel: multiDay
-      ? `${formatScreeningDate(screening.date)} – ${formatScreeningDate(end.endDate)}`
-      : formatScreeningDate(screening.date),
-    timeLabel: multiDay
-      ? `${screening.time} – ${formatScreeningDate(end.endDate)} ${end.endTime}`
-      : `${screening.time} – ${end.endTime}`,
+      ? `${formatScreeningDate(first.date)} – ${formatScreeningDate(lastByEnd.endDate)}`
+      : formatScreeningDate(first.date),
+    timeLabel: single
+      ? multiDay
+        ? `${first.time} – ${formatScreeningDate(lastByEnd.endDate)} ${lastByEnd.endTime}`
+        : `${first.time} – ${lastByEnd.endTime}`
+      : sessions.map((session) => formatSessionRange(session)).join("  •  "),
     durationLabel: formatDurationMinutes(minutes),
     multiDay,
-    endDate: end.endDate,
-    endTime: end.endTime,
+    endDate: lastByEnd.endDate,
+    endTime: lastByEnd.endTime,
+    sessionCount: sessions.length,
   };
 }
 
@@ -411,14 +515,47 @@ function normalizeScreening(raw: Screening): Screening {
   const end = rangeValid
     ? { endDate: candidateEndDate, endTime: candidateEndTime }
     : fallbackEnd;
-  const durationMinutes =
+  const primaryDuration =
     scheduleDurationMinutes(raw.date, raw.time, end.endDate, end.endTime) ||
+    raw.durationMinutes;
+  const extraSessions = (raw.extraSessions ?? [])
+    .filter((session) => session && session.date && session.time)
+    .map((session) => {
+      const fallback = scheduleEnd(
+        session.date,
+        session.time,
+        primaryDuration || 240,
+      );
+      const cEndDate = session.endDate || fallback.endDate;
+      const cEndTime = session.endTime || fallback.endTime;
+      const valid =
+        scheduleDurationMinutes(
+          session.date,
+          session.time,
+          cEndDate,
+          cEndTime,
+        ) > 0;
+      return {
+        date: session.date,
+        time: session.time,
+        endDate: valid ? cEndDate : fallback.endDate,
+        endTime: valid ? cEndTime : fallback.endTime,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (parseSchedule(a.date, a.time)?.getTime() ?? 0) -
+        (parseSchedule(b.date, b.time)?.getTime() ?? 0),
+    );
+  const durationMinutes =
+    primaryDuration + sessionsDurationMinutes(extraSessions) ||
     raw.durationMinutes;
   return {
     ...raw,
     type: validType,
     endDate: end.endDate,
     endTime: end.endTime,
+    extraSessions: extraSessions.length > 0 ? extraSessions : undefined,
     durationMinutes,
   };
 }

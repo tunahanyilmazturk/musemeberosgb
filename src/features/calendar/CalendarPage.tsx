@@ -5,8 +5,10 @@ import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
+  allScreeningSessions,
   formatScreeningDate,
   loadScreenings,
+  screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
 } from "@/features/screenings/data/screenings-data";
@@ -38,9 +40,22 @@ export function CalendarPage() {
   const eventsByDate = useMemo(() => {
     const map = new Map<string, Screening[]>();
     screenings.forEach((screening) => {
-      const list = map.get(screening.date) ?? [];
-      list.push(screening);
-      map.set(screening.date, list);
+      allScreeningSessions(screening).forEach((session) => {
+        const start = new Date(`${session.date}T00:00:00`);
+        const end = new Date(`${session.endDate}T00:00:00`);
+        for (
+          let day = new Date(start), guard = 0;
+          day <= end && guard < 62;
+          day.setDate(day.getDate() + 1), guard++
+        ) {
+          const iso = isoOf(day);
+          const list = map.get(iso) ?? [];
+          if (!list.some((item) => item.id === screening.id)) {
+            list.push(screening);
+          }
+          map.set(iso, list);
+        }
+      });
     });
     return map;
   }, [screenings]);
@@ -267,10 +282,8 @@ export function CalendarPage() {
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                           <Clock className="size-3 shrink-0" />
-                          {screening.time}
-                          {screening.endTime
-                            ? `–${screening.endTime}`
-                            : ""} • {screening.companyName}
+                          {screeningScheduleLabel(screening).timeLabel} •{" "}
+                          {screening.companyName}
                         </span>
                       </span>
                       <span
@@ -313,8 +326,8 @@ export function CalendarPage() {
                           {screening.title}
                         </span>
                         <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                          {screening.companyName} • {screening.time}
-                          {screening.endTime ? `–${screening.endTime}` : ""}
+                          {screening.companyName} •{" "}
+                          {screeningScheduleLabel(screening).timeLabel}
                         </span>
                       </span>
                     </li>

@@ -39,7 +39,7 @@ import {
   completeScreening,
   loadScreenings,
   saveScreenings,
-  scheduleDurationMinutes,
+  sessionsDurationMinutes,
   screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
@@ -173,12 +173,15 @@ export function ScreeningsPage() {
       companies.find((company) => company.name === values.companyName)?.id ?? 0;
     const employeeCount = Number.parseInt(values.employeeCount, 10) || 0;
     const durationMinutes =
-      scheduleDurationMinutes(
-        values.date,
-        values.time,
-        values.endDate ?? values.date,
-        values.endTime ?? values.time,
-      ) ||
+      sessionsDurationMinutes([
+        {
+          date: values.date,
+          time: values.time,
+          endDate: values.endDate ?? values.date,
+          endTime: values.endTime ?? values.time,
+        },
+        ...(values.extraSessions ?? []),
+      ]) ||
       Number.parseInt(values.durationMinutes, 10) ||
       0;
 
@@ -200,6 +203,9 @@ export function ScreeningsPage() {
         time: values.time,
         endDate: values.endDate,
         endTime: values.endTime,
+        extraSessions: values.extraSessions?.length
+          ? values.extraSessions
+          : undefined,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
@@ -232,6 +238,9 @@ export function ScreeningsPage() {
         time: values.time,
         endDate: values.endDate,
         endTime: values.endTime,
+        extraSessions: values.extraSessions?.length
+          ? values.extraSessions
+          : undefined,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
