@@ -23,6 +23,7 @@ export type OrganizationSettings = {
   sector: string;
   taxNo: string;
   taxOffice: string;
+  yetkiNo: string;
   employeeCount: string;
   address: string;
   phone: string;
@@ -65,10 +66,11 @@ export const defaultProfile: ProfileSettings = {
 };
 
 export const defaultOrganization: OrganizationSettings = {
-  company: "Demo İş Güvenliği Ltd.",
-  sector: "İnşaat",
+  company: "Demo OSGB",
+  sector: "",
   taxNo: "",
   taxOffice: "",
+  yetkiNo: "",
   employeeCount: "248",
   address: "",
   phone: "",
@@ -165,6 +167,9 @@ export function organizationPdfInfo(
       ? `Vergi Dairesi: ${settings.taxOffice.trim()}`
       : "",
     settings.taxNo?.trim() ? `VKN: ${settings.taxNo.trim()}` : "",
+    settings.yetkiNo?.trim()
+      ? `Yetki Belge No: ${settings.yetkiNo.trim()}`
+      : "",
   ]
     .filter(Boolean)
     .join("  •  ");

@@ -12,6 +12,7 @@ const fullSettings: OrganizationSettings = {
   sector: "İnşaat",
   taxNo: "1234567890",
   taxOffice: "Kadıköy",
+  yetkiNo: "OSGB-2026-001",
   employeeCount: "120",
   address: "Caferağa Mah. No:1, Kadıköy",
   phone: "0216 000 00 00",
@@ -28,7 +29,9 @@ describe("organizationPdfInfo", () => {
     expect(info.contactLine).toContain("Caferağa Mah. No:1, Kadıköy");
     expect(info.contactLine).toContain("0216 000 00 00");
     expect(info.contactLine).toContain("info@atlas.example");
-    expect(info.taxLine).toBe("Vergi Dairesi: Kadıköy  •  VKN: 1234567890");
+    expect(info.taxLine).toBe(
+      "Vergi Dairesi: Kadıköy  •  VKN: 1234567890  •  Yetki Belge No: OSGB-2026-001",
+    );
     expect(info.authorizedName).toBe("Dr. Ayşe Yılmaz");
     expect(info.authorizedTitle).toBe("İşyeri Hekimi");
   });
