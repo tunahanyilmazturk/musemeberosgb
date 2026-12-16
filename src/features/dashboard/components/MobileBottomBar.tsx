@@ -1,6 +1,9 @@
 import { Menu } from "lucide-react";
 
-import { sections } from "@/features/dashboard/data/dashboard-data";
+import {
+  getLiveSectionBadges,
+  sections,
+} from "@/features/dashboard/data/dashboard-data";
 import { cn } from "@/lib/utils";
 
 const barSectionIds = ["overview", "screenings", "calendar", "offers"] as const;
@@ -16,6 +19,7 @@ export function MobileBottomBar({
   onOpenMenu: () => void;
   allowedSectionIds?: string[] | null;
 }) {
+  const liveBadges = getLiveSectionBadges();
   const items = barSectionIds
     .filter((id) => !allowedSectionIds || allowedSectionIds.includes(id))
     .map((id) => sections.find((section) => section.id === id))
@@ -46,7 +50,7 @@ export function MobileBottomBar({
               >
                 <span className="relative">
                   <Icon className="size-5" />
-                  {section.badge ? (
+                  {(liveBadges[section.id] ?? section.badge) ? (
                     <span
                       className={cn(
                         "absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[8px] font-bold leading-none",
@@ -55,7 +59,7 @@ export function MobileBottomBar({
                           : "bg-blue-600 text-white",
                       )}
                     >
-                      {section.badge}
+                      {liveBadges[section.id] ?? section.badge}
                     </span>
                   ) : null}
                 </span>

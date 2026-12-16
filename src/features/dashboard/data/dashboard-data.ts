@@ -12,6 +12,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { loadOffers } from "@/features/offers/data/offers-data";
+import { loadScreenings } from "@/features/screenings/data/screenings-data";
+
 export type Section = {
   id: string;
   label: string;
@@ -29,11 +32,25 @@ export type Task = {
 
 export type ChartRangeKey = "7G" | "30G" | "12A";
 
+export function getLiveSectionBadges(): Record<string, string> {
+  const offersBadge = loadOffers().filter(
+    (offer) => offer.status === "beklemede",
+  ).length;
+  const screeningsBadge = loadScreenings().filter(
+    (screening) =>
+      screening.status === "planlandi" || screening.status === "devam",
+  ).length;
+  return {
+    ...(offersBadge > 0 ? { offers: String(offersBadge) } : {}),
+    ...(screeningsBadge > 0 ? { screenings: String(screeningsBadge) } : {}),
+  };
+}
+
 export const sections: Section[] = [
   { id: "overview", label: "Genel Bakış", icon: LayoutDashboard },
   { id: "companies", label: "Firmalar", icon: Building2 },
-  { id: "offers", label: "Teklifler", icon: FileText, badge: "3" },
-  { id: "screenings", label: "Taramalar", icon: Stethoscope, badge: "6" },
+  { id: "offers", label: "Teklifler", icon: FileText },
+  { id: "screenings", label: "Taramalar", icon: Stethoscope },
   { id: "calendar", label: "Takvim", icon: CalendarDays },
   { id: "team", label: "Ekip", icon: Users },
   { id: "tests", label: "Testler", icon: FlaskConical },
