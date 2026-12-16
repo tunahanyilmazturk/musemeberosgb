@@ -41,6 +41,9 @@ export type NotificationSettings = {
   weeklyReport: boolean;
   inspectionReminders: boolean;
   riskAlerts: boolean;
+  screenings: boolean;
+  calibration: boolean;
+  offers: boolean;
 };
 
 export type SecuritySettings = {
@@ -115,7 +118,14 @@ export const defaultNotifications: NotificationSettings = {
   weeklyReport: true,
   inspectionReminders: true,
   riskAlerts: true,
+  screenings: true,
+  calibration: true,
+  offers: true,
 };
+
+export function loadNotificationSettings(): NotificationSettings {
+  return loadSettings(NOTIFICATIONS_STORAGE_KEY, defaultNotifications);
+}
 
 export const defaultSecurity: SecuritySettings = {
   twoFactor: false,

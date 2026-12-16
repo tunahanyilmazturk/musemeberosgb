@@ -87,6 +87,45 @@ export function NotificationSettings() {
           />
         </SettingsRow>
       </div>
+
+      <h3 className="mt-6 text-sm font-semibold">Bildirim Kategorileri</h3>
+      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+        Üstbardaki bildirim panelinde hangi konuların görüneceğini seçin.
+      </p>
+      <div className="mt-2">
+        <SettingsRow
+          title="Tarama bildirimleri"
+          description="Gecikmiş ve bugün yapılacak taramalar hakkında uyarılar."
+        >
+          <ToggleSwitch
+            label="Tarama bildirimleri"
+            checked={settings.screenings}
+            onChange={(value) => update("screenings", value)}
+          />
+        </SettingsRow>
+
+        <SettingsRow
+          title="Kalibrasyon bildirimleri"
+          description="Kalibrasyonu yaklaşan veya gecikmiş ekipmanlar hakkında uyarılar."
+        >
+          <ToggleSwitch
+            label="Kalibrasyon bildirimleri"
+            checked={settings.calibration}
+            onChange={(value) => update("calibration", value)}
+          />
+        </SettingsRow>
+
+        <SettingsRow
+          title="Teklif bildirimleri"
+          description="Süresi dolmuş ve onayı uzun süredir bekleyen teklifler hakkında uyarılar."
+        >
+          <ToggleSwitch
+            label="Teklif bildirimleri"
+            checked={settings.offers}
+            onChange={(value) => update("offers", value)}
+          />
+        </SettingsRow>
+      </div>
     </div>
   );
 }

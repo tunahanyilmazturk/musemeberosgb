@@ -5,7 +5,11 @@ import {
   Bell,
   Building2,
   CalendarClock,
+  CalendarDays,
+  Check,
+  CheckCheck,
   ChevronRight,
+  Clock,
   FileText,
   FlaskConical,
   Menu,
@@ -15,6 +19,7 @@ import {
   Sun,
   Users,
   Wrench,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,19 +29,27 @@ import { BrandName } from "@/components/layout/BrandName";
 import { Input } from "@/components/ui/input";
 import { loadCompanies } from "@/features/companies/data/companies-data";
 import { iconButtonClass } from "@/features/dashboard/dashboard.styles";
+import {
+  buildNotifications,
+  loadNotificationsState,
+  saveNotificationsState,
+  type NotificationItem,
+  type NotificationsState,
+} from "@/features/dashboard/data/notifications";
 import { loadEquipment } from "@/features/equipment/data/equipment-data";
 import { loadOffers } from "@/features/offers/data/offers-data";
 import {
   formatScreeningDate,
   loadScreenings,
 } from "@/features/screenings/data/screenings-data";
+import { loadNotificationSettings } from "@/features/settings/data/settings-data";
 import { loadTeam } from "@/features/team/data/team-data";
 import { loadTests } from "@/features/tests/data/tests-data";
 import type {
   DetailNavigationRequest,
   DetailSection,
 } from "@/lib/detail-navigation";
-import { addDaysIso, formatDateTr, todayIso } from "@/lib/format";
+import { todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type SearchResult = {
@@ -49,15 +62,6 @@ type SearchResult = {
   icon: LucideIcon;
 };
 
-type NotificationItem = {
-  key: string;
-  title: string;
-  subtitle: string;
-  icon: LucideIcon;
-  section: DetailSection;
-  id: number;
-};
-
 const groupMeta: Record<DetailSection, { label: string; icon: LucideIcon }> = {
   companies: { label: "Firmalar", icon: Building2 },
   offers: { label: "Teklifler", icon: FileText },
@@ -65,6 +69,15 @@ const groupMeta: Record<DetailSection, { label: string; icon: LucideIcon }> = {
   team: { label: "Ekip", icon: Users },
   tests: { label: "Testler", icon: FlaskConical },
   equipment: { label: "Ekipmanlar", icon: Wrench },
+};
+
+const notificationIcons: Record<NotificationItem["kind"], LucideIcon> = {
+  "overdue-screening": AlertTriangle,
+  "today-screening": CalendarDays,
+  "calibration-overdue": AlertTriangle,
+  "calibration-soon": CalendarClock,
+  "offer-expired": FileText,
+  "offer-waiting": Clock,
 };
 
 function includesQuery(
@@ -92,6 +105,10 @@ export function Topbar({
     null,
   );
   const [query, setQuery] = useState("");
+  const [notifTab, setNotifTab] = useState<"active" | "read">("active");
+  const [notifState, setNotifState] = useState<NotificationsState>(() =>
+    loadNotificationsState(),
+  );
   const desktopInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -224,64 +241,80 @@ export function Topbar({
     return out.slice(0, 15);
   }, [query]);
 
-  const notifications: NotificationItem[] = (() => {
-    const today = todayIso();
-    const soonLimit = addDaysIso(today, 30);
-    const items: NotificationItem[] = [];
+  const notificationPrefs = loadNotificationSettings();
+  const visibleNotifications = buildNotifications({
+    screenings: loadScreenings(),
+    equipment: loadEquipment(),
+    offers: loadOffers(),
+    today: todayIso(),
+  }).filter(
+    (item) =>
+      notificationPrefs[item.category] &&
+      !notifState.dismissedKeys.includes(item.key),
+  );
+  const unreadNotifications = visibleNotifications.filter(
+    (item) => !notifState.readKeys.includes(item.key),
+  );
+  const readNotifications = visibleNotifications.filter((item) =>
+    notifState.readKeys.includes(item.key),
+  );
+  const panelNotifications =
+    notifTab === "active" ? unreadNotifications : readNotifications;
 
-    loadScreenings()
-      .filter(
-        (screening) =>
-          (screening.status === "planlandi" || screening.status === "devam") &&
-          screening.date < today,
-      )
-      .forEach((screening) =>
-        items.push({
-          key: `overdue-${screening.id}`,
-          title: screening.title,
-          subtitle: `Gecikmiş tarama • ${screening.companyName} • ${formatScreeningDate(screening.date)}`,
-          icon: AlertTriangle,
-          section: "screenings",
-          id: screening.id,
-        }),
-      );
+  function updateNotifState(next: NotificationsState) {
+    setNotifState(next);
+    saveNotificationsState(next);
+  }
 
-    loadEquipment()
-      .filter((item) => item.nextCalibration <= soonLimit)
-      .sort((a, b) => a.nextCalibration.localeCompare(b.nextCalibration))
-      .forEach((item) =>
-        items.push({
-          key: `calibration-${item.id}`,
-          title: item.name,
-          subtitle:
-            item.nextCalibration < today
-              ? `Kalibrasyon gecikmiş (${formatDateTr(item.nextCalibration)})`
-              : `Kalibrasyon yaklaşıyor (${formatDateTr(item.nextCalibration)})`,
-          icon: CalendarClock,
-          section: "equipment",
-          id: item.id,
-        }),
-      );
+  function markRead(key: string) {
+    if (notifState.readKeys.includes(key)) {
+      return;
+    }
+    updateNotifState({
+      ...notifState,
+      readKeys: [...notifState.readKeys, key],
+    });
+  }
 
-    loadOffers()
-      .filter(
-        (offer) => offer.status === "beklemede" && offer.validUntil < today,
-      )
-      .forEach((offer) =>
-        items.push({
-          key: `offer-expired-${offer.id}`,
-          title: offer.title?.trim() || `${offer.companyName} Teklifi`,
-          subtitle: `Süresi dolmuş bekleyen teklif • ${offer.companyName}`,
-          icon: FileText,
-          section: "offers",
-          id: offer.id,
-        }),
-      );
+  function markAllRead() {
+    updateNotifState({
+      ...notifState,
+      readKeys: [
+        ...new Set([
+          ...notifState.readKeys,
+          ...unreadNotifications.map((item) => item.key),
+        ]),
+      ],
+    });
+  }
 
-    return items;
-  })();
+  function dismissNotification(key: string) {
+    updateNotifState({
+      readKeys: notifState.readKeys.filter((entry) => entry !== key),
+      dismissedKeys: [...notifState.dismissedKeys, key],
+    });
+  }
 
-  function openResult(section: DetailSection, id: number) {
+  function clearReadNotifications() {
+    updateNotifState({
+      readKeys: [],
+      dismissedKeys: [
+        ...new Set([
+          ...notifState.dismissedKeys,
+          ...readNotifications.map((item) => item.key),
+        ]),
+      ],
+    });
+  }
+
+  function openResult(
+    section: DetailSection,
+    id: number,
+    notificationKey?: string,
+  ) {
+    if (notificationKey) {
+      markRead(notificationKey);
+    }
     setOpenPanel(null);
     setQuery("");
     if (onOpenDetail) {
@@ -412,8 +445,8 @@ export function Topbar({
               )
             }
             aria-label={
-              notifications.length > 0
-                ? `Bildirimler (${notifications.length})`
+              unreadNotifications.length > 0
+                ? `Bildirimler (${unreadNotifications.length} okunmamış)`
                 : "Bildirimler"
             }
             aria-expanded={openPanel === "notifications"}
@@ -421,51 +454,150 @@ export function Topbar({
             className={iconButtonClass}
           >
             <Bell className="size-4" />
-            {notifications.length > 0 ? (
+            {unreadNotifications.length > 0 ? (
               <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-neutral-900">
-                {notifications.length > 9 ? "9+" : notifications.length}
+                {unreadNotifications.length > 9
+                  ? "9+"
+                  : unreadNotifications.length}
               </span>
             ) : null}
           </button>
 
           {openPanel === "notifications" ? (
-            <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-80 max-w-[90vw] rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
-              <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
-                Bildirimler ({notifications.length})
-              </p>
-              {notifications.length > 0 ? (
+            <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-96 max-w-[92vw] rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
+              <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+                  Bildirimler
+                </p>
+                {unreadNotifications.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:text-blue-300 dark:hover:bg-blue-400/15"
+                  >
+                    <CheckCheck className="size-3.5" />
+                    Tümünü okundu işaretle
+                  </button>
+                ) : null}
+              </div>
+
+              <div
+                className="mx-2.5 mb-1.5 flex gap-1 rounded-full border border-neutral-200 bg-neutral-50 p-1 dark:border-white/10 dark:bg-white/5"
+                role="tablist"
+                aria-label="Bildirim sekmeleri"
+              >
+                {[
+                  {
+                    id: "active" as const,
+                    label: `Aktif (${unreadNotifications.length})`,
+                  },
+                  {
+                    id: "read" as const,
+                    label: `Okundu (${readNotifications.length})`,
+                  },
+                ].map((tab) => {
+                  const isActive = notifTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setNotifTab(tab.id)}
+                      className={cn(
+                        "h-7 flex-1 rounded-full text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                        isActive
+                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
+                          : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {panelNotifications.length > 0 ? (
                 <div className="max-h-80 overflow-y-auto overscroll-contain">
-                  {notifications.slice(0, 8).map((item) => {
-                    const ItemIcon = item.icon;
+                  {panelNotifications.slice(0, 12).map((item) => {
+                    const ItemIcon = notificationIcons[item.kind];
                     return (
-                      <button
+                      <div
                         key={item.key}
-                        type="button"
-                        onClick={() => openResult(item.section, item.id)}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-blue-600/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:bg-blue-400/10 dark:focus-visible:ring-blue-300/60"
+                        className="group/item flex items-center gap-1 rounded-xl pr-1 transition hover:bg-blue-600/5 dark:hover:bg-blue-400/10"
                       >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-600/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
-                          <ItemIcon className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium">
-                            {item.title}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openResult(item.section, item.id, item.key)
+                          }
+                          title="Detayı aç"
+                          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60"
+                        >
+                          <span
+                            className={cn(
+                              "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                              item.severity === "danger"
+                                ? "bg-red-600/10 text-red-600 dark:bg-red-400/15 dark:text-red-300"
+                                : item.severity === "warning"
+                                  ? "bg-amber-600/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                                  : "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
+                            )}
+                          >
+                            <ItemIcon className="size-4" />
                           </span>
-                          <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {item.subtitle}
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className={cn(
+                                "block truncate text-[13px] font-medium",
+                                notifTab === "read" &&
+                                  "text-neutral-500 dark:text-neutral-400",
+                              )}
+                            >
+                              {item.title}
+                            </span>
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {item.subtitle}
+                            </span>
                           </span>
-                        </span>
-                        <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
-                      </button>
+                          <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            dismissNotification(item.key);
+                          }}
+                          aria-label="Bildirimi kapat"
+                          title="Kapat"
+                          className="flex size-7 shrink-0 items-center justify-center rounded-lg text-neutral-400 opacity-0 transition hover:bg-red-600/10 hover:text-red-600 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 group-hover/item:opacity-100 dark:hover:text-red-300"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="px-3 py-4 text-xs text-neutral-500 dark:text-neutral-400">
-                  Yeni bildirim yok. Gecikmiş tarama, yaklaşan kalibrasyon ve
-                  süresi dolmuş teklifler burada listelenir.
+                <p className="flex items-center justify-center gap-2 px-3 py-6 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                  <Check className="size-4 text-emerald-500" />
+                  {notifTab === "active"
+                    ? "Yeni bildirim yok."
+                    : "Okunmuş bildirim yok."}
                 </p>
               )}
+
+              {notifTab === "read" && readNotifications.length > 0 ? (
+                <div className="border-t border-neutral-100 px-2.5 py-2 dark:border-white/5">
+                  <button
+                    type="button"
+                    onClick={clearReadNotifications}
+                    className="text-[11px] font-semibold text-neutral-500 transition hover:text-red-600 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-red-300"
+                  >
+                    Okunanları temizle
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
