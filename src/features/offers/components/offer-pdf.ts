@@ -306,7 +306,7 @@ export function buildOfferPdfDoc(
 
   const headerNameText = {
     text: organization.name,
-    color: "#ffffff",
+    color: "#172554",
     bold: true,
     fontSize:
       organization.name.length > 22
@@ -318,7 +318,7 @@ export function buildOfferPdfDoc(
   };
   const headerSubText = {
     text: organization.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ",
-    color: "#bfdbfe",
+    color: "#64748b",
     fontSize: 7.5,
     bold: true,
     margin: [0, 4, 0, 0],
@@ -344,13 +344,13 @@ export function buildOfferPdfDoc(
                 {
                   text: "TEKLİF DOKÜMANI",
                   bold: true,
-                  color: "#ffffff",
+                  color: "#172554",
                   fontSize: 11,
                   alignment: "right" as const,
                 },
                 {
                   text: formatDateTr(offer.offerDate ?? ""),
-                  color: "#bfdbfe",
+                  color: "#64748b",
                   fontSize: 9,
                   alignment: "right" as const,
                   margin: [0, 3, 0, 0],
@@ -361,13 +361,13 @@ export function buildOfferPdfDoc(
         ],
       },
       layout: {
-        hLineWidth: () => 0,
+        hLineWidth: (index) => (index === 1 ? 1.4 : 0),
+        hLineColor: () => "#2563eb",
         vLineWidth: () => 0,
         paddingLeft: () => 18,
         paddingRight: () => 18,
         paddingTop: () => 11,
         paddingBottom: () => 11,
-        fillColor: () => "#172554",
       },
       margin: [0, 0, 0, 0],
     },
