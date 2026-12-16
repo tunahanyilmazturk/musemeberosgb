@@ -4,6 +4,8 @@ import {
   CheckboxVisual,
   SelectionCheckbox,
 } from "@/components/data-list/SelectionCheckbox";
+import { SortableHeader } from "@/components/data-list/SortableHeader";
+import type { SortDirection } from "@/components/data-list/useSort";
 import {
   companyAvatarGradients,
   companyInitials,
@@ -19,11 +21,11 @@ import { cn } from "@/lib/utils";
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
-const headerCellClass =
-  "px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400";
-
 export function TeamTable({
   members,
+  columns,
+  onSort,
+  getSortDirection,
   screenings,
   selectedIds,
   allPageSelected,
@@ -33,6 +35,9 @@ export function TeamTable({
   onEdit,
 }: {
   members: TeamMember[];
+  columns: { key: string; label: string }[];
+  onSort: (key: string) => void;
+  getSortDirection: (key: string) => SortDirection | null;
   screenings: Screening[];
   selectedIds: Set<number>;
   allPageSelected: boolean;
@@ -57,13 +62,14 @@ export function TeamTable({
                 <CheckboxVisual checked={allPageSelected} />
               </button>
             </th>
-            {["Üye", "Şube", "Telefon", "Atanmış Tarama", "Durum"].map(
-              (heading) => (
-                <th key={heading} scope="col" className={headerCellClass}>
-                  {heading}
-                </th>
-              ),
-            )}
+            {columns.map((column) => (
+              <SortableHeader
+                key={column.key}
+                label={column.label}
+                direction={getSortDirection(column.key)}
+                onSort={() => onSort(column.key)}
+              />
+            ))}
             <th scope="col" className="px-4 py-3 text-right">
               <span className="sr-only">İşlemler</span>
             </th>

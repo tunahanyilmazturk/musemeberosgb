@@ -19,7 +19,9 @@ import {
   CheckboxVisual,
   SelectionCheckbox,
 } from "@/components/data-list/SelectionCheckbox";
+import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { EquipmentCard } from "@/features/equipment/components/EquipmentCard";
@@ -47,6 +49,25 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | EquipmentStatus;
+
+type EquipmentSortKey =
+  "name" | "category" | "location" | "calibration" | "status";
+
+const equipmentSortColumns: SortColumn<Equipment, EquipmentSortKey>[] = [
+  { key: "name", label: "Cihaz", value: (item) => item.name },
+  { key: "category", label: "Kategori", value: (item) => item.category },
+  { key: "location", label: "Konum", value: (item) => item.location },
+  {
+    key: "calibration",
+    label: "Sonraki Kalibrasyon",
+    value: (item) => item.nextCalibration,
+  },
+  {
+    key: "status",
+    label: "Durum",
+    value: (item) => equipmentStatusMeta[item.status].label,
+  },
+];
 
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
@@ -119,6 +140,12 @@ export function EquipmentPage({
     });
   }, [tabItems, searchQuery, statusFilter]);
 
+  const {
+    sortedItems: sortedEquipment,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, equipmentSortColumns);
+
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -131,10 +158,15 @@ export function EquipmentPage({
     setPage,
     setPageSize,
     pagedItems,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedEquipment, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: EquipmentSortKey) {
+    toggleSort(key);
+    setPage(1);
+  }
 
   const {
     selectedIds,
@@ -425,20 +457,13 @@ export function EquipmentPage({
                         <CheckboxVisual checked={allPageSelected} />
                       </button>
                     </th>
-                    {[
-                      "Cihaz",
-                      "Kategori",
-                      "Konum",
-                      "Sonraki Kalibrasyon",
-                      "Durum",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        scope="col"
-                        className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
-                      >
-                        {heading}
-                      </th>
+                    {equipmentSortColumns.map((column) => (
+                      <SortableHeader
+                        key={column.key}
+                        label={column.label}
+                        direction={getSortDirection(column.key)}
+                        onSort={() => handleSort(column.key)}
+                      />
                     ))}
                     <th scope="col" className="px-4 py-3 text-right">
                       <span className="sr-only">İşlemler</span>

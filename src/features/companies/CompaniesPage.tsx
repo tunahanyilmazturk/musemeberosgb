@@ -14,6 +14,7 @@ import {
 import { Pagination } from "@/components/data-list/Pagination";
 import { CheckboxVisual } from "@/components/data-list/SelectionCheckbox";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle } from "@/components/data-list/ViewToggle";
 
@@ -23,6 +24,7 @@ import {
   type CompanyFormValues,
 } from "@/features/companies/components/CompanyFormModal";
 import {
+  coveragePercent,
   loadCompanies,
   loadCompanySectors,
   statusMeta,
@@ -45,6 +47,69 @@ import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | CompanyStatus;
 
+type CompanySortKey =
+  | "name"
+  | "city"
+  | "contact"
+  | "employees"
+  | "coverage"
+  | "lastScreening"
+  | "status";
+
+const trMonths: Record<string, number> = {
+  Oca: 1,
+  Şub: 2,
+  Mar: 3,
+  Nis: 4,
+  May: 5,
+  Haz: 6,
+  Tem: 7,
+  Ağu: 8,
+  Eyl: 9,
+  Eki: 10,
+  Kas: 11,
+  Ara: 12,
+};
+
+function lastScreeningSortValue(label: string): string {
+  const match = label.trim().match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
+  if (!match) {
+    return "";
+  }
+  const month = trMonths[match[2]];
+  if (!month) {
+    return "";
+  }
+  const day = Number(match[1]);
+  return `${match[3]}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+const companySortColumns: SortColumn<Company, CompanySortKey>[] = [
+  { key: "name", label: "Firma", value: (company) => company.name },
+  { key: "city", label: "Şehir", value: (company) => company.city },
+  { key: "contact", label: "Yetkili", value: (company) => company.contactName },
+  {
+    key: "employees",
+    label: "Çalışan",
+    value: (company) => company.employeeCount,
+  },
+  {
+    key: "coverage",
+    label: "Tarama Kapsamı",
+    value: (company) => coveragePercent(company),
+  },
+  {
+    key: "lastScreening",
+    label: "Son Tarama",
+    value: (company) => lastScreeningSortValue(company.lastScreening),
+  },
+  {
+    key: "status",
+    label: "Durum",
+    value: (company) => statusMeta[company.status].label,
+  },
+];
+
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
   { id: "aktif", label: "Aktif" },
@@ -66,7 +131,6 @@ export function CompaniesPage({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sectorFilter, setSectorFilter] = useState("all");
   const [sectors] = useState(loadCompanySectors);
-  const [sortBy, setSortBy] = useState("name");
   const [viewMode, setViewMode] = useState<"grid" | "list">(() =>
     companiesPrefs.defaultView === "list" ? "list" : "grid",
   );
@@ -111,29 +175,20 @@ export function CompaniesPage({
       return haystack.includes(query);
     });
 
-    const sorted = [...filteredCompanies];
-    switch (sortBy) {
-      case "employees-desc":
-        sorted.sort((a, b) => b.employeeCount - a.employeeCount);
-        break;
-      case "employees-asc":
-        sorted.sort((a, b) => a.employeeCount - b.employeeCount);
-        break;
-      case "screenings-desc":
-        sorted.sort((a, b) => b.screeningCount - a.screeningCount);
-        break;
-      default:
-        sorted.sort((a, b) => a.name.localeCompare(b.name, "tr"));
-    }
-    return sorted;
+    return filteredCompanies;
   }, [
     companies,
     searchQuery,
     statusFilter,
     sectorFilter,
     companiesPrefs.hidePassive,
-    sortBy,
   ]);
+
+  const {
+    sortedItems: sortedCompanies,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, companySortColumns);
 
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
@@ -147,10 +202,19 @@ export function CompaniesPage({
     setPage: setCurrentPage,
     setPageSize,
     pagedItems: pagedCompanies,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedCompanies, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: string) {
+    toggleSort(key as CompanySortKey);
+    setCurrentPage(1);
+  }
+
+  function handleSortDirection(key: string) {
+    return getSortDirection(key as CompanySortKey);
+  }
 
   const {
     selectedIds,
@@ -469,21 +533,6 @@ export function CompaniesPage({
           ))}
         </select>
 
-        <select
-          aria-label="Sıralama"
-          value={sortBy}
-          onChange={(event) => {
-            setSortBy(event.target.value);
-            setCurrentPage(1);
-          }}
-          className="h-9 w-full shrink-0 rounded-full border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 sm:w-48 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
-        >
-          <option value="name">İsme göre (A-Z)</option>
-          <option value="employees-desc">Çalışan (çoktan aza)</option>
-          <option value="employees-asc">Çalışan (azdan çoğa)</option>
-          <option value="screenings-desc">Tarama sayısı (çoktan aza)</option>
-        </select>
-
         <p className="ml-auto shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
           {filtered.length} firma listeleniyor
         </p>
@@ -522,6 +571,9 @@ export function CompaniesPage({
           viewMode === "list" ? (
             <CompanyTable
               companies={pagedCompanies}
+              columns={companySortColumns}
+              onSort={handleSort}
+              getSortDirection={handleSortDirection}
               selectedIds={selectedIds}
               allPageSelected={allPageSelected}
               onToggleSelect={toggleSelect}

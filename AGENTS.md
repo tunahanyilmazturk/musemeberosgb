@@ -126,6 +126,8 @@ src/
       BulkActionBar.tsx          Toplu işlem çubuğu (iki aşamalı silme dahil)
       useListPagination.ts       Sayfalama hook'u
       useSelection.ts            Toplu seçim hook'u
+      useSort.ts                 Başlık tıklamalı sıralama hook'u (asc→desc→sıfırla)
+      SortableHeader.tsx         Tıklanabilir, sıralama göstergeli tablo başlığı
   lib/
     utils.ts                   cn (clsx + tailwind-merge)
     format.ts                  Tarih (tr-TR) ve para birimi biçimlendirme yardımcıları

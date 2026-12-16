@@ -20,7 +20,9 @@ import {
   CheckboxVisual,
   SelectionCheckbox,
 } from "@/components/data-list/SelectionCheckbox";
+import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { Button } from "@/components/ui/button";
@@ -57,6 +59,19 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | TestStatus;
+
+type TestSortKey = "name" | "category" | "price" | "status";
+
+const testSortColumns: SortColumn<ScreeningTest, TestSortKey>[] = [
+  { key: "name", label: "Test", value: (test) => test.name },
+  { key: "category", label: "Kategori", value: (test) => test.category },
+  { key: "price", label: "Ücret", value: (test) => test.price },
+  {
+    key: "status",
+    label: "Durum",
+    value: (test) => (test.status === "aktif" ? "Aktif" : "Pasif"),
+  },
+];
 type TestsTab = "testler" | "paketler";
 
 const statusFilters: { id: StatusFilter; label: string }[] = [
@@ -124,6 +139,12 @@ export function TestsPage({
     });
   }, [tests, searchQuery, statusFilter, categoryFilter]);
 
+  const {
+    sortedItems: sortedTests,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, testSortColumns);
+
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -136,10 +157,15 @@ export function TestsPage({
     setPage,
     setPageSize,
     pagedItems: pagedTests,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedTests, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: TestSortKey) {
+    toggleSort(key);
+    setPage(1);
+  }
 
   const {
     selectedIds,
@@ -520,17 +546,14 @@ export function TestsPage({
                             <CheckboxVisual checked={allPageSelected} />
                           </button>
                         </th>
-                        {["Test", "Kategori", "Ücret", "Durum"].map(
-                          (heading) => (
-                            <th
-                              key={heading}
-                              scope="col"
-                              className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
-                            >
-                              {heading}
-                            </th>
-                          ),
-                        )}
+                        {testSortColumns.map((column) => (
+                          <SortableHeader
+                            key={column.key}
+                            label={column.label}
+                            direction={getSortDirection(column.key)}
+                            onSort={() => handleSort(column.key)}
+                          />
+                        ))}
                         <th scope="col" className="px-4 py-3 text-right">
                           <span className="sr-only">İşlemler</span>
                         </th>

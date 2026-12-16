@@ -20,7 +20,9 @@ import {
   CheckboxVisual,
   SelectionCheckbox,
 } from "@/components/data-list/SelectionCheckbox";
+import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { Button } from "@/components/ui/button";
@@ -62,6 +64,31 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | ScreeningStatus;
+
+type ScreeningSortKey =
+  "title" | "date" | "time" | "location" | "employees" | "team" | "status";
+
+const screeningSortColumns: SortColumn<Screening, ScreeningSortKey>[] = [
+  { key: "title", label: "Tarama", value: (screening) => screening.title },
+  {
+    key: "date",
+    label: "Tarih",
+    value: (screening) => `${screening.date}T${screening.time}`,
+  },
+  { key: "time", label: "Saat", value: (screening) => screening.time },
+  { key: "location", label: "Konum", value: (screening) => screening.location },
+  {
+    key: "employees",
+    label: "Çalışan",
+    value: (screening) => screening.employeeCount,
+  },
+  { key: "team", label: "Ekip", value: (screening) => screening.assignedTeam },
+  {
+    key: "status",
+    label: "Durum",
+    value: (screening) => screeningStatusMeta[screening.status].label,
+  },
+];
 
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
@@ -128,6 +155,12 @@ export function ScreeningsPage({
     });
   }, [screenings, searchQuery, statusFilter]);
 
+  const {
+    sortedItems: sortedScreenings,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, screeningSortColumns);
+
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -140,10 +173,15 @@ export function ScreeningsPage({
     setPage,
     setPageSize,
     pagedItems: pagedScreenings,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedScreenings, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: ScreeningSortKey) {
+    toggleSort(key);
+    setPage(1);
+  }
 
   const {
     selectedIds,
@@ -551,22 +589,13 @@ export function ScreeningsPage({
                         <CheckboxVisual checked={allPageSelected} />
                       </button>
                     </th>
-                    {[
-                      "Tarama",
-                      "Tarih",
-                      "Saat",
-                      "Konum",
-                      "Çalışan",
-                      "Ekip",
-                      "Durum",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        scope="col"
-                        className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
-                      >
-                        {heading}
-                      </th>
+                    {screeningSortColumns.map((column) => (
+                      <SortableHeader
+                        key={column.key}
+                        label={column.label}
+                        direction={getSortDirection(column.key)}
+                        onSort={() => handleSort(column.key)}
+                      />
                     ))}
                     <th scope="col" className="px-4 py-3 text-right">
                       <span className="sr-only">İşlemler</span>

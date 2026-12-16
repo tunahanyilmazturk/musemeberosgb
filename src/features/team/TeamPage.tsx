@@ -13,6 +13,7 @@ import {
 import { Pagination } from "@/components/data-list/Pagination";
 import { CheckboxVisual } from "@/components/data-list/SelectionCheckbox";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { TeamCard } from "@/features/team/components/TeamCard";
@@ -22,6 +23,7 @@ import { TeamFormModal } from "@/features/team/components/TeamFormModal";
 import {
   loadTeam,
   saveTeam,
+  teamStatusMeta,
   type TeamMember,
   type TeamMemberStatus,
 } from "@/features/team/data/team-data";
@@ -33,6 +35,8 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | TeamMemberStatus;
+
+type TeamSortKey = "name" | "branch" | "phone" | "assigned" | "status";
 
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
@@ -84,6 +88,30 @@ export function TeamPage({
     });
   }, [members, searchQuery, statusFilter]);
 
+  const teamSortColumns: SortColumn<TeamMember, TeamSortKey>[] = [
+    { key: "name", label: "Üye", value: (member) => member.name },
+    { key: "branch", label: "Şube", value: (member) => member.branch },
+    { key: "phone", label: "Telefon", value: (member) => member.phone },
+    {
+      key: "assigned",
+      label: "Atanmış Tarama",
+      value: (member) =>
+        screenings.filter((screening) => screening.assignedTeam === member.name)
+          .length,
+    },
+    {
+      key: "status",
+      label: "Durum",
+      value: (member) => teamStatusMeta[member.status].label,
+    },
+  ];
+
+  const {
+    sortedItems: sortedMembers,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, teamSortColumns);
+
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -96,10 +124,19 @@ export function TeamPage({
     setPage,
     setPageSize,
     pagedItems: pagedMembers,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedMembers, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: string) {
+    toggleSort(key as TeamSortKey);
+    setPage(1);
+  }
+
+  function handleSortDirection(key: string) {
+    return getSortDirection(key as TeamSortKey);
+  }
 
   const {
     selectedIds,
@@ -344,6 +381,9 @@ export function TeamPage({
           viewMode === "list" ? (
             <TeamTable
               members={pagedMembers}
+              columns={teamSortColumns}
+              onSort={handleSort}
+              getSortDirection={handleSortDirection}
               screenings={screenings}
               selectedIds={selectedIds}
               allPageSelected={allPageSelected}

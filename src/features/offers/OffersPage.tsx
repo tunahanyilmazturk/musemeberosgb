@@ -23,7 +23,9 @@ import {
   CheckboxVisual,
   SelectionCheckbox,
 } from "@/components/data-list/SelectionCheckbox";
+import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
+import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
@@ -57,6 +59,49 @@ import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | OfferStatus;
+
+type OfferSortKey =
+  | "title"
+  | "company"
+  | "type"
+  | "employees"
+  | "unitPrice"
+  | "total"
+  | "validUntil"
+  | "status";
+
+const offerSortColumns: SortColumn<Offer, OfferSortKey>[] = [
+  {
+    key: "title",
+    label: "Başlık",
+    value: (offer) =>
+      offer.title?.trim() ||
+      `${offer.companyName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""} Teklifi`,
+  },
+  { key: "company", label: "Firma", value: (offer) => offer.companyName },
+  {
+    key: "type",
+    label: "Teklif Türü",
+    value: (offer) => (offer.offerType ? offerTypeLabels[offer.offerType] : ""),
+  },
+  { key: "employees", label: "Kişi", value: (offer) => offer.employeeCount },
+  { key: "unitPrice", label: "Birim Fiyat", value: (offer) => offer.unitPrice },
+  {
+    key: "total",
+    label: "Genel Toplam",
+    value: (offer) => offerTotals(offer).grandTotal,
+  },
+  {
+    key: "validUntil",
+    label: "Geçerlilik",
+    value: (offer) => offer.validUntil,
+  },
+  {
+    key: "status",
+    label: "Durum",
+    value: (offer) => offerStatusMeta[offer.status].label,
+  },
+];
 
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
@@ -126,6 +171,12 @@ export function OffersPage({
     });
   }, [offers, searchQuery, statusFilter]);
 
+  const {
+    sortedItems: sortedOffers,
+    toggleSort,
+    getSortDirection,
+  } = useSort(filtered, offerSortColumns);
+
   const [listContainer, setListContainer] = useState<HTMLDivElement | null>(
     null,
   );
@@ -138,10 +189,15 @@ export function OffersPage({
     setPage,
     setPageSize,
     pagedItems: pagedOffers,
-  } = useListPagination(filtered, {
+  } = useListPagination(sortedOffers, {
     containerElement: listContainer,
     itemSelector: viewMode === "list" ? "tbody tr" : "article",
   });
+
+  function handleSort(key: OfferSortKey) {
+    toggleSort(key);
+    setPage(1);
+  }
 
   const {
     selectedIds,
@@ -489,23 +545,13 @@ export function OffersPage({
                         <CheckboxVisual checked={allPageSelected} />
                       </button>
                     </th>
-                    {[
-                      "Başlık",
-                      "Firma",
-                      "Teklif Türü",
-                      "Kişi",
-                      "Birim Fiyat",
-                      "Genel Toplam",
-                      "Geçerlilik",
-                      "Durum",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        scope="col"
-                        className="px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
-                      >
-                        {heading}
-                      </th>
+                    {offerSortColumns.map((column) => (
+                      <SortableHeader
+                        key={column.key}
+                        label={column.label}
+                        direction={getSortDirection(column.key)}
+                        onSort={() => handleSort(column.key)}
+                      />
                     ))}
                     <th scope="col" className="px-4 py-3 text-right">
                       <span className="sr-only">İşlemler</span>
