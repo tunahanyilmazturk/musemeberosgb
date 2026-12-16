@@ -8,6 +8,7 @@ import { MobileBottomBar } from "@/features/dashboard/components/MobileBottomBar
 import { Sidebar } from "@/features/dashboard/components/Sidebar";
 import { Topbar } from "@/features/dashboard/components/Topbar";
 import { sections } from "@/features/dashboard/data/dashboard-data";
+import type { DetailNavigationRequest } from "@/lib/detail-navigation";
 import { cn } from "@/lib/utils";
 
 export function AppLayout({
@@ -16,6 +17,7 @@ export function AppLayout({
   activeSection,
   onNavigate,
   allowedSectionIds,
+  onOpenDetail,
   children,
 }: {
   username: string;
@@ -23,6 +25,7 @@ export function AppLayout({
   activeSection: string;
   onNavigate: (id: string) => void;
   allowedSectionIds?: string[] | null;
+  onOpenDetail?: DetailNavigationRequest;
   children: ReactNode;
 }) {
   const { isDark, sidebarCollapsedDefault, sidebarWidth } = useTheme();
@@ -119,6 +122,7 @@ export function AppLayout({
         <Topbar
           activeLabel={activeLabel}
           onOpenMenu={() => setMenuOpen(true)}
+          onOpenDetail={onOpenDetail}
         />
 
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>

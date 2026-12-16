@@ -178,6 +178,7 @@ export function DashboardPage({
       activeSection={activeSection}
       onNavigate={handleNavigate}
       allowedSectionIds={allowedSectionIds}
+      onOpenDetail={handleOpenDetail}
     >
       <div className="flex w-full flex-col px-1 pb-1.5 pt-0.5 lg:h-full">
         <Suspense fallback={<SectionFallback />}>
