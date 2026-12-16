@@ -594,10 +594,8 @@ export function ScreeningCreatePage({
       {currentStep === 1 ? (
         <ScreeningStepTests
           filteredTests={filteredTests}
-          availableTests={availableTests}
           selectedItems={selectedItems}
           categoryOf={categoryOf}
-          estimatedTotal={estimatedTotal}
           estimatedUnitPrice={estimatedUnitPrice}
           testSearch={testSearch}
           testCategory={testCategory}
