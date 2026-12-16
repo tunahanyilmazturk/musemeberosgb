@@ -77,6 +77,7 @@ describe("organizationPdfInfo", () => {
       website: "",
       taxOffice: "",
       taxNo: "",
+      logo: "",
     });
     expect(info.name).toBe("osgbhub");
     expect(info.contactLine).toBe("");
@@ -163,6 +164,7 @@ describe("loadOrganizationSettings", () => {
     expect(settings.address).toContain("İzmit/Kocaeli");
     expect(settings.phone).toBe("0533 502 69 80");
     expect(settings.website).toBe("https://cetkaosgb.com/");
+    expect(settings.logo).toMatch(/^data:image\/png;base64,/);
     expect(settings.authorizedName).toBe("");
   });
 
@@ -175,6 +177,7 @@ describe("loadOrganizationSettings", () => {
         address: "",
         phone: "",
         website: "",
+        logo: "",
         taxNo: "1234567890",
       }),
     );
@@ -184,6 +187,7 @@ describe("loadOrganizationSettings", () => {
     expect(settings.address).toContain("İzmit/Kocaeli");
     expect(settings.phone).toBe("0533 502 69 80");
     expect(settings.website).toBe("https://cetkaosgb.com/");
+    expect(settings.logo).toMatch(/^data:image\/png;base64,/);
     expect(settings.taxNo).toBe("1234567890");
   });
 });

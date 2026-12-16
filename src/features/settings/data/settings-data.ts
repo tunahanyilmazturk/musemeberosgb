@@ -1,3 +1,4 @@
+import cetkaLogoDataUrl from "@/assets/cetka-logo.png?inline";
 import { readStorage, writeStorage } from "@/lib/storage";
 
 export const PROFILE_STORAGE_KEY = "osgbhub-settings-profile";
@@ -128,6 +129,7 @@ export const defaultOrganization: OrganizationSettings = {
   website: "https://cetkaosgb.com/",
   authorizedName: "",
   authorizedTitle: "",
+  logo: cetkaLogoDataUrl,
 };
 
 export const defaultNotifications: NotificationSettings = {
@@ -215,6 +217,7 @@ export function loadOrganizationSettings(): OrganizationSettings {
     website: loaded.website?.trim()
       ? loaded.website
       : defaultOrganization.website,
+    logo: loaded.logo?.trim() ? loaded.logo : defaultOrganization.logo,
   };
 }
 

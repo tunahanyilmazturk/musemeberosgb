@@ -104,6 +104,9 @@ src/
       components/                Profil, görünüm, bildirim, güvenlik, organizasyon,
                                  veri panelleri; modül ayar panelleri (Firmalar,
                                  Teklifler, Taramalar, Ekipmanlar) ve kontroller
+  assets/
+    cetka-logo.svg             Çetka OSGB logosu (vektör kaynak)
+    cetka-logo.png             Aynı logo (PNG; varsayılan kurum logosu olarak ?inline içe aktarılır)
   components/
     ui/                        Paylaşılan UI bileşenleri (button, input, label)
     detail/
