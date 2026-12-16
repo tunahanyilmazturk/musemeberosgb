@@ -16,13 +16,50 @@ export type Equipment = {
   nextCalibration: string;
 };
 
-export const equipmentCategories = [
+export const EQUIPMENT_CATEGORIES_STORAGE_KEY =
+  "osgbhub-equipment-categories-v1";
+
+export const defaultEquipmentCategories = [
   "Görüntüleme",
   "Laboratuvar",
   "Ölçüm",
   "Mobil Araç",
   "Diğer",
 ];
+
+export const equipmentCategories = defaultEquipmentCategories;
+
+function parseCategoryList(raw: string | null, defaults: string[]): string[] {
+  if (!raw) {
+    return [...defaults];
+  }
+  const parsed = JSON.parse(raw) as unknown[];
+  if (!Array.isArray(parsed)) {
+    return [...defaults];
+  }
+  const list = parsed.filter(
+    (item): item is string => typeof item === "string" && item.trim() !== "",
+  );
+  return list.length > 0 ? list : [...defaults];
+}
+
+export function loadEquipmentCategories(): string[] {
+  try {
+    return parseCategoryList(
+      readStorage(EQUIPMENT_CATEGORIES_STORAGE_KEY),
+      defaultEquipmentCategories,
+    );
+  } catch {
+    return [...defaultEquipmentCategories];
+  }
+}
+
+export function saveEquipmentCategories(categories: string[]) {
+  writeStorage(
+    EQUIPMENT_CATEGORIES_STORAGE_KEY,
+    JSON.stringify(categories.filter((category) => category.trim() !== "")),
+  );
+}
 
 export const equipmentStatusMeta: Record<
   EquipmentStatus,

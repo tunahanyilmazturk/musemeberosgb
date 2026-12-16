@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,12 @@ import {
   ToggleSwitch,
   settingsInputClass,
 } from "@/features/settings/components/SettingsControls";
+import {
+  loadEquipment,
+  loadEquipmentCategories,
+  saveEquipmentCategories,
+} from "@/features/equipment/data/equipment-data";
+import { CategoryManager } from "@/features/settings/components/CategoryManager";
 import {
   EQUIPMENT_SETTINGS_KEY,
   defaultEquipmentSettings,
@@ -30,6 +37,21 @@ export function EquipmentSettings() {
   function handleSave() {
     saveSettings(EQUIPMENT_SETTINGS_KEY, form);
     toast.success("Ekipman ayarları kaydedildi");
+  }
+
+  const [categories, setCategories] = useState(loadEquipmentCategories);
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    loadEquipment().forEach((item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  function handleCategoriesSave(next: string[]) {
+    setCategories(next);
+    saveEquipmentCategories(next);
+    toast.success("Ekipman kategorileri güncellendi");
   }
 
   return (
@@ -97,6 +119,18 @@ export function EquipmentSettings() {
           </Button>
         </div>
       </form>
+
+      <div className="mt-6">
+        <CategoryManager
+          title="Ekipman Kategorileri"
+          description="Ekipman formlarında ve filtrelerde kullanılan kategoriler"
+          icon={<Wrench className="size-4" />}
+          categories={categories}
+          counts={categoryCounts}
+          addPlaceholder="Yeni kategori adı"
+          onSave={handleCategoriesSave}
+        />
+      </div>
 
       <p className="mt-4 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
         Kalibrasyon hatırlatma süresi Ekipmanlar listesinde "Yaklaşıyor" etiketi

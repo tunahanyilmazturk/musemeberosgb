@@ -10,7 +10,7 @@ import { TestPackagePicker } from "@/features/tests/components/TestPackagePicker
 import type { TestPackage } from "@/features/tests/data/test-packages-data";
 import { settingsInputClass } from "@/features/settings/components/SettingsControls";
 import {
-  testCategories,
+  loadTestCategories,
   type ScreeningTest,
 } from "@/features/tests/data/tests-data";
 import { formatMoney } from "@/lib/format";
@@ -136,7 +136,7 @@ export function OfferStepPackage({
               className="h-9 w-32 shrink-0 rounded-full border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 sm:w-36 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
             >
               <option value="all">Tüm kategoriler</option>
-              {testCategories.map((category) => (
+              {loadTestCategories().map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>

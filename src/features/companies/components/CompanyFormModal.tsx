@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
-  companySectors,
+  loadCompanySectors,
   type Company,
   type CompanyStatus,
 } from "@/features/companies/data/companies-data";
@@ -108,10 +108,15 @@ export function CompanyFormModal({
   onClose: () => void;
   onSave: (values: CompanyFormValues) => void;
 }) {
+  const loadedSectors = loadCompanySectors();
+  const sectorOptions =
+    initialCompany?.sector && !loadedSectors.includes(initialCompany.sector)
+      ? [initialCompany.sector, ...loadedSectors]
+      : loadedSectors;
   const [values, setValues] = useState<CompanyFormValues>({
     name: initialCompany?.name ?? "",
     logo: initialCompany?.logo ?? "",
-    sector: initialCompany?.sector ?? companySectors[0],
+    sector: initialCompany?.sector ?? loadedSectors[0],
     city: initialCompany?.city ?? "",
     contactName: initialCompany?.contactName ?? "",
     phone: initialCompany?.phone ?? "",
@@ -304,7 +309,7 @@ export function CompanyFormModal({
                 onChange={(event) => update("sector", event.target.value)}
                 className={settingsSelectClass}
               >
-                {companySectors.map((sector) => (
+                {sectorOptions.map((sector) => (
                   <option key={sector} value={sector}>
                     {sector}
                   </option>

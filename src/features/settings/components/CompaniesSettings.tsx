@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { Building2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,12 @@ import {
   settingsInputClass,
   settingsSelectClass,
 } from "@/features/settings/components/SettingsControls";
+import {
+  loadCompanies,
+  loadCompanySectors,
+  saveCompanySectors,
+} from "@/features/companies/data/companies-data";
+import { CategoryManager } from "@/features/settings/components/CategoryManager";
 import {
   COMPANIES_SETTINGS_KEY,
   defaultCompaniesSettings,
@@ -32,6 +39,21 @@ export function CompaniesSettings() {
   function handleSave() {
     saveSettings(COMPANIES_SETTINGS_KEY, form);
     toast.success("Firma ayarları kaydedildi");
+  }
+
+  const [sectors, setSectors] = useState(loadCompanySectors);
+  const sectorCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    loadCompanies().forEach((company) => {
+      counts[company.sector] = (counts[company.sector] ?? 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  function handleSectorsSave(next: string[]) {
+    setSectors(next);
+    saveCompanySectors(next);
+    toast.success("Sektörler güncellendi");
   }
 
   return (
@@ -144,6 +166,18 @@ export function CompaniesSettings() {
           </Button>
         </div>
       </form>
+
+      <div className="mt-6">
+        <CategoryManager
+          title="Sektörler"
+          description="Firma formlarında ve filtrelerde kullanılan sektörler"
+          icon={<Building2 className="size-4" />}
+          categories={sectors}
+          counts={sectorCounts}
+          addPlaceholder="Yeni sektör adı"
+          onSave={handleSectorsSave}
+        />
+      </div>
 
       <p
         className={cn(

@@ -27,7 +27,9 @@ export const companyAvatarGradients = [
   "from-neutral-600 to-neutral-800",
 ];
 
-export const companySectors = [
+export const COMPANY_SECTORS_STORAGE_KEY = "osgbhub-company-sectors-v1";
+
+export const defaultCompanySectors = [
   "İnşaat",
   "Üretim",
   "Sağlık",
@@ -39,6 +41,40 @@ export const companySectors = [
   "Turizm",
   "Diğer",
 ];
+
+export const companySectors = defaultCompanySectors;
+
+function parseCategoryList(raw: string | null, defaults: string[]): string[] {
+  if (!raw) {
+    return [...defaults];
+  }
+  const parsed = JSON.parse(raw) as unknown[];
+  if (!Array.isArray(parsed)) {
+    return [...defaults];
+  }
+  const list = parsed.filter(
+    (item): item is string => typeof item === "string" && item.trim() !== "",
+  );
+  return list.length > 0 ? list : [...defaults];
+}
+
+export function loadCompanySectors(): string[] {
+  try {
+    return parseCategoryList(
+      readStorage(COMPANY_SECTORS_STORAGE_KEY),
+      defaultCompanySectors,
+    );
+  } catch {
+    return [...defaultCompanySectors];
+  }
+}
+
+export function saveCompanySectors(sectors: string[]) {
+  writeStorage(
+    COMPANY_SECTORS_STORAGE_KEY,
+    JSON.stringify(sectors.filter((sector) => sector.trim() !== "")),
+  );
+}
 
 export const statusMeta: Record<
   CompanyStatus,

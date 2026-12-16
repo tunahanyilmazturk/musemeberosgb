@@ -5,6 +5,7 @@ import { CompaniesSettings } from "@/features/settings/components/CompaniesSetti
 import { EquipmentSettings } from "@/features/settings/components/EquipmentSettings";
 import { OffersSettings } from "@/features/settings/components/OffersSettings";
 import { ScreeningsSettings } from "@/features/settings/components/ScreeningsSettings";
+import { TestsSettings } from "@/features/settings/components/TestsSettings";
 import { DataSettings } from "@/features/settings/components/DataSettings";
 import { NotificationSettings } from "@/features/settings/components/NotificationSettings";
 import { OrganizationSettings } from "@/features/settings/components/OrganizationSettings";
@@ -53,6 +54,8 @@ export function SettingsPage({ username }: { username: string }) {
             <OffersSettings />
           ) : activeTab === "screenings" ? (
             <ScreeningsSettings />
+          ) : activeTab === "tests" ? (
+            <TestsSettings />
           ) : activeTab === "equipment" ? (
             <EquipmentSettings />
           ) : (

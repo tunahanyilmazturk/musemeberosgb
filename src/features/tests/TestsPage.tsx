@@ -42,9 +42,9 @@ import {
   type TestPackage,
 } from "@/features/tests/data/test-packages-data";
 import {
+  loadTestCategories,
   loadTests,
   saveTests,
-  testCategories,
   type ScreeningTest,
   type TestStatus,
 } from "@/features/tests/data/tests-data";
@@ -78,6 +78,7 @@ export function TestsPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categories] = useState(loadTestCategories);
   const [editingTest, setEditingTest] = useState<ScreeningTest | null>(null);
   const [selectedTest, setSelectedTest] = useState<ScreeningTest | null>(() =>
     initialSelectedId != null
@@ -458,7 +459,7 @@ export function TestsPage({
               className="h-9 w-full shrink-0 rounded-full border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 sm:w-44 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
             >
               <option value="all">Tüm kategoriler</option>
-              {testCategories.map((category) => (
+              {categories.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>

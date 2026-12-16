@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/layout/ModalShell";
 import {
-  equipmentCategories,
+  loadEquipmentCategories,
   type Equipment,
   type EquipmentStatus,
 } from "@/features/equipment/data/equipment-data";
@@ -65,9 +65,15 @@ export function EquipmentFormModal({
   onSave: (values: EquipmentFormValues) => void;
   onDelete?: (equipment: Equipment) => void;
 }) {
+  const loadedCategories = loadEquipmentCategories();
+  const categoryOptions =
+    initialEquipment?.category &&
+    !loadedCategories.includes(initialEquipment.category)
+      ? [initialEquipment.category, ...loadedCategories]
+      : loadedCategories;
   const [values, setValues] = useState<EquipmentFormValues>({
     name: initialEquipment?.name ?? "",
-    category: initialEquipment?.category ?? equipmentCategories[0],
+    category: initialEquipment?.category ?? loadedCategories[0],
     brandModel: initialEquipment?.brandModel ?? "",
     serialNo: initialEquipment?.serialNo ?? "",
     location: initialEquipment?.location ?? "",
@@ -140,7 +146,7 @@ export function EquipmentFormModal({
               onChange={(event) => update("category", event.target.value)}
               className={settingsSelectClass}
             >
-              {equipmentCategories.map((category) => (
+              {categoryOptions.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>

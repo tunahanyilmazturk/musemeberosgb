@@ -9,7 +9,7 @@ import {
   settingsSelectClass,
 } from "@/features/settings/components/SettingsControls";
 import {
-  testCategories,
+  loadTestCategories,
   type ScreeningTest,
   type TestStatus,
 } from "@/features/tests/data/tests-data";
@@ -61,9 +61,14 @@ export function TestFormModal({
   onSave: (values: TestFormValues) => void;
   onDelete?: (test: ScreeningTest) => void;
 }) {
+  const loadedCategories = loadTestCategories();
+  const categoryOptions =
+    initialTest?.category && !loadedCategories.includes(initialTest.category)
+      ? [initialTest.category, ...loadedCategories]
+      : loadedCategories;
   const [values, setValues] = useState<TestFormValues>({
     name: initialTest?.name ?? "",
-    category: initialTest?.category ?? testCategories[0],
+    category: initialTest?.category ?? loadedCategories[0],
     price: initialTest ? String(initialTest.price) : "",
     status: initialTest?.status ?? "aktif",
   });
@@ -133,7 +138,7 @@ export function TestFormModal({
               onChange={(event) => update("category", event.target.value)}
               className={settingsSelectClass}
             >
-              {testCategories.map((category) => (
+              {categoryOptions.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>

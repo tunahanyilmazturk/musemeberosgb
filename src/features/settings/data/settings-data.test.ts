@@ -1,11 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import {
+  COMPANY_SECTORS_STORAGE_KEY,
+  loadCompanySectors,
+  saveCompanySectors,
+} from "@/features/companies/data/companies-data";
+import {
+  EQUIPMENT_CATEGORIES_STORAGE_KEY,
+  loadEquipmentCategories,
+  saveEquipmentCategories,
+} from "@/features/equipment/data/equipment-data";
+import {
+  TEST_CATEGORIES_STORAGE_KEY,
+  loadTestCategories,
+  saveTestCategories,
+} from "@/features/tests/data/tests-data";
 import {
   defaultOrganization,
   loadOrganizationSettings,
   organizationPdfInfo,
   type OrganizationSettings,
 } from "@/features/settings/data/settings-data";
+
+afterEach(() => {
+  window.localStorage.removeItem(COMPANY_SECTORS_STORAGE_KEY);
+  window.localStorage.removeItem(EQUIPMENT_CATEGORIES_STORAGE_KEY);
+  window.localStorage.removeItem(TEST_CATEGORIES_STORAGE_KEY);
+});
 
 const fullSettings: OrganizationSettings = {
   company: "Atlas İş Güvenliği Ltd.",
@@ -59,6 +80,32 @@ describe("organizationPdfInfo", () => {
       phone: "0500 000 00 00",
     });
     expect(info.contactLine).toBe("0500 000 00 00");
+  });
+});
+
+describe("kategori listeleri", () => {
+  it("kayıt yoksa varsayılanları döner", () => {
+    expect(loadCompanySectors()).toContain("İnşaat");
+    expect(loadEquipmentCategories()).toContain("Görüntüleme");
+    expect(loadTestCategories()).toContain("Biyokimya");
+  });
+
+  it("kaydetme ve yeniden yükleme turu çalışır", () => {
+    saveCompanySectors(["İnşaat", "Madencilik"]);
+    expect(loadCompanySectors()).toEqual(["İnşaat", "Madencilik"]);
+
+    saveEquipmentCategories(["Ölçüm", "Yeni Kategori"]);
+    expect(loadEquipmentCategories()).toEqual(["Ölçüm", "Yeni Kategori"]);
+
+    saveTestCategories(["Biyokimya", "Yeni Panel"]);
+    expect(loadTestCategories()).toEqual(["Biyokimya", "Yeni Panel"]);
+  });
+
+  it("geçersiz kayıt varsa varsayılanlara döner", () => {
+    window.localStorage.setItem(TEST_CATEGORIES_STORAGE_KEY, "bozuk-json");
+    expect(loadTestCategories().length).toBeGreaterThan(0);
+    window.localStorage.setItem(COMPANY_SECTORS_STORAGE_KEY, "[]");
+    expect(loadCompanySectors().length).toBeGreaterThan(0);
   });
 });
 

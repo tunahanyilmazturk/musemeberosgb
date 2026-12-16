@@ -15,8 +15,8 @@ import {
 import { SelectionCheckbox } from "@/components/data-list/SelectionCheckbox";
 import { Input } from "@/components/ui/input";
 import {
-  equipmentCategories,
   equipmentStatusMeta,
+  loadEquipmentCategories,
   type Equipment,
   type EquipmentStatus,
 } from "@/features/equipment/data/equipment-data";
@@ -49,6 +49,7 @@ export function ScreeningStepEquipment({
   onSelectItems: (items: Equipment[]) => void;
   onClearSelection: () => void;
 }) {
+  const categories = loadEquipmentCategories();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -122,7 +123,7 @@ export function ScreeningStepEquipment({
           className={cn(settingsSelectClass, "h-9 w-44")}
         >
           <option value="all">Tüm Kategoriler</option>
-          {equipmentCategories.map((category) => (
+          {categories.map((category) => (
             <option key={category} value={category}>
               {category} (
               {equipment.filter((item) => item.category === category).length})

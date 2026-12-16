@@ -147,6 +147,9 @@ src/
 | `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                         |
 | `osgbhub-tests-v2`                                                                                                         | Testler                                                       |
 | `osgbhub-test-packages-v1`                                                                                                 | Test paketleri                                                |
+| `osgbhub-company-sectors-v1`                                                                                               | Firma sektörleri (Ayarlar &gt; Firmalar)                      |
+| `osgbhub-equipment-categories-v1`                                                                                          | Ekipman kategorileri (Ayarlar &gt; Ekipmanlar)                |
+| `osgbhub-test-categories-v1`                                                                                               | Test kategorileri (Ayarlar &gt; Testler)                      |
 | `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                             |
 | `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |

@@ -23,8 +23,8 @@ import {
   type CompanyFormValues,
 } from "@/features/companies/components/CompanyFormModal";
 import {
-  companySectors,
   loadCompanies,
+  loadCompanySectors,
   statusMeta,
   saveCompanies,
   type Company,
@@ -65,6 +65,7 @@ export function CompaniesPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sectorFilter, setSectorFilter] = useState("all");
+  const [sectors] = useState(loadCompanySectors);
   const [sortBy, setSortBy] = useState("name");
   const [viewMode, setViewMode] = useState<"grid" | "list">(() =>
     companiesPrefs.defaultView === "list" ? "list" : "grid",
@@ -461,7 +462,7 @@ export function CompaniesPage({
           className="h-9 w-full shrink-0 rounded-full border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 sm:w-44 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
         >
           <option value="all">Tüm sektörler</option>
-          {companySectors.map((sector) => (
+          {sectors.map((sector) => (
             <option key={sector} value={sector}>
               {sector}
             </option>

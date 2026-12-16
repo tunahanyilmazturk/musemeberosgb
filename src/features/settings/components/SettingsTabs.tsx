@@ -3,6 +3,7 @@ import {
   Building2,
   Database,
   FileText,
+  FlaskConical,
   Landmark,
   Lock,
   Palette,
@@ -23,6 +24,7 @@ export type SettingsTabId =
   | "companies"
   | "offers"
   | "screenings"
+  | "tests"
   | "equipment"
   | "data";
 
@@ -35,6 +37,7 @@ const tabs: { id: SettingsTabId; label: string; icon: LucideIcon }[] = [
   { id: "companies", label: "Firmalar", icon: Building2 },
   { id: "offers", label: "Teklifler", icon: FileText },
   { id: "screenings", label: "Taramalar", icon: Stethoscope },
+  { id: "tests", label: "Testler", icon: FlaskConical },
   { id: "equipment", label: "Ekipmanlar", icon: Wrench },
   { id: "data", label: "Veri", icon: Database },
 ];

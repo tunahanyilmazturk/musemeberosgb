@@ -12,7 +12,9 @@ export type ScreeningTest = {
   status: TestStatus;
 };
 
-export const testCategories = [
+export const TEST_CATEGORIES_STORAGE_KEY = "osgbhub-test-categories-v1";
+
+export const defaultTestCategories = [
   "Biyokimya",
   "Hormon",
   "Mikrobiyoloji",
@@ -22,6 +24,40 @@ export const testCategories = [
   "Fonksiyonel",
   "Muayene",
 ];
+
+export const testCategories = defaultTestCategories;
+
+function parseCategoryList(raw: string | null, defaults: string[]): string[] {
+  if (!raw) {
+    return [...defaults];
+  }
+  const parsed = JSON.parse(raw) as unknown[];
+  if (!Array.isArray(parsed)) {
+    return [...defaults];
+  }
+  const list = parsed.filter(
+    (item): item is string => typeof item === "string" && item.trim() !== "",
+  );
+  return list.length > 0 ? list : [...defaults];
+}
+
+export function loadTestCategories(): string[] {
+  try {
+    return parseCategoryList(
+      readStorage(TEST_CATEGORIES_STORAGE_KEY),
+      defaultTestCategories,
+    );
+  } catch {
+    return [...defaultTestCategories];
+  }
+}
+
+export function saveTestCategories(categories: string[]) {
+  writeStorage(
+    TEST_CATEGORIES_STORAGE_KEY,
+    JSON.stringify(categories.filter((category) => category.trim() !== "")),
+  );
+}
 
 export const demoTests: ScreeningTest[] = [
   {
