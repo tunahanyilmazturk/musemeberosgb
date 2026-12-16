@@ -57,6 +57,17 @@ export type PageSizePreference = number | "auto";
 export type FontSizePreference = "s" | "m" | "l" | "xl";
 export type SidebarWidthPreference = "genis" | "dar";
 
+export const accentPresets = [
+  { id: "mavi", label: "Mavi", from: "#2563eb", to: "#4f46e5" },
+  { id: "lacivert", label: "Lacivert", from: "#2556eb", to: "#4f46e5" },
+  { id: "mor", label: "Mor", from: "#7c3aed", to: "#9333ea" },
+  { id: "zumrut", label: "Zümrüt", from: "#0d9488", to: "#059669" },
+  { id: "gunes", label: "Güneş", from: "#ea580c", to: "#d97706" },
+  { id: "gul", label: "Gül", from: "#e11d48", to: "#db2777" },
+] as const;
+
+export type AccentColor = (typeof accentPresets)[number]["id"];
+
 export type AppearanceSettings = {
   themeMode: ThemeMode;
   fontSize: FontSizePreference;
@@ -64,6 +75,7 @@ export type AppearanceSettings = {
   sidebarCollapsedDefault: boolean;
   sidebarWidth: SidebarWidthPreference;
   defaultPageSize: PageSizePreference;
+  accent: AccentColor;
 };
 
 export const defaultAppearanceSettings: AppearanceSettings = {
@@ -73,6 +85,7 @@ export const defaultAppearanceSettings: AppearanceSettings = {
   sidebarCollapsedDefault: false,
   sidebarWidth: "genis",
   defaultPageSize: 6,
+  accent: "mavi",
 };
 
 export function loadAppearanceSettings(): AppearanceSettings {

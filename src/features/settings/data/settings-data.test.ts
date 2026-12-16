@@ -17,6 +17,7 @@ import {
 } from "@/features/tests/data/tests-data";
 import {
   APPEARANCE_STORAGE_KEY,
+  accentPresets,
   defaultAppearanceSettings,
   defaultOrganization,
   loadAppearanceSettings,
@@ -130,6 +131,17 @@ describe("loadAppearanceSettings", () => {
     expect(loaded.reducedMotion).toBe(false);
     expect(loaded.sidebarWidth).toBe("genis");
     expect(loaded.defaultPageSize).toBe(6);
+    expect(loaded.accent).toBe("mavi");
+  });
+
+  it("vurgu rengi hazır paketleri benzersiz kimlikler taşır", () => {
+    const ids = accentPresets.map((preset) => preset.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("mavi");
+    accentPresets.forEach((preset) => {
+      expect(preset.from).toMatch(/^#[0-9a-f]{6}$/);
+      expect(preset.to).toMatch(/^#[0-9a-f]{6}$/);
+    });
   });
 });
 

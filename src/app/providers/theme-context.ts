@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 import type {
+  AccentColor,
   FontSizePreference,
   SidebarWidthPreference,
   ThemeMode,
@@ -21,6 +22,8 @@ export type ThemeContextValue = {
   setSidebarWidth: (width: SidebarWidthPreference) => void;
   defaultPageSize: number | "auto";
   setDefaultPageSize: (size: number | "auto") => void;
+  accentColor: AccentColor;
+  setAccentColor: (accent: AccentColor) => void;
 };
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

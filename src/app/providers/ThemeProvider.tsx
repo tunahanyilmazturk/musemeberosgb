@@ -6,6 +6,7 @@ import {
   APPEARANCE_STORAGE_KEY,
   loadAppearanceSettings,
   saveSettings,
+  type AccentColor,
   type AppearanceSettings,
   type FontSizePreference,
   type SidebarWidthPreference,
@@ -158,6 +159,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setAppearance((current) => ({ ...current, defaultPageSize }));
   }
 
+  function setAccentColor(accent: AccentColor) {
+    setAppearance((current) => ({ ...current, accent }));
+  }
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (appearance.accent === "mavi") {
+      delete root.dataset.accent;
+    } else {
+      root.dataset.accent = appearance.accent;
+    }
+    return () => {
+      delete root.dataset.accent;
+    };
+  }, [appearance.accent]);
+
   const value = {
     isDark,
     themeMode: appearance.themeMode,
@@ -173,6 +190,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setSidebarWidth,
     defaultPageSize: appearance.defaultPageSize,
     setDefaultPageSize,
+    accentColor: appearance.accent,
+    setAccentColor,
   };
 
   return (

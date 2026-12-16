@@ -2,11 +2,12 @@ import { Check, Eye, Monitor, Moon, Sun, Type } from "lucide-react";
 
 import { useTheme } from "@/app/providers/theme-context";
 import { ToggleSwitch } from "@/features/settings/components/SettingsControls";
-import type {
-  FontSizePreference,
-  PageSizePreference,
-  SidebarWidthPreference,
-  ThemeMode,
+import {
+  accentPresets,
+  type FontSizePreference,
+  type PageSizePreference,
+  type SidebarWidthPreference,
+  type ThemeMode,
 } from "@/features/settings/data/settings-data";
 import { cn } from "@/lib/utils";
 
@@ -114,6 +115,8 @@ export function AppearanceSettings() {
     setSidebarWidth,
     defaultPageSize,
     setDefaultPageSize,
+    accentColor,
+    setAccentColor,
   } = useTheme();
 
   return (
@@ -154,6 +157,45 @@ export function AppearanceSettings() {
                   </span>
                   <span className="mt-0.5 block text-[11px] text-neutral-500 dark:text-neutral-400">
                     {option.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="text-sm font-semibold">Vurgu Rengi</h3>
+          <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+            Butonlar, bağlantılar ve vurgu öğeleri bu renkle görüntülenir.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {accentPresets.map((preset) => {
+              const isActive = accentColor === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAccentColor(preset.id)}
+                  aria-pressed={isActive}
+                  title={preset.label}
+                  className={cn(
+                    "flex w-[4.5rem] flex-col items-center gap-1.5 rounded-2xl border px-2 py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                    isActive
+                      ? "border-blue-600 ring-2 ring-blue-600/25 dark:border-blue-400 dark:ring-blue-400/25"
+                      : "border-neutral-200 hover:border-neutral-300 dark:border-white/10 dark:hover:border-white/20",
+                  )}
+                >
+                  <span
+                    className="flex size-9 items-center justify-center rounded-full shadow-md"
+                    style={{
+                      background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
+                    }}
+                  >
+                    {isActive ? <Check className="size-4 text-white" /> : null}
+                  </span>
+                  <span className="text-[11px] font-medium">
+                    {preset.label}
                   </span>
                 </button>
               );
