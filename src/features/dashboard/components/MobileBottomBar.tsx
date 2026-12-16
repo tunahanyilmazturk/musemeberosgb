@@ -9,12 +9,15 @@ export function MobileBottomBar({
   activeSection,
   onNavigate,
   onOpenMenu,
+  allowedSectionIds,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
   onOpenMenu: () => void;
+  allowedSectionIds?: string[] | null;
 }) {
   const items = barSectionIds
+    .filter((id) => !allowedSectionIds || allowedSectionIds.includes(id))
     .map((id) => sections.find((section) => section.id === id))
     .filter((section) => section !== undefined);
 

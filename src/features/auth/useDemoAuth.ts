@@ -13,24 +13,31 @@ function normalizeUsername(username: string): string {
   return username.trim().toLowerCase();
 }
 
-function readStoredUser(): string | null {
+type StoredSession = {
+  displayName: string;
+  memberId: number | null;
+};
+
+function readStoredSession(): StoredSession | null {
   const storedUser = readStorage(SESSION_STORAGE_KEY);
   if (!storedUser) {
     return null;
   }
   if (storedUser === DEMO_USERNAME) {
-    return storedUser;
+    return { displayName: storedUser, memberId: null };
   }
   const member = findMemberByUsername(storedUser);
   if (member) {
-    return member.name;
+    return { displayName: member.name, memberId: member.id };
   }
   removeStorage(SESSION_STORAGE_KEY);
   return null;
 }
 
 export function useDemoAuth() {
-  const [sessionUser, setSessionUser] = useState<string | null>(readStoredUser);
+  const [session, setSession] = useState<StoredSession | null>(
+    readStoredSession,
+  );
 
   function login(
     username: string,
@@ -61,16 +68,26 @@ export function useDemoAuth() {
       removeStorage(SESSION_STORAGE_KEY);
     }
 
-    setSessionUser(
-      isDemoUser ? normalizedUsername : (member?.name ?? normalizedUsername),
+    setSession(
+      isDemoUser
+        ? { displayName: normalizedUsername, memberId: null }
+        : {
+            displayName: member?.name ?? normalizedUsername,
+            memberId: member?.id ?? null,
+          },
     );
     return true;
   }
 
   function logout() {
     removeStorage(SESSION_STORAGE_KEY);
-    setSessionUser(null);
+    setSession(null);
   }
 
-  return { sessionUser, login, logout };
+  return {
+    sessionUser: session?.displayName ?? null,
+    sessionMemberId: session?.memberId ?? null,
+    login,
+    logout,
+  };
 }

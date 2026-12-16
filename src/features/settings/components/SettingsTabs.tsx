@@ -7,6 +7,7 @@ import {
   Landmark,
   Lock,
   Palette,
+  ShieldCheck,
   Stethoscope,
   User,
   Wrench,
@@ -21,6 +22,7 @@ export type SettingsTabId =
   | "notifications"
   | "security"
   | "organization"
+  | "permissions"
   | "companies"
   | "offers"
   | "screenings"
@@ -34,6 +36,7 @@ const tabs: { id: SettingsTabId; label: string; icon: LucideIcon }[] = [
   { id: "notifications", label: "Bildirimler", icon: Bell },
   { id: "security", label: "Güvenlik", icon: Lock },
   { id: "organization", label: "Kurum Bilgileri", icon: Landmark },
+  { id: "permissions", label: "Yetki Yönetimi", icon: ShieldCheck },
   { id: "companies", label: "Firmalar", icon: Building2 },
   { id: "offers", label: "Teklifler", icon: FileText },
   { id: "screenings", label: "Taramalar", icon: Stethoscope },

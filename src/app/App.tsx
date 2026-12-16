@@ -8,7 +8,7 @@ import { useDemoAuth } from "@/features/auth/useDemoAuth";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 
 function AuthGate() {
-  const { sessionUser, login, logout } = useDemoAuth();
+  const { sessionUser, sessionMemberId, login, logout } = useDemoAuth();
 
   function handleLogout() {
     logout();
@@ -16,7 +16,13 @@ function AuthGate() {
   }
 
   if (sessionUser) {
-    return <DashboardPage username={sessionUser} onLogout={handleLogout} />;
+    return (
+      <DashboardPage
+        username={sessionUser}
+        sessionMemberId={sessionMemberId}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   return <LoginPage onLogin={login} />;

@@ -12,6 +12,7 @@ export function Sidebar({
   onLogout,
   onClose,
   collapsed = false,
+  allowedSectionIds,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
@@ -19,7 +20,11 @@ export function Sidebar({
   onLogout: () => void;
   onClose?: () => void;
   collapsed?: boolean;
+  allowedSectionIds?: string[] | null;
 }) {
+  const visibleSections = allowedSectionIds
+    ? sections.filter((section) => allowedSectionIds.includes(section.id))
+    : sections;
   return (
     <div className="flex h-full flex-col">
       <div
@@ -79,7 +84,7 @@ export function Sidebar({
             collapsed ? "flex flex-col items-center gap-1.5" : "space-y-1",
           )}
         >
-          {sections.map((section) => {
+          {visibleSections.map((section) => {
             const isActive = section.id === activeSection;
             return (
               <button

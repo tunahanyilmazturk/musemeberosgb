@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  allMemberPermissionIds,
   findMemberByUsername,
   isTeamUsernameTaken,
+  memberPermissionPresets,
+  memberPermissions,
   type TeamMember,
 } from "@/features/team/data/team-data";
 
@@ -38,6 +41,39 @@ describe("findMemberByUsername", () => {
   it("kullanıcı adı olmayan üyeyi eşleştirmez", () => {
     expect(findMemberByUsername("mert", members)).toBeUndefined();
     expect(findMemberByUsername("", members)).toBeUndefined();
+  });
+});
+
+describe("memberPermissions", () => {
+  it("yetki tanımlı değilse tüm bölümleri döner", () => {
+    expect(memberPermissions({ permissions: undefined })).toEqual(
+      allMemberPermissionIds,
+    );
+    expect(memberPermissions({ permissions: [] })).toEqual(
+      allMemberPermissionIds,
+    );
+  });
+
+  it("kayıtlı alt kümeyi ve geçersiz kimlikleri eler", () => {
+    expect(
+      memberPermissions({
+        permissions: ["overview", "screenings", "bilinmeyen-bolum"],
+      }),
+    ).toEqual(["overview", "screenings"]);
+    expect(memberPermissions({ permissions: ["bilinmeyen-bolum"] })).toEqual(
+      allMemberPermissionIds,
+    );
+  });
+
+  it("hazır paketler geçerli bölüm kimlikleri içerir", () => {
+    const full = memberPermissionPresets.find((p) => p.id === "full");
+    expect(full?.sections).toEqual(allMemberPermissionIds);
+    memberPermissionPresets.forEach((preset) => {
+      expect(preset.sections.length).toBeGreaterThan(0);
+      preset.sections.forEach((id) => {
+        expect(allMemberPermissionIds).toContain(id);
+      });
+    });
   });
 });
 

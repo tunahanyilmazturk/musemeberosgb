@@ -15,12 +15,14 @@ export function AppLayout({
   onLogout,
   activeSection,
   onNavigate,
+  allowedSectionIds,
   children,
 }: {
   username: string;
   onLogout: () => void;
   activeSection: string;
   onNavigate: (id: string) => void;
+  allowedSectionIds?: string[] | null;
   children: ReactNode;
 }) {
   const { isDark } = useTheme();
@@ -52,6 +54,7 @@ export function AppLayout({
             username={username}
             onLogout={onLogout}
             collapsed={sidebarCollapsed}
+            allowedSectionIds={allowedSectionIds}
           />
 
           <button
@@ -93,6 +96,7 @@ export function AppLayout({
               username={username}
               onLogout={onLogout}
               onClose={() => setMenuOpen(false)}
+              allowedSectionIds={allowedSectionIds}
             />
           </div>
         </div>
@@ -112,6 +116,7 @@ export function AppLayout({
         activeSection={activeSection}
         onNavigate={onNavigate}
         onOpenMenu={() => setMenuOpen(true)}
+        allowedSectionIds={allowedSectionIds}
       />
 
       <Toaster

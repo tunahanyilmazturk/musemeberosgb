@@ -9,6 +9,7 @@ import { TestsSettings } from "@/features/settings/components/TestsSettings";
 import { DataSettings } from "@/features/settings/components/DataSettings";
 import { NotificationSettings } from "@/features/settings/components/NotificationSettings";
 import { OrganizationSettings } from "@/features/settings/components/OrganizationSettings";
+import { PermissionsSettings } from "@/features/settings/components/PermissionsSettings";
 import { ProfileSettings } from "@/features/settings/components/ProfileSettings";
 import { SecuritySettings } from "@/features/settings/components/SecuritySettings";
 import {
@@ -48,6 +49,8 @@ export function SettingsPage({ username }: { username: string }) {
             <SecuritySettings />
           ) : activeTab === "organization" ? (
             <OrganizationSettings />
+          ) : activeTab === "permissions" ? (
+            <PermissionsSettings />
           ) : activeTab === "companies" ? (
             <CompaniesSettings />
           ) : activeTab === "offers" ? (

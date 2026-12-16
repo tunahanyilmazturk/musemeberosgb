@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import {
   sections,
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
+import { loadTeam, memberPermissions } from "@/features/team/data/team-data";
 import type { DetailSection } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 
@@ -78,9 +79,11 @@ function SectionFallback() {
 
 export function DashboardPage({
   username,
+  sessionMemberId = null,
   onLogout,
 }: {
   username: string;
+  sessionMemberId?: number | null;
   onLogout: () => void;
 }) {
   const [activeSection, setActiveSection] = useState(() => {
@@ -99,6 +102,35 @@ export function DashboardPage({
   function handleNavigate(id: string) {
     setActiveSection(id);
     writeStorage(ACTIVE_SECTION_STORAGE_KEY, id);
+  }
+
+  const [allMembers] = useState(loadTeam);
+  const allowedSectionIds = useMemo<string[] | null>(() => {
+    if (sessionMemberId == null) {
+      return null;
+    }
+    const member = allMembers.find((entry) => entry.id === sessionMemberId);
+    return member ? memberPermissions(member) : null;
+  }, [allMembers, sessionMemberId]);
+
+  const allowedKey = allowedSectionIds ? allowedSectionIds.join(",") : "";
+  const [prevAccessState, setPrevAccessState] = useState({
+    section: activeSection,
+    allowedKey,
+  });
+  if (
+    prevAccessState.section !== activeSection ||
+    prevAccessState.allowedKey !== allowedKey
+  ) {
+    setPrevAccessState({ section: activeSection, allowedKey });
+    if (allowedSectionIds && !allowedSectionIds.includes(activeSection)) {
+      const firstAllowed = sections.find((section) =>
+        allowedSectionIds.includes(section.id),
+      );
+      if (firstAllowed) {
+        handleNavigate(firstAllowed.id);
+      }
+    }
   }
 
   function handleOpenDetail(section: DetailSection, id: number) {
@@ -145,6 +177,7 @@ export function DashboardPage({
       onLogout={onLogout}
       activeSection={activeSection}
       onNavigate={handleNavigate}
+      allowedSectionIds={allowedSectionIds}
     >
       <div className="flex w-full flex-col px-1 pb-1.5 pt-0.5 lg:h-full">
         <Suspense fallback={<SectionFallback />}>

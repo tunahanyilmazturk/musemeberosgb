@@ -14,7 +14,119 @@ export type TeamMember = {
   status: TeamMemberStatus;
   username?: string;
   password?: string;
+  permissions?: string[];
 };
+
+export const memberPermissionSections = [
+  {
+    id: "overview",
+    label: "Genel Bakış",
+    description: "Panel karşılama ekranı ve özet göstergeler",
+  },
+  {
+    id: "companies",
+    label: "Firmalar",
+    description: "Firma kayıtları ve detayları",
+  },
+  {
+    id: "offers",
+    label: "Teklifler",
+    description: "Teklif oluşturma ve teklif detayları",
+  },
+  {
+    id: "screenings",
+    label: "Taramalar",
+    description: "Tarama oluşturma ve detayları",
+  },
+  {
+    id: "calendar",
+    label: "Takvim",
+    description: "Tarama takvimi ve yaklaşan planlar",
+  },
+  {
+    id: "team",
+    label: "Ekip",
+    description: "Ekip üyeleri ve atamalar",
+  },
+  {
+    id: "tests",
+    label: "Testler",
+    description: "Test kataloğu ve test paketleri",
+  },
+  {
+    id: "equipment",
+    label: "Ekipmanlar",
+    description: "Cihaz envanteri ve kalibrasyon",
+  },
+  {
+    id: "statistics",
+    label: "İstatistikler",
+    description: "Performans grafikleri ve raporlar",
+  },
+  {
+    id: "settings",
+    label: "Ayarlar",
+    description: "Uygulama ve kurum ayarları",
+  },
+] as const;
+
+export type MemberPermissionSectionId =
+  (typeof memberPermissionSections)[number]["id"];
+
+export const allMemberPermissionIds: MemberPermissionSectionId[] =
+  memberPermissionSections.map((section) => section.id);
+
+export const memberPermissionPresets: {
+  id: string;
+  label: string;
+  description: string;
+  sections: MemberPermissionSectionId[];
+}[] = [
+  {
+    id: "full",
+    label: "Tam Yetki",
+    description: "Tüm bölümler",
+    sections: [...allMemberPermissionIds],
+  },
+  {
+    id: "saha",
+    label: "Saha Personeli",
+    description: "Tarama sahası odaklı",
+    sections: ["overview", "screenings", "calendar", "team", "equipment"],
+  },
+  {
+    id: "ofis",
+    label: "Ofis Personeli",
+    description: "Teklif ve firma süreçleri",
+    sections: [
+      "overview",
+      "companies",
+      "offers",
+      "screenings",
+      "calendar",
+      "statistics",
+    ],
+  },
+  {
+    id: "minimum",
+    label: "Minimum",
+    description: "Yalnızca genel bakış ve taramalar",
+    sections: ["overview", "screenings"],
+  },
+];
+
+export function memberPermissions(
+  member: Pick<TeamMember, "permissions">,
+): MemberPermissionSectionId[] {
+  if (!member.permissions || member.permissions.length === 0) {
+    return [...allMemberPermissionIds];
+  }
+  const valid = member.permissions.filter(
+    (id): id is MemberPermissionSectionId =>
+      allMemberPermissionIds.includes(id as MemberPermissionSectionId),
+  );
+  return valid.length > 0 ? [...new Set(valid)] : [...allMemberPermissionIds];
+}
 
 export const teamRoles = [
   "İş Güvenliği Uzmanı",
