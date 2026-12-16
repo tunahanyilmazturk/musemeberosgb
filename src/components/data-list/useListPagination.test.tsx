@@ -9,6 +9,7 @@ const items = Array.from({ length: 14 }, (_, index) => ({ id: index + 1 }));
 describe("useListPagination", () => {
   it("varsayılan sayfa boyutuyla ilk sayfayı döner", () => {
     const { result } = renderHook(() => useListPagination(items));
+    expect(result.current.pageSize).toBe("auto");
     expect(result.current.page).toBe(1);
     expect(result.current.pageCount).toBe(3);
     expect(result.current.effectivePageSize).toBe(6);

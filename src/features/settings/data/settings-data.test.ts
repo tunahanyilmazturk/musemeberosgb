@@ -18,6 +18,7 @@ import {
 import {
   APPEARANCE_STORAGE_KEY,
   ORGANIZATION_STORAGE_KEY,
+  PAGE_SIZE_AUTO_DEFAULT_KEY,
   accentPresets,
   defaultAppearanceSettings,
   defaultOrganization,
@@ -34,6 +35,7 @@ afterEach(() => {
   window.localStorage.removeItem(TEST_CATEGORIES_STORAGE_KEY);
   window.localStorage.removeItem(APPEARANCE_STORAGE_KEY);
   window.localStorage.removeItem(ORGANIZATION_STORAGE_KEY);
+  window.localStorage.removeItem(PAGE_SIZE_AUTO_DEFAULT_KEY);
 });
 
 const fullSettings: OrganizationSettings = {
@@ -135,8 +137,22 @@ describe("loadAppearanceSettings", () => {
     expect(loaded.fontSize).toBe(defaultAppearanceSettings.fontSize);
     expect(loaded.reducedMotion).toBe(false);
     expect(loaded.sidebarWidth).toBe("genis");
-    expect(loaded.defaultPageSize).toBe(6);
+    expect(loaded.defaultPageSize).toBe("auto");
     expect(loaded.accent).toBe("mavi");
+  });
+
+  it("eski varsayılan 6'yı bir kez Otomatik'e taşır, sonrası seçim korunur", () => {
+    saveSettings(APPEARANCE_STORAGE_KEY, {
+      ...defaultAppearanceSettings,
+      defaultPageSize: 6,
+    });
+    expect(loadAppearanceSettings().defaultPageSize).toBe("auto");
+
+    saveSettings(APPEARANCE_STORAGE_KEY, {
+      ...defaultAppearanceSettings,
+      defaultPageSize: 6,
+    });
+    expect(loadAppearanceSettings().defaultPageSize).toBe(6);
   });
 
   it("vurgu rengi hazır paketleri benzersiz kimlikler taşır", () => {

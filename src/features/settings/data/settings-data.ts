@@ -89,12 +89,29 @@ export const defaultAppearanceSettings: AppearanceSettings = {
   reducedMotion: false,
   sidebarCollapsedDefault: false,
   sidebarWidth: "genis",
-  defaultPageSize: 6,
+  defaultPageSize: "auto",
   accent: "mavi",
 };
 
+export const PAGE_SIZE_AUTO_DEFAULT_KEY = "osgbhub-page-size-auto-default-v1";
+
 export function loadAppearanceSettings(): AppearanceSettings {
-  return loadSettings(APPEARANCE_STORAGE_KEY, defaultAppearanceSettings);
+  const loaded = loadSettings(
+    APPEARANCE_STORAGE_KEY,
+    defaultAppearanceSettings,
+  );
+
+  // Eski varsayılan (6) kayıtlıysa bir kez "Otomatik"e taşı; sonrasında
+  // kullanıcının açıkça seçtiği değer korunur.
+  if (
+    loaded.defaultPageSize === 6 &&
+    !readStorage(PAGE_SIZE_AUTO_DEFAULT_KEY)
+  ) {
+    writeStorage(PAGE_SIZE_AUTO_DEFAULT_KEY, "1");
+    return { ...loaded, defaultPageSize: "auto" };
+  }
+
+  return loaded;
 }
 
 export type CompaniesSettings = {

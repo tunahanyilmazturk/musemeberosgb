@@ -316,7 +316,8 @@ export function AppearanceSettings() {
                     Sayfa başına kayıt varsayılanı
                   </p>
                   <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Listelerde açılışta gösterilecek kayıt sayısı.
+                    Listelerde açılışta gösterilecek kayıt sayısı. Otomatik,
+                    ekrana sığan kayıt sayısını kullanır.
                   </p>
                 </div>
                 <div
