@@ -165,7 +165,9 @@ export function DashboardPage({
                 {/* Görevler + ekip */}
                 <div className="grid shrink-0 gap-3 xl:grid-cols-3">
                   <TasksCard tasks={tasks} onToggleTask={toggleTask} />
-                  <TeamCard />
+                  <TeamCard
+                    onOpenMember={(id) => handleOpenDetail("team", id)}
+                  />
                 </div>
               </div>
             ) : activeSection === "companies" ? (
@@ -212,7 +214,9 @@ export function DashboardPage({
                 onInitialSelectionConsumed={consumePendingDetail}
               />
             ) : activeSection === "calendar" ? (
-              <CalendarPage />
+              <CalendarPage
+                onOpenScreening={(id) => handleOpenDetail("screenings", id)}
+              />
             ) : activeSection === "team" ? (
               <TeamPage
                 initialSelectedId={
@@ -255,7 +259,9 @@ export function DashboardPage({
                 onOpenDetail={handleOpenDetail}
               />
             ) : activeSection === "statistics" ? (
-              <StatisticsPage />
+              <StatisticsPage
+                onOpenCompany={(id) => handleOpenDetail("companies", id)}
+              />
             ) : activeSection === "settings" ? (
               <SettingsPage username={username} />
             ) : (

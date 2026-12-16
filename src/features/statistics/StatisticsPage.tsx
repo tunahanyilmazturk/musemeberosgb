@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { TrendingUp } from "lucide-react";
+import { ChevronRight, TrendingUp } from "lucide-react";
 
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import {
@@ -13,40 +13,37 @@ import { cn } from "@/lib/utils";
 
 type RangeKey = "6A" | "12A";
 
-const monthlySeries: Record<RangeKey, { label: string; count: number }[]> = {
-  "6A": [
-    { label: "Tem", count: 12 },
-    { label: "Ağu", count: 18 },
-    { label: "Eyl", count: 15 },
-    { label: "Eki", count: 21 },
-    { label: "Kas", count: 26 },
-    { label: "Ara", count: 24 },
-  ],
-  "12A": [
-    { label: "Oca", count: 9 },
-    { label: "Şub", count: 11 },
-    { label: "Mar", count: 16 },
-    { label: "Nis", count: 14 },
-    { label: "May", count: 19 },
-    { label: "Haz", count: 17 },
-    { label: "Tem", count: 12 },
-    { label: "Ağu", count: 18 },
-    { label: "Eyl", count: 15 },
-    { label: "Eki", count: 21 },
-    { label: "Kas", count: 26 },
-    { label: "Ara", count: 24 },
-  ],
-};
+const rangeKeys: RangeKey[] = ["6A", "12A"];
 
 const statusColors = ["#2563eb", "#818cf8", "#a1a1aa", "#3f3f46"];
 
-export function StatisticsPage() {
+export function StatisticsPage({
+  onOpenCompany,
+}: {
+  onOpenCompany?: (companyId: number) => void;
+} = {}) {
   const [companies] = useState(loadCompanies);
   const [screenings] = useState(loadScreenings);
   const [range, setRange] = useState<RangeKey>("6A");
 
-  const series = monthlySeries[range];
-  const seriesMax = Math.max(...series.map((item) => item.count));
+  const series = useMemo(() => {
+    const monthsCount = range === "6A" ? 6 : 12;
+    const now = new Date();
+    return Array.from({ length: monthsCount }, (_, index) => {
+      const date = new Date(
+        now.getFullYear(),
+        now.getMonth() - (monthsCount - 1 - index),
+        1,
+      );
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const labelRaw = date.toLocaleDateString("tr-TR", { month: "short" });
+      return {
+        label: labelRaw.charAt(0).toUpperCase() + labelRaw.slice(1),
+        count: screenings.filter((item) => item.date.startsWith(key)).length,
+      };
+    });
+  }, [range, screenings]);
+  const seriesMax = Math.max(1, ...series.map((item) => item.count));
   const seriesMaxIndex = series.findIndex((item) => item.count === seriesMax);
 
   const sectorRows = useMemo(() => {
@@ -128,11 +125,11 @@ export function StatisticsPage() {
             <div>
               <h2 className="text-[15px] font-semibold">Aylık Taramalar</h2>
               <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                Tamamlanan tarama sayısı (demo serisi)
+                Planlanan tarama sayısı (gerçek kayıtlar)
               </p>
             </div>
             <div className="flex rounded-full border border-neutral-200 p-1 dark:border-white/10">
-              {(Object.keys(monthlySeries) as RangeKey[]).map((key) => (
+              {rangeKeys.map((key) => (
                 <button
                   key={key}
                   type="button"
@@ -271,7 +268,18 @@ export function StatisticsPage() {
             {topCompanies.map((company, index) => {
               const coverage = coveragePercent(company);
               return (
-                <li key={company.id} className="flex items-center gap-3">
+                <li
+                  key={company.id}
+                  onClick={
+                    onOpenCompany ? () => onOpenCompany(company.id) : undefined
+                  }
+                  title={onOpenCompany ? "Firma detayını aç" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-1 py-1",
+                    onOpenCompany &&
+                      "cursor-pointer transition hover:bg-neutral-50 dark:hover:bg-white/5",
+                  )}
+                >
                   <CompanyLogo
                     name={company.name}
                     logo={company.logo}
@@ -293,6 +301,9 @@ export function StatisticsPage() {
                   <span className="w-12 shrink-0 text-right text-xs font-semibold">
                     %{coverage}
                   </span>
+                  {onOpenCompany ? (
+                    <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                  ) : null}
                 </li>
               );
             })}

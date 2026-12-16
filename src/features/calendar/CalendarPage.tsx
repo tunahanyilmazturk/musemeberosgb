@@ -28,7 +28,11 @@ function shiftMonth(year: number, month: number, delta: number) {
   return { year: date.getFullYear(), month: date.getMonth() };
 }
 
-export function CalendarPage() {
+export function CalendarPage({
+  onOpenScreening,
+}: {
+  onOpenScreening?: (screeningId: number) => void;
+} = {}) {
   const today = new Date();
   const [view, setView] = useState({
     year: today.getFullYear(),
@@ -271,7 +275,17 @@ export function CalendarPage() {
                   return (
                     <li
                       key={screening.id}
-                      className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
+                      onClick={
+                        onOpenScreening
+                          ? () => onOpenScreening(screening.id)
+                          : undefined
+                      }
+                      title={onOpenScreening ? "Tarama detayını aç" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                        onOpenScreening &&
+                          "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                      )}
                     >
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
                         <CalendarDays className="size-4" />
@@ -312,7 +326,20 @@ export function CalendarPage() {
                 {upcoming.map((screening) => {
                   const date = new Date(`${screening.date}T00:00:00`);
                   return (
-                    <li key={screening.id} className="flex items-center gap-3">
+                    <li
+                      key={screening.id}
+                      onClick={
+                        onOpenScreening
+                          ? () => onOpenScreening(screening.id)
+                          : undefined
+                      }
+                      title={onOpenScreening ? "Tarama detayını aç" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-1 py-1",
+                        onOpenScreening &&
+                          "cursor-pointer transition hover:bg-neutral-50 dark:hover:bg-white/5",
+                      )}
+                    >
                       <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
                         <span className="text-sm font-bold leading-none">
                           {date.getDate()}

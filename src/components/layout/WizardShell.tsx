@@ -86,7 +86,7 @@ export function WizardShell({
       >
         {/* Sol: dar adım çubuğu */}
         <aside
-          className="shrink-0 border-b border-neutral-200 bg-neutral-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03] lg:border-b-0 lg:border-r"
+          className="shrink-0 border-b border-neutral-200 bg-neutral-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03] lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r"
           aria-label="Oluşturma adımları"
         >
           <div className="mb-3 hidden lg:block">

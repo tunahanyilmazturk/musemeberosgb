@@ -5,6 +5,7 @@ import {
   Calculator,
   CalendarDays,
   Check,
+  ChevronRight,
   ClipboardList,
   Copy,
   Download,
@@ -45,6 +46,11 @@ import {
   downloadOfferPdf,
   openOfferPdf,
 } from "@/features/offers/components/offer-pdf";
+import {
+  formatScreeningDate,
+  loadScreenings,
+  screeningStatusMeta,
+} from "@/features/screenings/data/screenings-data";
 import { loadTests } from "@/features/tests/data/tests-data";
 import { formatDateTr, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -62,6 +68,7 @@ export function OfferDetailPage({
   onUpdate,
   onOpenCompany,
   onOpenTest,
+  onOpenScreening,
 }: {
   offer: Offer;
   currency: string;
@@ -73,6 +80,7 @@ export function OfferDetailPage({
   onUpdate?: (offer: Offer) => void;
   onOpenCompany?: (companyId: number) => void;
   onOpenTest?: (testId: number) => void;
+  onOpenScreening?: (screeningId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [newConditionText, setNewConditionText] = useState("");
@@ -87,6 +95,14 @@ export function OfferDetailPage({
     (item) => item.name === offer.companyName,
   );
   const testIdByName = new Map(loadTests().map((test) => [test.name, test.id]));
+  const relatedScreenings = loadScreenings()
+    .filter(
+      (screening) =>
+        screening.companyName === offer.companyName ||
+        (company != null && screening.companyId === company.id),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
   const perPersonTotal =
     offer.employeeCount > 0
       ? formatMoney(totals.grandTotal / offer.employeeCount, currency)
@@ -711,6 +727,81 @@ export function OfferDetailPage({
                   )}
                 </section>
               </div>
+
+              <section className={cn(cardClass, "shrink-0 p-4")}>
+                <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                  Firmanın Taramaları
+                  <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                    {relatedScreenings.length} kayıt
+                  </span>
+                </h2>
+                {relatedScreenings.length > 0 ? (
+                  <ul className="mt-3 space-y-2">
+                    {relatedScreenings.map((screening) => {
+                      const screeningMeta =
+                        screeningStatusMeta[screening.status];
+                      return (
+                        <li
+                          key={screening.id}
+                          onClick={
+                            onOpenScreening
+                              ? () => onOpenScreening(screening.id)
+                              : undefined
+                          }
+                          title={
+                            onOpenScreening ? "Tarama detayını aç" : undefined
+                          }
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                            onOpenScreening &&
+                              "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                          )}
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                            <CalendarDays className="size-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-medium">
+                              {screening.title}
+                            </span>
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {formatScreeningDate(screening.date)} •{" "}
+                              {screening.time}
+                              {screening.endTime
+                                ? `–${screening.endTime}`
+                                : ""}{" "}
+                              •{" "}
+                              {screening.employeeCount.toLocaleString("tr-TR")}{" "}
+                              kişi
+                            </span>
+                          </span>
+                          {onOpenScreening ? (
+                            <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                          ) : null}
+                          <span
+                            className={cn(
+                              "hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold sm:inline-flex",
+                              screeningMeta.chipClass,
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                screeningMeta.dotClass,
+                              )}
+                            />
+                            {screeningMeta.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-3 rounded-xl bg-neutral-50 p-3 text-[13px] text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+                    Bu firma için kayıtlı tarama bulunmuyor.
+                  </p>
+                )}
+              </section>
             </div>
           ) : null}
 

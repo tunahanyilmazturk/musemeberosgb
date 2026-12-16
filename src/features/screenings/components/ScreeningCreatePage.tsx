@@ -483,6 +483,17 @@ export function ScreeningCreatePage({
     value: ScreeningFormValues[K],
   ) {
     update(key, value);
+    if (key === "employeeCount" && selectedItems.length > 0) {
+      const nextEmployee = Number.parseInt(value as string, 10) || 0;
+      if (nextEmployee > 0) {
+        const nextUnitPrice =
+          Math.round((estimatedTotal / nextEmployee) * 100) / 100;
+        setValues((current) => ({
+          ...current,
+          unitPrice: String(nextUnitPrice),
+        }));
+      }
+    }
     if (key === "date" && !titleEdited) {
       const nextDate = value as string;
       setValues((current) => ({

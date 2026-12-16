@@ -343,6 +343,9 @@ export function OffersPage({
         onOpenTest={
           onOpenDetail ? (id) => onOpenDetail("tests", id) : undefined
         }
+        onOpenScreening={
+          onOpenDetail ? (id) => onOpenDetail("screenings", id) : undefined
+        }
         onBack={() => setSelectedOffer(null)}
         onEdit={openEdit}
         onAccept={handleAccept}
