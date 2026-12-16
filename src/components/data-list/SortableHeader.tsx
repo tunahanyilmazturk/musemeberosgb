@@ -32,9 +32,16 @@ export function SortableHeader({
     >
       <button
         type="button"
-        onClick={onSort}
+        onClick={(event) => {
+          onSort();
+          // Fareyle tıklamada odak halkası başlık altında koyu çizgi gibi
+          // görünmesin diye odağı bırak; klavye odağı (detail === 0) korunur.
+          if (event.detail > 0) {
+            event.currentTarget.blur();
+          }
+        }}
         aria-label={`${label} sütununa göre sırala`}
-        className="group inline-flex items-center gap-1 rounded-md uppercase tracking-wide transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+        className="group inline-flex items-center gap-1 rounded-md uppercase tracking-wide transition hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
       >
         {label}
         {direction === "asc" ? (
