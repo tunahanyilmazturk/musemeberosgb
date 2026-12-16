@@ -77,7 +77,7 @@ export function ScreeningSchedulePicker({
   return (
     <section
       aria-label="Tarama tarih ve saati"
-      className="mt-4 rounded-2xl border border-neutral-200 bg-gradient-to-br from-blue-600/[0.05] via-transparent to-transparent p-3.5 dark:border-white/10 dark:from-blue-400/[0.07]"
+      className="mt-3 rounded-2xl border border-neutral-200 bg-gradient-to-br from-blue-600/[0.05] via-transparent to-transparent p-3 dark:border-white/10 dark:from-blue-400/[0.07]"
     >
       <div className="flex items-center gap-2.5">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25">
@@ -87,7 +87,7 @@ export function ScreeningSchedulePicker({
           <h3 className="text-[13px] font-semibold leading-tight">
             Tarama Tarih ve Saati
           </h3>
-          <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
             Başlangıç–bitiş aralığını seçin; takvimden de gün
             işaretleyebilirsiniz.
           </p>
@@ -105,7 +105,7 @@ export function ScreeningSchedulePicker({
         </span>
       </div>
 
-      <div className="mt-3.5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_248px]">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_248px]">
         <div className="min-w-0">
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Başlangıç tarihi" htmlFor={`${idPrefix}-date`}>
@@ -116,7 +116,10 @@ export function ScreeningSchedulePicker({
                 onChange={(event) =>
                   applyStart(event.target.value, values.time)
                 }
-                className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+                className={cn(
+                  settingsInputClass,
+                  "h-9 dark:[color-scheme:dark]",
+                )}
               />
             </FormField>
             <FormField
@@ -134,7 +137,10 @@ export function ScreeningSchedulePicker({
                 onChange={(event) =>
                   onFieldChange("endDate", event.target.value)
                 }
-                className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+                className={cn(
+                  settingsInputClass,
+                  "h-9 dark:[color-scheme:dark]",
+                )}
               />
             </FormField>
           </div>
@@ -148,7 +154,10 @@ export function ScreeningSchedulePicker({
                 onChange={(event) =>
                   applyStart(values.date, event.target.value)
                 }
-                className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+                className={cn(
+                  settingsInputClass,
+                  "h-9 dark:[color-scheme:dark]",
+                )}
               />
             </FormField>
             <FormField
@@ -167,14 +176,17 @@ export function ScreeningSchedulePicker({
                 onChange={(event) =>
                   onFieldChange("endTime", event.target.value)
                 }
-                className={cn(settingsInputClass, "dark:[color-scheme:dark]")}
+                className={cn(
+                  settingsInputClass,
+                  "h-9 dark:[color-scheme:dark]",
+                )}
               />
             </FormField>
           </div>
 
           <div
             className={cn(
-              "mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs",
+              "mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-1.5 text-xs",
               invalidRange
                 ? "border-red-300 bg-red-50/60 text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300"
                 : "border-neutral-200 bg-white/70 text-neutral-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-300",
@@ -196,7 +208,7 @@ export function ScreeningSchedulePicker({
             endDate={endDate}
             onSelectDate={handleCalendarSelect}
           />
-          <p className="mt-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1.5 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
             İlk tıklama başlangıç tarihini, sonraki tıklama bitiş tarihini
             belirler. Çok günlü taramalarda aralık vurgulanır.
           </p>

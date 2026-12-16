@@ -49,18 +49,18 @@ export function ScreeningStepCompany({
   return (
     <div>
       <h2 className="text-[15px] font-semibold">Firma Bilgileri</h2>
-      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
         Taramayı yapacağınız firmayı seçin; çalışan sayısı ve tarama kapsamı
         firmadan otomatik gelir.
       </p>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <FormField label="Firma" htmlFor="screening-create-company">
           <select
             id="screening-create-company"
             value={values.companyName}
             onChange={(event) => onCompanyChange(event.target.value)}
-            className={settingsSelectClass}
+            className={cn(settingsSelectClass, "h-9")}
           >
             {companies.map((company) => (
               <option key={company.id} value={company.name}>
@@ -80,17 +80,17 @@ export function ScreeningStepCompany({
             value={values.title}
             onChange={(event) => onTitleChange(event.target.value)}
             placeholder="Örn: Atlas İnşaat A.Ş. İşe Giriş Taraması"
-            className={settingsInputClass}
+            className={cn(settingsInputClass, "h-9")}
           />
         </FormField>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3">
         <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
           Tarama türü
         </p>
         <div
-          className="mt-2 grid grid-cols-2 gap-2.5"
+          className="mt-1.5 grid grid-cols-2 gap-2.5"
           role="group"
           aria-label="Tarama türü"
         >
@@ -104,7 +104,7 @@ export function ScreeningStepCompany({
                 onClick={() => onTypeChange(option.id)}
                 aria-pressed={isActiveOption}
                 className={cn(
-                  "flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                  "flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                   isActiveOption
                     ? "border-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25"
                     : "border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
@@ -116,19 +116,19 @@ export function ScreeningStepCompany({
             );
           })}
         </div>
-        <p className="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
           Başlık, firma ve türe göre otomatik oluşur. Değiştirirseniz otomatik
           güncelleme durur.
         </p>
       </div>
 
       {selectedCompany ? (
-        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
+        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-white/10 [@media(max-height:1000px)]:hidden">
           <CompanyLogo
             name={selectedCompany.name}
             logo={selectedCompany.logo}
             index={selectedCompany.id}
-            className="size-11 rounded-2xl shadow-lg shadow-blue-600/20"
+            className="size-10 rounded-2xl shadow-lg shadow-blue-600/20"
             textClassName="text-sm font-bold"
           />
           <div className="min-w-0 flex-1">

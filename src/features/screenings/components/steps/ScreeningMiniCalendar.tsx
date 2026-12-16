@@ -46,8 +46,10 @@ export function ScreeningMiniCalendar({
   const cells = useMemo(() => {
     const firstOfMonth = new Date(year, month - 1, 1);
     const offset = (firstOfMonth.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
     const start = new Date(year, month - 1, 1 - offset);
-    return Array.from({ length: 42 }, (_, index) => {
+    return Array.from({ length: totalCells }, (_, index) => {
       const date = new Date(
         start.getFullYear(),
         start.getMonth(),
@@ -120,7 +122,7 @@ export function ScreeningMiniCalendar({
         </div>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-7 gap-1">
+      <div className="mt-2 grid grid-cols-7 gap-1">
         {weekdayLabels.map((label) => (
           <div
             key={label}
@@ -144,7 +146,7 @@ export function ScreeningMiniCalendar({
               aria-pressed={isStart}
               aria-label={`${formatScreeningDate(cell.iso)} tarihini seç`}
               className={cn(
-                "flex h-8 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50",
+                "flex h-7 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 [@media(max-height:1000px)]:h-6",
                 isStart || isEnd
                   ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25"
                   : inRange
@@ -166,7 +168,7 @@ export function ScreeningMiniCalendar({
         })}
       </div>
 
-      <div className="mt-2.5 rounded-xl bg-white px-2.5 py-2 text-[11px] leading-4 text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+      <div className="mt-2 rounded-xl bg-white px-2.5 py-1.5 text-[11px] leading-4 text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
         {hasRange ? (
           dayCount > 1 ? (
             <>
