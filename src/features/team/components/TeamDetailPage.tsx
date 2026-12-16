@@ -237,6 +237,13 @@ export function TeamDetailPage({
                 />
                 <InfoItem label="Rol" value={member.role} />
                 <InfoItem label="Durum" value={meta.label} />
+                {member.username ? (
+                  <InfoItem
+                    label="Kullanıcı adı"
+                    value={member.username}
+                    className="sm:col-span-2"
+                  />
+                ) : null}
               </div>
             </section>
           ) : null}

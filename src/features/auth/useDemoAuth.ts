@@ -6,16 +6,26 @@ import {
   PASSWORD_STORAGE_KEY,
   SESSION_STORAGE_KEY,
 } from "@/features/auth/auth.constants";
+import { findMemberByUsername } from "@/features/team/data/team-data";
 import { readStorage, removeStorage, writeStorage } from "@/lib/storage";
+
+function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
+}
 
 function readStoredUser(): string | null {
   const storedUser = readStorage(SESSION_STORAGE_KEY);
+  if (!storedUser) {
+    return null;
+  }
   if (storedUser === DEMO_USERNAME) {
     return storedUser;
   }
-  if (storedUser) {
-    removeStorage(SESSION_STORAGE_KEY);
+  const member = findMemberByUsername(storedUser);
+  if (member) {
+    return member.name;
   }
+  removeStorage(SESSION_STORAGE_KEY);
   return null;
 }
 
@@ -27,12 +37,21 @@ export function useDemoAuth() {
     password: string,
     remember: boolean,
   ): boolean {
-    const normalizedUsername = username.trim().toLowerCase();
+    const normalizedUsername = normalizeUsername(username);
     const expectedPassword = readStorage(PASSWORD_STORAGE_KEY) ?? DEMO_PASSWORD;
     const isDemoUser =
       normalizedUsername === DEMO_USERNAME && password === expectedPassword;
 
-    if (!isDemoUser) {
+    const member = isDemoUser
+      ? undefined
+      : findMemberByUsername(normalizedUsername);
+    const isMemberUser =
+      member !== undefined &&
+      member.password !== undefined &&
+      member.password !== "" &&
+      password === member.password;
+
+    if (!isDemoUser && !isMemberUser) {
       return false;
     }
 
@@ -42,7 +61,9 @@ export function useDemoAuth() {
       removeStorage(SESSION_STORAGE_KEY);
     }
 
-    setSessionUser(normalizedUsername);
+    setSessionUser(
+      isDemoUser ? normalizedUsername : (member?.name ?? normalizedUsername),
+    );
     return true;
   }
 

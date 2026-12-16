@@ -8,7 +8,10 @@ import {
   settingsInputClass,
   settingsSelectClass,
 } from "@/features/settings/components/SettingsControls";
+import { DEMO_USERNAME } from "@/features/auth/auth.constants";
 import {
+  isTeamUsernameTaken,
+  loadTeam,
   teamRoles,
   type TeamMember,
   type TeamMemberStatus,
@@ -21,6 +24,8 @@ export type TeamFormValues = {
   email: string;
   branch: string;
   status: TeamMemberStatus;
+  username?: string;
+  password?: string;
 };
 
 function Field({
@@ -67,8 +72,12 @@ export function TeamFormModal({
     email: initialMember?.email ?? "",
     branch: initialMember?.branch ?? "",
     status: initialMember?.status ?? "aktif",
+    username: initialMember?.username ?? "",
+    password: initialMember?.password ?? "",
   });
   const [nameError, setNameError] = useState<string | null>(null);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const isEditing = initialMember !== null;
 
@@ -88,7 +97,44 @@ export function TeamFormModal({
     }
     setNameError(null);
 
-    onSave({ ...values, name: values.name.trim() });
+    const username = (values.username ?? "").trim();
+    const password = values.password ?? "";
+    if (username !== "") {
+      if (username.length < 3 || username.length > 32) {
+        setUsernameError("Kullanıcı adı 3-32 karakter arasında olmalıdır.");
+        return;
+      }
+      if (!/^[A-Za-z0-9_.]+$/.test(username)) {
+        setUsernameError(
+          "Kullanıcı adı yalnızca harf, rakam, nokta ve alt çizgi içerebilir.",
+        );
+        return;
+      }
+      if (username.toLocaleLowerCase("tr-TR") === DEMO_USERNAME) {
+        setUsernameError("Bu kullanıcı adı ayrılmıştır.");
+        return;
+      }
+      if (isTeamUsernameTaken(username, loadTeam(), initialMember?.id)) {
+        setUsernameError("Bu kullanıcı adı başka bir üyede kullanılıyor.");
+        return;
+      }
+      if (password.length < 8) {
+        setPasswordError("Şifre en az 8 karakter olmalıdır.");
+        return;
+      }
+    } else if (password !== "") {
+      setUsernameError("Şifre belirlemek için önce bir kullanıcı adı girin.");
+      return;
+    }
+    setUsernameError(null);
+    setPasswordError(null);
+
+    onSave({
+      ...values,
+      name: values.name.trim(),
+      username: username !== "" ? username : undefined,
+      password: username !== "" ? password : undefined,
+    });
   }
 
   return (
@@ -179,6 +225,52 @@ export function TeamFormModal({
               className={settingsInputClass}
             />
           </Field>
+
+          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 sm:col-span-2 dark:text-neutral-400">
+            Uygulama Girişi (İsteğe Bağlı)
+          </p>
+
+          <Field
+            label="Kullanıcı adı"
+            htmlFor="member-username"
+            error={usernameError ?? undefined}
+          >
+            <Input
+              id="member-username"
+              autoComplete="off"
+              value={values.username ?? ""}
+              onChange={(event) => {
+                update("username", event.target.value);
+                setUsernameError(null);
+              }}
+              placeholder="örn. elif.kaya"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field
+            label="Şifre"
+            htmlFor="member-password"
+            error={passwordError ?? undefined}
+          >
+            <Input
+              id="member-password"
+              type="password"
+              autoComplete="new-password"
+              value={values.password ?? ""}
+              onChange={(event) => {
+                update("password", event.target.value);
+                setPasswordError(null);
+              }}
+              placeholder="En az 8 karakter"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <p className="text-[11px] leading-4 text-neutral-400 sm:col-span-2 dark:text-neutral-500">
+            Kullanıcı adı ve şifre belirlerseniz personel bu bilgilerle
+            uygulamaya giriş yapabilir. Boş bırakırsanız giriş bilgisi oluşmaz.
+          </p>
         </div>
 
         <div className="mt-6 flex justify-end gap-2.5">

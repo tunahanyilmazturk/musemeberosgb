@@ -162,6 +162,8 @@ export function TeamPage({
         email: values.email,
         branch: values.branch,
         status: values.status,
+        username: values.username,
+        password: values.password,
       };
       const next = members.map((member) =>
         member.id === updated.id ? updated : member,
@@ -181,6 +183,8 @@ export function TeamPage({
         email: values.email,
         branch: values.branch,
         status: values.status,
+        username: values.username,
+        password: values.password,
       };
       const next = [created, ...members];
       setMembers(next);

@@ -12,6 +12,8 @@ export type TeamMember = {
   email: string;
   branch: string;
   status: TeamMemberStatus;
+  username?: string;
+  password?: string;
 };
 
 export const teamRoles = [
@@ -56,6 +58,8 @@ export const demoTeam: TeamMember[] = [
     email: "elif.kaya@osgbhub.com",
     branch: "İstanbul",
     status: "aktif",
+    username: "elif.kaya",
+    password: "12345678",
   },
   {
     id: 2,
@@ -138,4 +142,32 @@ export function loadTeam(): TeamMember[] {
 
 export function saveTeam(members: TeamMember[]) {
   writeStorage(TEAM_STORAGE_KEY, JSON.stringify(members));
+}
+
+function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
+}
+
+export function findMemberByUsername(
+  username: string,
+  members: TeamMember[] = loadTeam(),
+): TeamMember | undefined {
+  const normalized = normalizeUsername(username);
+  if (!normalized) {
+    return undefined;
+  }
+  return members.find(
+    (member) =>
+      member.username !== undefined &&
+      normalizeUsername(member.username) === normalized,
+  );
+}
+
+export function isTeamUsernameTaken(
+  username: string,
+  members: TeamMember[] = loadTeam(),
+  excludeId?: number,
+): boolean {
+  const found = findMemberByUsername(username, members);
+  return found !== undefined && found.id !== excludeId;
 }
