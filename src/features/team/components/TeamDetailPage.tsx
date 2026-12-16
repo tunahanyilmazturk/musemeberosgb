@@ -45,12 +45,16 @@ export function TeamDetailPage({
   onBack,
   onEdit,
   onDelete,
+  onOpenScreening,
+  onOpenCompany,
 }: {
   member: TeamMember;
   assignedScreenings: Screening[];
   onBack: () => void;
   onEdit: (member: TeamMember) => void;
   onDelete: (member: TeamMember) => void;
+  onOpenScreening?: (screeningId: number) => void;
+  onOpenCompany?: (companyId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>("genel");
@@ -249,7 +253,19 @@ export function TeamDetailPage({
                     return (
                       <li
                         key={screening.id}
-                        className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10"
+                        onClick={
+                          onOpenScreening
+                            ? () => onOpenScreening(screening.id)
+                            : undefined
+                        }
+                        title={
+                          onOpenScreening ? "Tarama detayını aç" : undefined
+                        }
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                          onOpenScreening &&
+                            "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                        )}
                       >
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
                           <CalendarDays className="size-4" />
@@ -258,9 +274,23 @@ export function TeamDetailPage({
                           <span className="block truncate text-[13px] font-medium">
                             {screening.title}
                           </span>
-                          <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {screening.companyName}
-                          </span>
+                          {onOpenCompany && screening.companyId > 0 ? (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onOpenCompany(screening.companyId);
+                              }}
+                              title="Firma detayını aç"
+                              className="block max-w-full truncate rounded text-left text-[11px] text-neutral-500 transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:text-neutral-400 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+                            >
+                              {screening.companyName}
+                            </button>
+                          ) : (
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {screening.companyName}
+                            </span>
+                          )}
                         </span>
                         <span
                           className={cn(

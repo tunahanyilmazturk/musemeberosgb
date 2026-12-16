@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Eye,
@@ -49,6 +49,10 @@ import {
   type OffersSettings,
 } from "@/features/settings/data/settings-data";
 import { formatDateTr, formatMoney } from "@/lib/format";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -65,14 +69,30 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
-export function OffersPage() {
+export function OffersPage({
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
+  onOpenDetail,
+}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
   const [offers, setOffers] = useState<Offer[]>(loadOffers);
   const [prefs] = useState<OffersSettings>(() =>
     loadSettings(OFFERS_SETTINGS_KEY, defaultOffersSettings),
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
+  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(() =>
+    initialSelectedId != null
+      ? (offers.find((offer) => offer.id === initialSelectedId) ?? null)
+      : null,
+  );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -317,6 +337,12 @@ export function OffersPage() {
         offer={selectedOffer}
         currency={currency}
         paymentDays={prefs.paymentDays}
+        onOpenCompany={
+          onOpenDetail ? (id) => onOpenDetail("companies", id) : undefined
+        }
+        onOpenTest={
+          onOpenDetail ? (id) => onOpenDetail("tests", id) : undefined
+        }
         onBack={() => setSelectedOffer(null)}
         onEdit={openEdit}
         onAccept={handleAccept}

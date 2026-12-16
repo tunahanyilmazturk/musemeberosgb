@@ -38,6 +38,7 @@ export function ScreeningDetailPage({
   onOpenCompany,
   onOpenTeamMember,
   onOpenEquipment,
+  onOpenTest,
 }: {
   screening: Screening;
   onBack: () => void;
@@ -48,6 +49,7 @@ export function ScreeningDetailPage({
   onOpenCompany?: (companyId: number) => void;
   onOpenTeamMember?: (memberId: number) => void;
   onOpenEquipment?: (equipmentId: number) => void;
+  onOpenTest?: (testId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -197,6 +199,7 @@ export function ScreeningDetailPage({
               screening={screening}
               cost={cost}
               onEdit={() => onEdit(screening)}
+              onOpenTest={onOpenTest}
             />
           ) : null}
 

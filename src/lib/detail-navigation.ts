@@ -1,4 +1,5 @@
-export type DetailSection = "companies" | "team" | "equipment";
+export type DetailSection =
+  "companies" | "offers" | "screenings" | "team" | "tests" | "equipment";
 
 export type DetailNavigationRequest = (
   section: DetailSection,

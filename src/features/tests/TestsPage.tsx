@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Eye, FlaskConical, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -32,6 +32,10 @@ import {
   type TestStatus,
 } from "@/features/tests/data/tests-data";
 import { formatMoney } from "@/lib/format";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -46,13 +50,29 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
-export function TestsPage() {
+export function TestsPage({
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
+  onOpenDetail,
+}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
   const [tests, setTests] = useState<ScreeningTest[]>(loadTests);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingTest, setEditingTest] = useState<ScreeningTest | null>(null);
-  const [selectedTest, setSelectedTest] = useState<ScreeningTest | null>(null);
+  const [selectedTest, setSelectedTest] = useState<ScreeningTest | null>(() =>
+    initialSelectedId != null
+      ? (tests.find((test) => test.id === initialSelectedId) ?? null)
+      : null,
+  );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [formOpen, setFormOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     readStorage("osgbhub-tests-view") === "grid" ? "grid" : "list",
@@ -195,6 +215,12 @@ export function TestsPage() {
     return (
       <TestDetailPage
         test={selectedTest}
+        onOpenScreening={
+          onOpenDetail ? (id) => onOpenDetail("screenings", id) : undefined
+        }
+        onOpenOffer={
+          onOpenDetail ? (id) => onOpenDetail("offers", id) : undefined
+        }
         onBack={() => setSelectedTest(null)}
         onEdit={openEdit}
         onDelete={handleDelete}

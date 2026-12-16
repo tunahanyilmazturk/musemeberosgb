@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   CalendarDays,
@@ -54,7 +54,10 @@ import {
   type OffersSettings,
   type ScreeningsSettings,
 } from "@/features/settings/data/settings-data";
-import type { DetailNavigationRequest } from "@/lib/detail-navigation";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -73,9 +76,12 @@ const rowActionClass =
 
 export function ScreeningsPage({
   onOpenDetail,
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
 }: {
   onOpenDetail?: DetailNavigationRequest;
-} = {}) {
+} & InitialSelectionProps = {}) {
   const [screenings, setScreenings] = useState<Screening[]>(loadScreenings);
   const [prefs] = useState<ScreeningsSettings>(() =>
     loadSettings(SCREENINGS_SETTINGS_KEY, defaultScreeningsSettings),
@@ -86,8 +92,18 @@ export function ScreeningsPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [selectedScreening, setSelectedScreening] = useState<Screening | null>(
-    null,
+    () =>
+      initialSelectedId != null
+        ? (screenings.find((item) => item.id === initialSelectedId) ?? null)
+        : null,
   );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [editingScreening, setEditingScreening] = useState<Screening | null>(
     null,
   );
@@ -393,6 +409,9 @@ export function ScreeningsPage({
           onOpenDetail
             ? (equipmentId) => onOpenDetail("equipment", equipmentId)
             : undefined
+        }
+        onOpenTest={
+          onOpenDetail ? (testId) => onOpenDetail("tests", testId) : undefined
         }
       />
     );

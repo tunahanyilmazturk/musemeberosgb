@@ -181,11 +181,36 @@ export function DashboardPage({
                     : undefined
                 }
                 onInitialSelectionConsumed={consumePendingDetail}
+                onOpenDetail={handleOpenDetail}
               />
             ) : activeSection === "offers" ? (
-              <OffersPage />
+              <OffersPage
+                initialSelectedId={
+                  pendingDetail?.section === "offers" ? pendingDetail.id : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "offers"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+                onOpenDetail={handleOpenDetail}
+              />
             ) : activeSection === "screenings" ? (
-              <ScreeningsPage onOpenDetail={handleOpenDetail} />
+              <ScreeningsPage
+                onOpenDetail={handleOpenDetail}
+                initialSelectedId={
+                  pendingDetail?.section === "screenings"
+                    ? pendingDetail.id
+                    : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "screenings"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+              />
             ) : activeSection === "calendar" ? (
               <CalendarPage />
             ) : activeSection === "team" ? (
@@ -199,9 +224,21 @@ export function DashboardPage({
                     : undefined
                 }
                 onInitialSelectionConsumed={consumePendingDetail}
+                onOpenDetail={handleOpenDetail}
               />
             ) : activeSection === "tests" ? (
-              <TestsPage />
+              <TestsPage
+                initialSelectedId={
+                  pendingDetail?.section === "tests" ? pendingDetail.id : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "tests"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+                onOpenDetail={handleOpenDetail}
+              />
             ) : activeSection === "equipment" ? (
               <EquipmentPage
                 initialSelectedId={
@@ -215,6 +252,7 @@ export function DashboardPage({
                     : undefined
                 }
                 onInitialSelectionConsumed={consumePendingDetail}
+                onOpenDetail={handleOpenDetail}
               />
             ) : activeSection === "statistics" ? (
               <StatisticsPage />

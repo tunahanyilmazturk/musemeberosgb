@@ -37,7 +37,10 @@ import {
   saveSettings,
   type CompaniesSettings,
 } from "@/features/settings/data/settings-data";
-import type { InitialSelectionProps } from "@/lib/detail-navigation";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | CompanyStatus;
@@ -53,7 +56,8 @@ export function CompaniesPage({
   initialSelectedId = null,
   initialSelectionNonce,
   onInitialSelectionConsumed,
-}: InitialSelectionProps = {}) {
+  onOpenDetail,
+}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
   const [companies, setCompanies] = useState<Company[]>(loadCompanies);
   const [companiesPrefs] = useState<CompaniesSettings>(() =>
     loadSettings(COMPANIES_SETTINGS_KEY, defaultCompaniesSettings),
@@ -338,6 +342,12 @@ export function CompaniesPage({
     return (
       <CompanyDetailPage
         company={selectedCompany}
+        onOpenScreening={
+          onOpenDetail ? (id) => onOpenDetail("screenings", id) : undefined
+        }
+        onOpenOffer={
+          onOpenDetail ? (id) => onOpenDetail("offers", id) : undefined
+        }
         onBack={() => setSelectedCompany(null)}
         onEdit={openEdit}
         onOffer={handleOffer}

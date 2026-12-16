@@ -2,6 +2,9 @@ import { useState } from "react";
 
 import {
   ArrowLeft,
+  CalendarDays,
+  ChevronRight,
+  FileText,
   FlaskConical,
   NotebookPen,
   Pencil,
@@ -10,6 +13,15 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
+import {
+  loadOffers,
+  offerStatusMeta,
+} from "@/features/offers/data/offers-data";
+import {
+  formatScreeningDate,
+  loadScreenings,
+  screeningStatusMeta,
+} from "@/features/screenings/data/screenings-data";
 import type { ScreeningTest } from "@/features/tests/data/tests-data";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -51,13 +63,27 @@ export function TestDetailPage({
   onBack,
   onEdit,
   onDelete,
+  onOpenScreening,
+  onOpenOffer,
 }: {
   test: ScreeningTest;
   onBack: () => void;
   onEdit: (test: ScreeningTest) => void;
   onDelete: (test: ScreeningTest) => void;
+  onOpenScreening?: (screeningId: number) => void;
+  onOpenOffer?: (offerId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [screenings] = useState(loadScreenings);
+  const [offers] = useState(loadOffers);
+  const relatedScreenings = screenings.filter(
+    (screening) =>
+      (screening.tests ?? []).includes(test.name) ||
+      (screening.testItems ?? []).some((item) => item.name === test.name),
+  );
+  const relatedOffers = offers.filter((offer) =>
+    (offer.tests ?? []).includes(test.name),
+  );
   const [activeTab, setActiveTab] = useState<DetailTab>("genel");
   const isActive = test.status === "aktif";
 
@@ -212,20 +238,160 @@ export function TestDetailPage({
           </div>
 
           {activeTab === "genel" ? (
-            <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
-              <h2 className="text-[15px] font-semibold">Test Bilgileri</h2>
-              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-                <InfoItem label="Test adı" value={test.name} />
-                <InfoItem label="Kategori" value={test.category} />
-                <InfoItem label="Birim ücret" value={formatMoney(test.price)} />
-                <InfoItem label="Durum" value={isActive ? "Aktif" : "Pasif"} />
-              </div>
-              <p className="mt-4 rounded-xl bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-600 dark:bg-white/5 dark:text-neutral-300">
-                {isActive
-                  ? "Bu test şu anda katalogda aktif olarak sunuluyor ve yeni tarama paketlerine eklenebilir."
-                  : "Bu test pasif durumda; yeni tarama paketlerine eklenemez. Tekrar aktif etmek için Düzenle düğmesini kullanın."}
-              </p>
-            </section>
+            <>
+              <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
+                <h2 className="text-[15px] font-semibold">Test Bilgileri</h2>
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                  <InfoItem label="Test adı" value={test.name} />
+                  <InfoItem label="Kategori" value={test.category} />
+                  <InfoItem
+                    label="Birim ücret"
+                    value={formatMoney(test.price)}
+                  />
+                  <InfoItem
+                    label="Durum"
+                    value={isActive ? "Aktif" : "Pasif"}
+                  />
+                </div>
+                <p className="mt-4 rounded-xl bg-neutral-50 p-3.5 text-sm leading-6 text-neutral-600 dark:bg-white/5 dark:text-neutral-300">
+                  {isActive
+                    ? "Bu test şu anda katalogda aktif olarak sunuluyor ve yeni tarama paketlerine eklenebilir."
+                    : "Bu test pasif durumda; yeni tarama paketlerine eklenemez. Tekrar aktif etmek için Düzenle düğmesini kullanın."}
+                </p>
+              </section>
+
+              <section className={cn(cardClass, "p-4 sm:p-5")}>
+                <h2 className="text-[15px] font-semibold">
+                  Kullanıldığı Kayıtlar
+                </h2>
+
+                <h3 className="mt-4 flex items-center gap-2 text-[13px] font-semibold">
+                  <CalendarDays className="size-4 text-blue-700 dark:text-blue-300" />
+                  Taramalar
+                  <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                    {relatedScreenings.length}
+                  </span>
+                </h3>
+                {relatedScreenings.length > 0 ? (
+                  <ul className="mt-2.5 space-y-2">
+                    {relatedScreenings.map((screening) => {
+                      const meta = screeningStatusMeta[screening.status];
+                      return (
+                        <li
+                          key={screening.id}
+                          onClick={
+                            onOpenScreening
+                              ? () => onOpenScreening(screening.id)
+                              : undefined
+                          }
+                          title={
+                            onOpenScreening ? "Tarama detayını aç" : undefined
+                          }
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                            onOpenScreening &&
+                              "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                          )}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-medium">
+                              {screening.title}
+                            </span>
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {screening.companyName} •{" "}
+                              {formatScreeningDate(screening.date)}
+                            </span>
+                          </span>
+                          {onOpenScreening ? (
+                            <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                          ) : null}
+                          <span
+                            className={cn(
+                              "hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold sm:inline-flex",
+                              meta.chipClass,
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                meta.dotClass,
+                              )}
+                            />
+                            {meta.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-2.5 text-[13px] text-neutral-500 dark:text-neutral-400">
+                    Bu test henüz bir taramada kullanılmamış.
+                  </p>
+                )}
+
+                <h3 className="mt-5 flex items-center gap-2 text-[13px] font-semibold">
+                  <FileText className="size-4 text-blue-700 dark:text-blue-300" />
+                  Teklifler
+                  <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                    {relatedOffers.length}
+                  </span>
+                </h3>
+                {relatedOffers.length > 0 ? (
+                  <ul className="mt-2.5 space-y-2">
+                    {relatedOffers.map((offer) => {
+                      const meta = offerStatusMeta[offer.status];
+                      return (
+                        <li
+                          key={offer.id}
+                          onClick={
+                            onOpenOffer
+                              ? () => onOpenOffer(offer.id)
+                              : undefined
+                          }
+                          title={onOpenOffer ? "Teklif detayını aç" : undefined}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                            onOpenOffer &&
+                              "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                          )}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-medium">
+                              {offer.title?.trim() ||
+                                `${offer.companyName} Teklifi`}
+                            </span>
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {offer.companyName} • {offer.packageName}
+                            </span>
+                          </span>
+                          {onOpenOffer ? (
+                            <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                          ) : null}
+                          <span
+                            className={cn(
+                              "hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold sm:inline-flex",
+                              meta.chipClass,
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                meta.dotClass,
+                              )}
+                            />
+                            {meta.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-2.5 text-[13px] text-neutral-500 dark:text-neutral-400">
+                    Bu test henüz bir teklifte kullanılmamış.
+                  </p>
+                )}
+              </section>
+            </>
           ) : null}
 
           {activeTab === "fiyat" ? (

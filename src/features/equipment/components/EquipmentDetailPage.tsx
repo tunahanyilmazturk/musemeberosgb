@@ -3,6 +3,8 @@ import { useState } from "react";
 import {
   ArrowLeft,
   CalendarClock,
+  CalendarDays,
+  ChevronRight,
   NotebookPen,
   Pencil,
   Wrench,
@@ -16,6 +18,11 @@ import {
   formatCalibrationDate,
   type Equipment,
 } from "@/features/equipment/data/equipment-data";
+import {
+  formatScreeningDate,
+  loadScreenings,
+  screeningStatusMeta,
+} from "@/features/screenings/data/screenings-data";
 import { cn } from "@/lib/utils";
 
 type DetailTab = "cihaz" | "kalibrasyon";
@@ -47,14 +54,22 @@ export function EquipmentDetailPage({
   onBack,
   onEdit,
   onDelete,
+  onOpenScreening,
 }: {
   equipment: Equipment;
   reminderDays: number;
   onBack: () => void;
   onEdit: (equipment: Equipment) => void;
   onDelete: (equipment: Equipment) => void;
+  onOpenScreening?: (screeningId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [screenings] = useState(loadScreenings);
+  const relatedScreenings = screenings.filter(
+    (screening) =>
+      (screening.equipmentIds ?? []).includes(equipment.id) ||
+      (screening.equipmentNames ?? []).includes(equipment.name),
+  );
   const [activeTab, setActiveTab] = useState<DetailTab>("cihaz");
   const meta = equipmentStatusMeta[equipment.status];
   const daysLeft = daysUntilCalibration(equipment);
@@ -226,20 +241,95 @@ export function EquipmentDetailPage({
           </div>
 
           {activeTab === "cihaz" ? (
-            <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
-              <h2 className="text-[15px] font-semibold">Cihaz Bilgileri</h2>
-              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-                <InfoItem label="Marka / Model" value={equipment.brandModel} />
-                <InfoItem label="Seri numarası" value={equipment.serialNo} />
-                <InfoItem label="Kategori" value={equipment.category} />
-                <InfoItem label="Konum" value={equipment.location || "—"} />
-                <InfoItem label="Durum" value={meta.label} />
-                <InfoItem
-                  label="Sonraki kalibrasyon"
-                  value={formatCalibrationDate(equipment.nextCalibration)}
-                />
-              </div>
-            </section>
+            <>
+              <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
+                <h2 className="text-[15px] font-semibold">Cihaz Bilgileri</h2>
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                  <InfoItem
+                    label="Marka / Model"
+                    value={equipment.brandModel}
+                  />
+                  <InfoItem label="Seri numarası" value={equipment.serialNo} />
+                  <InfoItem label="Kategori" value={equipment.category} />
+                  <InfoItem label="Konum" value={equipment.location || "—"} />
+                  <InfoItem label="Durum" value={meta.label} />
+                  <InfoItem
+                    label="Sonraki kalibrasyon"
+                    value={formatCalibrationDate(equipment.nextCalibration)}
+                  />
+                </div>
+              </section>
+
+              <section className={cn(cardClass, "p-4 sm:p-5")}>
+                <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                  Kullanıldığı Taramalar
+                  <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                    {relatedScreenings.length} kayıt
+                  </span>
+                </h2>
+                {relatedScreenings.length > 0 ? (
+                  <ul className="mt-3.5 space-y-2">
+                    {relatedScreenings.map((screening) => {
+                      const screeningMeta =
+                        screeningStatusMeta[screening.status];
+                      return (
+                        <li
+                          key={screening.id}
+                          onClick={
+                            onOpenScreening
+                              ? () => onOpenScreening(screening.id)
+                              : undefined
+                          }
+                          title={
+                            onOpenScreening ? "Tarama detayını aç" : undefined
+                          }
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5 dark:border-white/10",
+                            onOpenScreening &&
+                              "cursor-pointer transition hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                          )}
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                            <CalendarDays className="size-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-medium">
+                              {screening.title}
+                            </span>
+                            <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {screening.companyName} •{" "}
+                              {formatScreeningDate(screening.date)} •{" "}
+                              {screening.time}
+                            </span>
+                          </span>
+                          {onOpenScreening ? (
+                            <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                          ) : null}
+                          <span
+                            className={cn(
+                              "hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold sm:inline-flex",
+                              screeningMeta.chipClass,
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "size-1.5 rounded-full",
+                                screeningMeta.dotClass,
+                              )}
+                            />
+                            {screeningMeta.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-3 rounded-xl bg-neutral-50 p-3.5 text-sm text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+                    Bu cihaz henüz bir taramada kullanılmamış.
+                  </p>
+                )}
+              </section>
+            </>
           ) : null}
 
           {activeTab === "kalibrasyon" ? (

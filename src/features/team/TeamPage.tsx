@@ -25,7 +25,10 @@ import {
   type TeamMember,
   type TeamMemberStatus,
 } from "@/features/team/data/team-data";
-import type { InitialSelectionProps } from "@/lib/detail-navigation";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +45,8 @@ export function TeamPage({
   initialSelectedId = null,
   initialSelectionNonce,
   onInitialSelectionConsumed,
-}: InitialSelectionProps = {}) {
+  onOpenDetail,
+}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
   const [members, setMembers] = useState<TeamMember[]>(loadTeam);
   const [screenings] = useState(loadScreenings);
   const [searchQuery, setSearchQuery] = useState("");
@@ -211,6 +215,12 @@ export function TeamPage({
       <TeamDetailPage
         member={selectedMember}
         assignedScreenings={assignedFor(selectedMember)}
+        onOpenScreening={
+          onOpenDetail ? (id) => onOpenDetail("screenings", id) : undefined
+        }
+        onOpenCompany={
+          onOpenDetail ? (id) => onOpenDetail("companies", id) : undefined
+        }
         onBack={() => setSelectedMember(null)}
         onEdit={openEdit}
         onDelete={handleDelete}

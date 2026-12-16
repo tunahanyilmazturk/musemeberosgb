@@ -39,7 +39,10 @@ import {
   loadSettings,
   type EquipmentSettings,
 } from "@/features/settings/data/settings-data";
-import type { InitialSelectionProps } from "@/lib/detail-navigation";
+import type {
+  DetailNavigationRequest,
+  InitialSelectionProps,
+} from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +61,8 @@ export function EquipmentPage({
   initialSelectedId = null,
   initialSelectionNonce,
   onInitialSelectionConsumed,
-}: InitialSelectionProps = {}) {
+  onOpenDetail,
+}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
   const [items, setItems] = useState<Equipment[]>(loadEquipment);
   const [prefs] = useState<EquipmentSettings>(() =>
     loadSettings(EQUIPMENT_SETTINGS_KEY, defaultEquipmentSettings),
@@ -239,6 +243,9 @@ export function EquipmentPage({
       <EquipmentDetailPage
         equipment={selectedItem}
         reminderDays={reminderDays}
+        onOpenScreening={
+          onOpenDetail ? (id) => onOpenDetail("screenings", id) : undefined
+        }
         onBack={() => setSelectedItem(null)}
         onEdit={openEdit}
         onDelete={handleDelete}

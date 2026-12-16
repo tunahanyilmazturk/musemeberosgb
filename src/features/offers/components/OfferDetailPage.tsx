@@ -45,6 +45,7 @@ import {
   downloadOfferPdf,
   openOfferPdf,
 } from "@/features/offers/components/offer-pdf";
+import { loadTests } from "@/features/tests/data/tests-data";
 import { formatDateTr, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +60,8 @@ export function OfferDetailPage({
   onAccept,
   onDelete,
   onUpdate,
+  onOpenCompany,
+  onOpenTest,
 }: {
   offer: Offer;
   currency: string;
@@ -68,6 +71,8 @@ export function OfferDetailPage({
   onAccept: (offer: Offer) => void;
   onDelete: (offer: Offer) => void;
   onUpdate?: (offer: Offer) => void;
+  onOpenCompany?: (companyId: number) => void;
+  onOpenTest?: (testId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [newConditionText, setNewConditionText] = useState("");
@@ -81,6 +86,7 @@ export function OfferDetailPage({
   const company = loadCompanies().find(
     (item) => item.name === offer.companyName,
   );
+  const testIdByName = new Map(loadTests().map((test) => [test.name, test.id]));
   const perPersonTotal =
     offer.employeeCount > 0
       ? formatMoney(totals.grandTotal / offer.employeeCount, currency)
@@ -256,24 +262,54 @@ export function OfferDetailPage({
             Tekliflere Dön
           </Button>
           <div className="flex flex-col items-center text-center">
-            <CompanyLogo
-              name={offer.companyName}
-              logo={company?.logo}
-              index={company?.id ?? 0}
-              className="size-14 rounded-2xl shadow-lg shadow-blue-600/25"
-              textClassName="text-lg font-bold tracking-wide"
-            />
-            <h1
-              className="mt-2.5 line-clamp-2 w-full text-base font-bold leading-snug tracking-tight"
-              title={offer.title?.trim() ? offer.title : offer.companyName}
-            >
-              {offer.title?.trim() ? offer.title : offer.companyName}
-            </h1>
-            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-              {offer.title?.trim()
-                ? `${offer.companyName} • ${offer.packageName}`
-                : offer.packageName}
-            </p>
+            {onOpenCompany && company ? (
+              <button
+                type="button"
+                onClick={() => onOpenCompany(company.id)}
+                title="Firma detayını aç"
+                className="group flex w-full flex-col items-center rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60"
+              >
+                <CompanyLogo
+                  name={offer.companyName}
+                  logo={company?.logo}
+                  index={company?.id ?? 0}
+                  className="size-14 rounded-2xl shadow-lg shadow-blue-600/25"
+                  textClassName="text-lg font-bold tracking-wide"
+                />
+                <h1
+                  className="mt-2.5 line-clamp-2 w-full text-base font-bold leading-snug tracking-tight transition group-hover:text-blue-700 dark:group-hover:text-blue-300"
+                  title={offer.title?.trim() ? offer.title : offer.companyName}
+                >
+                  {offer.title?.trim() ? offer.title : offer.companyName}
+                </h1>
+                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  {offer.title?.trim()
+                    ? `${offer.companyName} • ${offer.packageName}`
+                    : offer.packageName}
+                </p>
+              </button>
+            ) : (
+              <>
+                <CompanyLogo
+                  name={offer.companyName}
+                  logo={company?.logo}
+                  index={company?.id ?? 0}
+                  className="size-14 rounded-2xl shadow-lg shadow-blue-600/25"
+                  textClassName="text-lg font-bold tracking-wide"
+                />
+                <h1
+                  className="mt-2.5 line-clamp-2 w-full text-base font-bold leading-snug tracking-tight"
+                  title={offer.title?.trim() ? offer.title : offer.companyName}
+                >
+                  {offer.title?.trim() ? offer.title : offer.companyName}
+                </h1>
+                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  {offer.title?.trim()
+                    ? `${offer.companyName} • ${offer.packageName}`
+                    : offer.packageName}
+                </p>
+              </>
+            )}
             <span
               className={cn(
                 "mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",
@@ -646,14 +682,27 @@ export function OfferDetailPage({
                   </div>
                   {offer.tests && offer.tests.length > 0 ? (
                     <div className="mt-3 flex max-h-28 flex-wrap content-start gap-1.5 overflow-y-auto pr-1">
-                      {offer.tests.map((testName) => (
-                        <span
-                          key={testName}
-                          className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
-                        >
-                          {testName}
-                        </span>
-                      ))}
+                      {offer.tests.map((testName) => {
+                        const testId = testIdByName.get(testName);
+                        return onOpenTest && testId !== undefined ? (
+                          <button
+                            key={testName}
+                            type="button"
+                            onClick={() => onOpenTest(testId)}
+                            title="Test detayını aç"
+                            className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:bg-blue-600/15 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:bg-white/10 dark:text-neutral-200 dark:hover:text-blue-300"
+                          >
+                            {testName}
+                          </button>
+                        ) : (
+                          <span
+                            key={testName}
+                            className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
+                          >
+                            {testName}
+                          </span>
+                        );
+                      })}
                     </div>
                   ) : (
                     <p className="mt-3 rounded-xl bg-neutral-50 p-3 text-[13px] text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
@@ -729,7 +778,21 @@ export function OfferDetailPage({
                         )}
                       >
                         <td className="px-3.5 py-2.5 font-medium">
-                          {row.name}
+                          {onOpenTest &&
+                          testIdByName.get(row.name) !== undefined ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenTest(testIdByName.get(row.name)!)
+                              }
+                              title="Test detayını aç"
+                              className="rounded text-left transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+                            >
+                              {row.name}
+                            </button>
+                          ) : (
+                            row.name
+                          )}
                         </td>
                         <td className="px-3.5 py-2.5 text-right tabular-nums text-neutral-600 dark:text-neutral-300">
                           {row.qty.toLocaleString("tr-TR")}

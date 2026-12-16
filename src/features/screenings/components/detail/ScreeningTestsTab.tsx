@@ -18,18 +18,24 @@ export function ScreeningTestsTab({
   screening,
   cost,
   onEdit,
+  onOpenTest,
 }: {
   screening: Screening;
   cost: ScreeningCostSummary;
   onEdit?: () => void;
+  onOpenTest?: (testId: number) => void;
 }) {
   const [search, setSearch] = useState("");
   const items = screening.testItems ?? [];
   const hasPricedItems = items.length > 0;
   const names = screening.tests ?? items.map((item) => item.name);
 
+  const catalogTests = loadTests();
   const categoryByName = new Map(
-    loadTests().map((test) => [test.name, test.category]),
+    catalogTests.map((test) => [test.name, test.category]),
+  );
+  const testIdByName = new Map(
+    catalogTests.map((test) => [test.name, test.id]),
   );
 
   const query = search.trim().toLocaleLowerCase("tr-TR");
@@ -123,7 +129,21 @@ export function ScreeningTestsTab({
                     )}
                   >
                     <td className="px-3.5 py-2.5">
-                      <span className="block font-medium">{row.name}</span>
+                      {onOpenTest &&
+                      testIdByName.get(row.name) !== undefined ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenTest(testIdByName.get(row.name)!)
+                          }
+                          title="Test detayını aç"
+                          className="block rounded text-left font-medium transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+                        >
+                          {row.name}
+                        </button>
+                      ) : (
+                        <span className="block font-medium">{row.name}</span>
+                      )}
                       {categoryByName.get(row.name) ? (
                         <span className="block text-[11px] text-neutral-400 dark:text-neutral-500">
                           {categoryByName.get(row.name)}
@@ -154,15 +174,27 @@ export function ScreeningTestsTab({
       ) : names.length > 0 ? (
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 p-3.5 dark:border-white/10">
           <div className="flex flex-wrap gap-1.5">
-            {filteredNames.map((name) => (
-              <span
-                key={name}
-                className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
-                title={categoryByName.get(name)}
-              >
-                {name}
-              </span>
-            ))}
+            {filteredNames.map((name) =>
+              onOpenTest && testIdByName.get(name) !== undefined ? (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => onOpenTest(testIdByName.get(name)!)}
+                  title={`Test detayını aç${categoryByName.get(name) ? ` • ${categoryByName.get(name)}` : ""}`}
+                  className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:bg-blue-600/15 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:bg-white/10 dark:text-neutral-200 dark:hover:text-blue-300"
+                >
+                  {name}
+                </button>
+              ) : (
+                <span
+                  key={name}
+                  className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
+                  title={categoryByName.get(name)}
+                >
+                  {name}
+                </span>
+              ),
+            )}
             {filteredNames.length === 0 ? (
               <p className="text-sm text-neutral-500 dark:text-neutral-400">
                 Aramanıza uygun test bulunamadı.
