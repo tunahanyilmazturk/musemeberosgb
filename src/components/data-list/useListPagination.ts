@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { loadAppearanceSettings } from "@/features/settings/data/settings-data";
+
 export type PageSizeSelection = number | "auto";
 
 const MIN_AUTO_PAGE_SIZE = 1;
@@ -18,7 +20,7 @@ export function useListPagination<T>(
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSizeSelection, setPageSizeSelection] = useState<PageSizeSelection>(
-    options?.initialPageSize ?? 6,
+    options?.initialPageSize ?? loadAppearanceSettings().defaultPageSize,
   );
   const [autoPageSize, setAutoPageSize] = useState(6);
 

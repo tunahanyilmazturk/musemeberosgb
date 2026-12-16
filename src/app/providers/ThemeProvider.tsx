@@ -8,6 +8,7 @@ import {
   saveSettings,
   type AppearanceSettings,
   type FontSizePreference,
+  type SidebarWidthPreference,
   type ThemeMode,
 } from "@/features/settings/data/settings-data";
 import { readStorage, writeStorage } from "@/lib/storage";
@@ -19,6 +20,7 @@ const fontSizePx: Record<FontSizePreference, string> = {
   s: "14px",
   m: "16px",
   l: "18px",
+  xl: "20px",
 };
 
 function initialAppearance(): AppearanceSettings {
@@ -148,6 +150,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setAppearance((current) => ({ ...current, sidebarCollapsedDefault }));
   }
 
+  function setSidebarWidth(sidebarWidth: SidebarWidthPreference) {
+    setAppearance((current) => ({ ...current, sidebarWidth }));
+  }
+
+  function setDefaultPageSize(defaultPageSize: number | "auto") {
+    setAppearance((current) => ({ ...current, defaultPageSize }));
+  }
+
   const value = {
     isDark,
     themeMode: appearance.themeMode,
@@ -159,6 +169,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setReducedMotion,
     sidebarCollapsedDefault: appearance.sidebarCollapsedDefault,
     setSidebarCollapsedDefault,
+    sidebarWidth: appearance.sidebarWidth,
+    setSidebarWidth,
+    defaultPageSize: appearance.defaultPageSize,
+    setDefaultPageSize,
   };
 
   return (

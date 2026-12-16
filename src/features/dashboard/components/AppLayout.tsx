@@ -25,7 +25,7 @@ export function AppLayout({
   allowedSectionIds?: string[] | null;
   children: ReactNode;
 }) {
-  const { isDark, sidebarCollapsedDefault } = useTheme();
+  const { isDark, sidebarCollapsedDefault, sidebarWidth } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     sidebarCollapsedDefault,
@@ -53,7 +53,11 @@ export function AppLayout({
       <aside
         className={cn(
           "relative z-40 hidden shrink-0 p-2 transition-all duration-300 lg:flex",
-          sidebarCollapsed ? "w-[96px]" : "w-[240px]",
+          sidebarCollapsed
+            ? "w-[96px]"
+            : sidebarWidth === "dar"
+              ? "w-[200px]"
+              : "w-[240px]",
         )}
       >
         <div className="relative flex-1 rounded-[28px] border border-neutral-200 bg-white shadow-xl shadow-neutral-900/5 transition-all duration-300 dark:border-white/10 dark:bg-neutral-900 dark:shadow-black/30">

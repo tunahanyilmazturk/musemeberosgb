@@ -50,13 +50,17 @@ export type SecuritySettings = {
 };
 
 export type ThemeMode = "light" | "dark" | "system";
-export type FontSizePreference = "s" | "m" | "l";
+export type PageSizePreference = number | "auto";
+export type FontSizePreference = "s" | "m" | "l" | "xl";
+export type SidebarWidthPreference = "genis" | "dar";
 
 export type AppearanceSettings = {
   themeMode: ThemeMode;
   fontSize: FontSizePreference;
   reducedMotion: boolean;
   sidebarCollapsedDefault: boolean;
+  sidebarWidth: SidebarWidthPreference;
+  defaultPageSize: PageSizePreference;
 };
 
 export const defaultAppearanceSettings: AppearanceSettings = {
@@ -64,6 +68,8 @@ export const defaultAppearanceSettings: AppearanceSettings = {
   fontSize: "m",
   reducedMotion: false,
   sidebarCollapsedDefault: false,
+  sidebarWidth: "genis",
+  defaultPageSize: 6,
 };
 
 export function loadAppearanceSettings(): AppearanceSettings {

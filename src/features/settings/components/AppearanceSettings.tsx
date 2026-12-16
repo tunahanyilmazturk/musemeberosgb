@@ -1,9 +1,11 @@
-import { Check, Monitor, Moon, Sun, Type } from "lucide-react";
+import { Check, Eye, Monitor, Moon, Sun, Type } from "lucide-react";
 
 import { useTheme } from "@/app/providers/theme-context";
 import { ToggleSwitch } from "@/features/settings/components/SettingsControls";
 import type {
   FontSizePreference,
+  PageSizePreference,
+  SidebarWidthPreference,
   ThemeMode,
 } from "@/features/settings/data/settings-data";
 import { cn } from "@/lib/utils";
@@ -79,6 +81,23 @@ const fontSizeOptions: {
   { id: "s", label: "Küçük", sampleClass: "text-xs" },
   { id: "m", label: "Orta", sampleClass: "text-base" },
   { id: "l", label: "Büyük", sampleClass: "text-xl" },
+  { id: "xl", label: "Çok Büyük", sampleClass: "text-2xl" },
+];
+
+const sidebarWidthOptions: {
+  id: SidebarWidthPreference;
+  label: string;
+}[] = [
+  { id: "genis", label: "Geniş (240px)" },
+  { id: "dar", label: "Dar (200px)" },
+];
+
+const pageSizeOptions: { id: PageSizePreference; label: string }[] = [
+  { id: "auto", label: "Otomatik" },
+  { id: 6, label: "6" },
+  { id: 9, label: "9" },
+  { id: 12, label: "12" },
+  { id: 20, label: "20" },
 ];
 
 export function AppearanceSettings() {
@@ -91,6 +110,10 @@ export function AppearanceSettings() {
     setReducedMotion,
     sidebarCollapsedDefault,
     setSidebarCollapsedDefault,
+    sidebarWidth,
+    setSidebarWidth,
+    defaultPageSize,
+    setDefaultPageSize,
   } = useTheme();
 
   return (
@@ -150,7 +173,7 @@ export function AppearanceSettings() {
               Uygulamanın genel yazı ölçeğini belirler.
             </p>
             <div
-              className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5"
+              className="mt-3 grid grid-cols-4 gap-1 rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5"
               role="group"
               aria-label="Yazı boyutu"
             >
@@ -208,9 +231,113 @@ export function AppearanceSettings() {
                   onChange={setSidebarCollapsedDefault}
                 />
               </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium">
+                    Kenar çubuğu genişliği
+                  </p>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Geniş moddaki panel genişliği.
+                  </p>
+                </div>
+                <div
+                  className="flex shrink-0 gap-1 rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5"
+                  role="group"
+                  aria-label="Kenar çubuğu genişliği"
+                >
+                  {sidebarWidthOptions.map((option) => {
+                    const isActive = sidebarWidth === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setSidebarWidth(option.id)}
+                        aria-pressed={isActive}
+                        className={cn(
+                          "h-7 rounded-full px-2.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                          isActive
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
+                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium">
+                    Sayfa başına kayıt varsayılanı
+                  </p>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Listelerde açılışta gösterilecek kayıt sayısı.
+                  </p>
+                </div>
+                <div
+                  className="flex shrink-0 flex-wrap gap-1 rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5"
+                  role="group"
+                  aria-label="Sayfa başına kayıt varsayılanı"
+                >
+                  {pageSizeOptions.map((option) => {
+                    const isActive = defaultPageSize === option.id;
+                    return (
+                      <button
+                        key={String(option.id)}
+                        type="button"
+                        onClick={() => setDefaultPageSize(option.id)}
+                        aria-pressed={isActive}
+                        className={cn(
+                          "h-7 rounded-full px-2.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                          isActive
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
+                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </section>
         </div>
+
+        <section>
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Eye className="size-4 text-blue-700 dark:text-blue-300" />
+            Canlı Önizleme
+          </h3>
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-white/10 dark:bg-neutral-900">
+            <div className="min-w-40 flex-1">
+              <p className="text-base font-semibold">Tarama Özeti</p>
+              <p className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">
+                Bu metin, seçtiğiniz yazı boyutu ve temayla görünür.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/10 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+              Planlandı
+            </span>
+            <button
+              type="button"
+              className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/25"
+              tabIndex={-1}
+            >
+              Birincil Düğme
+            </button>
+            <button
+              type="button"
+              className="h-9 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200"
+              tabIndex={-1}
+            >
+              İkincil
+            </button>
+          </div>
+        </section>
       </div>
 
       <p className="mt-4 text-xs leading-5 text-neutral-500 dark:text-neutral-400">

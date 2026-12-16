@@ -128,6 +128,8 @@ describe("loadAppearanceSettings", () => {
     expect(loaded.themeMode).toBe("system");
     expect(loaded.fontSize).toBe(defaultAppearanceSettings.fontSize);
     expect(loaded.reducedMotion).toBe(false);
+    expect(loaded.sidebarWidth).toBe("genis");
+    expect(loaded.defaultPageSize).toBe(6);
   });
 });
 
