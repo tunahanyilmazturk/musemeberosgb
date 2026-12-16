@@ -143,6 +143,7 @@ src/
 | `osgbhub-offers-v2`                                                                                                        | Teklifler (v1'den taşınır)                                    |
 | `osgbhub-cover-templates-v2`                                                                                               | Önyazı şablonları (v1 özel şablonları korunur)                |
 | `osgbhub-screenings-v2`                                                                                                    | Taramalar (v1'den taşınır)                                    |
+| `osgbhub-screening-cover-templates-v1`                                                                                     | Tarama önyazı şablonları                                      |
 | `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                         |
 | `osgbhub-tests-v2`                                                                                                         | Testler                                                       |
 | `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                             |

@@ -11,6 +11,8 @@ import {
   screeningEnd,
   sessionsDurationMinutes,
   type Screening,
+  type ScreeningCondition,
+  type ScreeningDiscountType,
   type ScreeningScheduleSession,
   type ScreeningStatus,
   type ScreeningTestItem,
@@ -40,6 +42,13 @@ export type ScreeningFormValues = {
   endDate?: string;
   endTime?: string;
   extraSessions?: ScreeningScheduleSession[];
+  unitPrice?: string;
+  vatRate?: number;
+  discountRate?: number;
+  discountType?: ScreeningDiscountType;
+  discountAmount?: number;
+  coverLetter?: string;
+  conditions?: ScreeningCondition[];
   location: string;
   employeeCount: string;
   assignedTeam: string;
@@ -108,6 +117,18 @@ export function ScreeningFormModal({
     endTime: initialEnd.endTime,
     extraSessions:
       initialScreening?.extraSessions?.map((session) => ({ ...session })) ?? [],
+    unitPrice: initialScreening?.unitPrice
+      ? String(initialScreening.unitPrice)
+      : "",
+    vatRate: initialScreening?.vatRate ?? 20,
+    discountRate: initialScreening?.discountRate ?? 0,
+    discountType: initialScreening?.discountType ?? "percent",
+    discountAmount: initialScreening?.discountAmount ?? 0,
+    coverLetter: initialScreening?.coverLetter ?? "",
+    conditions:
+      initialScreening?.conditions?.map((condition) => ({
+        ...condition,
+      })) ?? [],
     location: initialScreening?.location ?? "",
     employeeCount: initialScreening
       ? String(initialScreening.employeeCount)
@@ -288,6 +309,35 @@ export function ScreeningFormModal({
               onChange={(next) => update("extraSessions", next)}
             />
           </div>
+
+          <Field label="Birim fiyat (₺)" htmlFor="screening-unit-price">
+            <Input
+              id="screening-unit-price"
+              type="number"
+              min={0}
+              step="0.01"
+              inputMode="decimal"
+              value={values.unitPrice ?? ""}
+              onChange={(event) => update("unitPrice", event.target.value)}
+              placeholder="Örn: 850"
+              className={settingsInputClass}
+            />
+          </Field>
+
+          <Field label="KDV oranı" htmlFor="screening-vat">
+            <select
+              id="screening-vat"
+              value={values.vatRate ?? 20}
+              onChange={(event) =>
+                update("vatRate", Number(event.target.value))
+              }
+              className={settingsSelectClass}
+            >
+              <option value={1}>%1</option>
+              <option value={10}>%10</option>
+              <option value={20}>%20</option>
+            </select>
+          </Field>
 
           <Field label="Konum" htmlFor="screening-location">
             <Input

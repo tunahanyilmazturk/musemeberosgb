@@ -1,8 +1,10 @@
 import {
   allScreeningSessions,
+  enabledScreeningConditions,
   formatScreeningDate,
   formatSessionRange,
   screeningCountdown,
+  screeningPricingTotals,
   screeningScheduleLabel,
   screeningStatusMeta,
   screeningTestCosts,
@@ -118,6 +120,16 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
     ? screeningTypeLabels[screening.type]
     : "Periyodik Muayene";
   const schedule = screeningScheduleLabel(screening);
+  const pricingTotals = screeningPricingTotals({
+    employeeCount: screening.employeeCount,
+    unitPrice: screening.unitPrice ?? 0,
+    vatRate: screening.vatRate ?? 20,
+    discountRate: screening.discountRate,
+    discountType: screening.discountType,
+    discountAmount: screening.discountAmount,
+  });
+  const hasScreeningPricing = (screening.unitPrice ?? 0) > 0;
+  const enabledConditions = enabledScreeningConditions(screening);
   const teamNames = screening.teamMembers ?? [];
   const equipmentNames = screening.equipmentNames ?? [];
   const scheduledLabel = `${schedule.dateLabel}  •  ${schedule.timeLabel}`;
@@ -268,6 +280,20 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
             `${teamNames.length} kişi  •  ${equipmentNames.length} cihaz`,
           ),
         ],
+        ...(hasScreeningPricing
+          ? [
+              [
+                ...metaRow(
+                  "Birim Fiyat",
+                  `${formatMoney(screening.unitPrice ?? 0)} / kişi`,
+                ),
+                ...metaRow(
+                  "Genel Toplam (KDV Dahil)",
+                  formatMoney(pricingTotals.grandTotal),
+                ),
+              ],
+            ]
+          : []),
       ],
     },
     layout: {
@@ -380,6 +406,15 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
       style: "subtitle",
       margin: [0, 4, 0, 12],
     },
+    ...(screening.coverLetter?.trim()
+      ? [
+          {
+            text: screening.coverLetter,
+            style: "bodyText" as const,
+            margin: [0, 0, 0, 12] as [number, number, number, number],
+          },
+        ]
+      : []),
     {
       table: {
         widths: ["25%", "25%", "25%", "25%"],
@@ -396,12 +431,19 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
               schedule.durationLabel,
               `${screening.time} başlangıç`,
             ),
-            kpiCell(
-              "Tahmini Maliyet",
-              hasPricing ? formatMoney(cost.total) : "—",
-              hasPricing ? "test toplamı" : "fiyat girilmedi",
-              true,
-            ),
+            hasScreeningPricing
+              ? kpiCell(
+                  "Genel Toplam",
+                  formatMoney(pricingTotals.grandTotal),
+                  "KDV dahil toplam",
+                  true,
+                )
+              : kpiCell(
+                  "Tahmini Maliyet",
+                  hasPricing ? formatMoney(cost.total) : "—",
+                  hasPricing ? "test toplamı" : "fiyat girilmedi",
+                  true,
+                ),
           ],
         ],
       },
@@ -547,6 +589,20 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
       style: "bodyText",
       margin: [0, 0, 0, 14],
     });
+  }
+
+  if (enabledConditions.length > 0) {
+    content.push(
+      { text: "Tarama Koşulları", style: "h2" } as unknown as Content,
+      {
+        stack: enabledConditions.map((condition, index) => ({
+          text: `${index + 1}. ${condition.text}`,
+          style: "bodyText" as const,
+          margin: [0, 0, 0, 4] as [number, number, number, number],
+        })),
+        margin: [0, 0, 0, 14],
+      } as unknown as Content,
+    );
   }
 
   content.push({

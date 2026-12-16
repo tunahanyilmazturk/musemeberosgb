@@ -2,7 +2,8 @@ import {
   loadCompanies,
   saveCompanies,
 } from "@/features/companies/data/companies-data";
-import { formatDateTr } from "@/lib/format";
+import type { CoverTemplate } from "@/features/offers/data/cover-templates-data";
+import { formatDateTr, formatMoney } from "@/lib/format";
 import { migrateStorageKey, readStorage, writeStorage } from "@/lib/storage";
 
 export const SCREENINGS_STORAGE_KEY = "osgbhub-screenings-v2";
@@ -40,6 +41,14 @@ export type ScreeningScheduleSession = {
   endTime: string;
 };
 
+export type ScreeningDiscountType = "percent" | "amount";
+
+export type ScreeningCondition = {
+  id: string;
+  text: string;
+  enabled: boolean;
+};
+
 export type Screening = {
   id: number;
   companyId: number;
@@ -56,6 +65,13 @@ export type Screening = {
   endDate?: string;
   endTime?: string;
   extraSessions?: ScreeningScheduleSession[];
+  unitPrice?: number;
+  vatRate?: number;
+  discountRate?: number;
+  discountType?: ScreeningDiscountType;
+  discountAmount?: number;
+  coverLetter?: string;
+  conditions?: ScreeningCondition[];
   location: string;
   employeeCount: number;
   assignedTeam: string;
@@ -720,4 +736,328 @@ export function completeScreening(
   );
   saveCompanies(nextCompanies);
   return { screenings: nextScreenings, companiesUpdated: true };
+}
+
+export function screeningPricingTotals(input: {
+  employeeCount: number;
+  unitPrice: number;
+  vatRate: number;
+  discountRate?: number;
+  discountType?: ScreeningDiscountType;
+  discountAmount?: number;
+}) {
+  const subtotal = input.employeeCount * input.unitPrice;
+  const discountAmount =
+    input.discountType === "amount"
+      ? Math.min(subtotal, Math.max(0, Math.round(input.discountAmount ?? 0)))
+      : Math.round(subtotal * ((input.discountRate ?? 0) / 100));
+  const netSubtotal = subtotal - discountAmount;
+  const vatAmount = Math.round(netSubtotal * (input.vatRate / 100));
+  return {
+    subtotal,
+    discountAmount,
+    netSubtotal,
+    vatAmount,
+    grandTotal: netSubtotal + vatAmount,
+  };
+}
+
+export function enabledScreeningConditions(screening: {
+  conditions?: ScreeningCondition[];
+}): ScreeningCondition[] {
+  return (screening.conditions ?? []).filter(
+    (condition) => condition.enabled && condition.text.trim(),
+  );
+}
+
+export type ScreeningConditionContext = {
+  companyName: string;
+  screeningType: ScreeningType;
+  employeeCount: number;
+  tests: string[];
+  packageName: string;
+  date: string;
+  scheduleLabel: string;
+  location: string;
+  teamCount: number;
+  equipmentCount: number;
+  paymentDays: string;
+  unitPrice: number;
+  vatRate: number;
+  subtotal: number;
+  grandTotal: number;
+  discountText?: string;
+  currency: string;
+};
+
+export function buildScreeningConditions(
+  ctx: ScreeningConditionContext,
+): ScreeningCondition[] {
+  const company = ctx.companyName.trim() || "İlgili firma";
+  const typePhrase =
+    ctx.screeningType === "ise-giris"
+      ? "İşe Giriş Muayenesi"
+      : "Periyodik Muayene";
+  const employeeText =
+    ctx.employeeCount > 0
+      ? `${ctx.employeeCount.toLocaleString("tr-TR")} çalışan`
+      : "çalışanlar";
+  const scopeText =
+    ctx.tests.length > 0
+      ? ctx.tests.length <= 3
+        ? ctx.tests.join(", ")
+        : `${ctx.tests.slice(0, 3).join(", ")} ve ${ctx.tests.length - 3} ek test`
+      : ctx.packageName;
+  const dateText = formatDateTr(ctx.date) || "belirtilecek tarih";
+  const locationText = ctx.location.trim()
+    ? `, ${ctx.location.trim()} konumunda`
+    : "";
+
+  const conditions: ScreeningCondition[] = [
+    {
+      id: "kapsam",
+      enabled: true,
+      text: `Bu tarama planı, ${company} bünyesinde ${employeeText} için ${typePhrase} kapsamında ${scopeText} hizmetlerini kapsar.`,
+    },
+    {
+      id: "program",
+      enabled: true,
+      text: `Tarama ${dateText} tarihinde ${ctx.scheduleLabel} saatleri arasında${locationText} gerçekleştirilecektir; vardiya düzeni plana göre uygulanır.`,
+    },
+    {
+      id: "odeme",
+      enabled: true,
+      text: `Ödeme koşulları ${ctx.paymentDays} gün vadeli olup fatura, hizmetin tamamlanmasının ardından düzenlenir.`,
+    },
+    {
+      id: "fiyat",
+      enabled: true,
+      text:
+        ctx.unitPrice > 0
+          ? `Birim fiyat ${formatMoney(ctx.unitPrice, ctx.currency)} olup KDV (%${ctx.vatRate}) hariçtir; ara toplam ${formatMoney(ctx.subtotal, ctx.currency)}, KDV dahil genel toplam ${formatMoney(ctx.grandTotal, ctx.currency)} olarak hesaplanmıştır.`
+          : `Birim fiyat, seçilen test ve hizmetlere göre hesaplanır; KDV oranı %${ctx.vatRate} olarak uygulanır.`,
+    },
+  ];
+
+  if (ctx.discountText) {
+    conditions.push({
+      id: "indirim",
+      enabled: true,
+      text: `Tarama tutarına ${ctx.discountText} indirim uygulanmış olup fiyatlar indirimli tutarlar üzerinden hesaplanmıştır.`,
+    });
+  }
+
+  if (ctx.teamCount > 0 || ctx.equipmentCount > 0) {
+    conditions.push({
+      id: "ekipman",
+      enabled: true,
+      text: `Tarama, ${ctx.teamCount} kişilik sağlık ekibi ve ${ctx.equipmentCount} cihaz/araç ile yürütülecektir; kullanılacak cihazların kalibrasyonları geçerlidir.`,
+    });
+  }
+
+  conditions.push(
+    {
+      id: "erteleme",
+      enabled: true,
+      text: "Program değişiklikleri ve erteleme talepleri, tarama tarihinden en az 48 saat önce bildirilmelidir.",
+    },
+    {
+      id: "gizlilik",
+      enabled: true,
+      text: "Çalışanlara ait kişisel sağlık verileri KVKK ve ilgili mevzuat kapsamında gizli tutulur; sonuçlar yalnızca gerekli kişilerle paylaşılır.",
+    },
+  );
+
+  return conditions;
+}
+
+export type ScreeningCoverTemplate = CoverTemplate;
+
+export const SCREENING_COVER_TEMPLATES_KEY =
+  "osgbhub-screening-cover-templates-v1";
+
+const screeningResmiBody = `Sayın {firma} Yönetimi,
+
+{firma} bünyesinde gerçekleştirilecek {turUzun} taramasına ilişkin planımızı bilgilerinize sunarız.
+
+{kapsam}
+
+Taramamız {tarih} tarihinde başlayıp {gecerlilik} tarihine kadar sürecektir. Kapsam; {kisi} çalışan için {testSayisi} test/tetkik kaleminden oluşan {paket} içeriğini içermektedir. Kişi başı birim fiyatımız {birim} olup KDV dahil genel toplam {toplam} olarak hesaplanmıştır. Ödeme koşulları {odeme} gün vadedir.
+
+Muayene ve test süreçleri, işyeri hekimlerimiz ve sağlık ekibimizce mevzuata uygun şekilde mobil sağlık tarama araçlarımızla tesisinizde gerçekleştirilecektir. Sonuçlar gizlilik esasına göre değerlendirilecek, toplu rapor işveren bilgisine sunulacaktır.
+
+Planımızı değerlendirdiğiniz için teşekkür eder, çalışmalarınızda başarılar dileriz.
+
+Saygılarımızla`;
+
+const screeningKisaBody = `Sayın {firma} Yönetimi,
+
+{firma} için hazırladığımız {tur} tarama planımız ektedir. {ozet} Taramamız {kisi} çalışanı kapsamakta olup {tarih} tarihinde başlayıp {gecerlilik} tarihine kadar sürecektir; KDV dahil genel toplam {toplam}’dır (birim fiyat {birim}).
+
+Planımızın değerlendirilmesini rica eder, saygılar sunarız.`;
+
+const screeningDetayliBody = `Sayın {firma} Yönetimi,
+
+Bu ön yazı; {firma} bünyesinde gerçekleştirilecek {turUzun} taramasının kapsamını, fiyatlandırmasını ve uygulama esaslarını özetlemek amacıyla hazırlanmıştır.
+
+{kapsam}
+
+Tarama Kapsamı:
+• Test içeriği: {testler}
+• Kapsanan çalışan sayısı: {kisi}
+• Test/tetkik kalemi: {testSayisi}
+• Tarama başlangıç tarihi: {tarih}
+• Tarama bitiş tarihi: {gecerlilik}
+• Birim fiyat: {birim}
+• KDV dahil genel toplam: {toplam}
+• Uygulanan indirim: {indirim}
+• Ödeme koşulları: {odeme} gün vade
+
+Muayene ve test süreçleri, işyeri hekimlerimiz ve sağlık ekibimizce mevzuata uygun şekilde mobil sağlık tarama araçlarımızla tesisinizde gerçekleştirilecektir. Sonuçlar gizlilik esasına göre değerlendirilecek, toplu rapor işveren bilgisine sunulacaktır.
+
+Planımızı değerlendirdiğiniz için teşekkür eder, çalışmalarınızda başarılar dileriz.
+
+Saygılarımızla`;
+
+export const defaultScreeningCoverTemplates: ScreeningCoverTemplate[] = [
+  {
+    id: "resmi",
+    label: "Resmi",
+    description: "Kurumsal ve detaylı standart metin",
+    body: screeningResmiBody,
+    builtin: true,
+  },
+  {
+    id: "kisa",
+    label: "Kısa ve Net",
+    description: "Bir bakışta özetleyen kısa metin",
+    body: screeningKisaBody,
+    builtin: true,
+  },
+  {
+    id: "detayli",
+    label: "Detaylı",
+    description: "Kapsam maddeleriyle ayrıntılı metin",
+    body: screeningDetayliBody,
+    builtin: true,
+  },
+];
+
+function isScreeningCoverTemplate(
+  value: unknown,
+): value is ScreeningCoverTemplate {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const template = value as Partial<ScreeningCoverTemplate>;
+  return (
+    typeof template.id === "string" &&
+    typeof template.label === "string" &&
+    typeof template.body === "string"
+  );
+}
+
+export function loadScreeningCoverTemplates(): ScreeningCoverTemplate[] {
+  try {
+    const raw = readStorage(SCREENING_COVER_TEMPLATES_KEY);
+    if (!raw) {
+      return defaultScreeningCoverTemplates.map((template) => ({
+        ...template,
+      }));
+    }
+    const parsed = JSON.parse(raw) as unknown[];
+    if (Array.isArray(parsed)) {
+      const templates = parsed.filter(isScreeningCoverTemplate);
+      if (templates.length > 0) {
+        return templates;
+      }
+    }
+    return defaultScreeningCoverTemplates.map((template) => ({
+      ...template,
+    }));
+  } catch {
+    return defaultScreeningCoverTemplates.map((template) => ({ ...template }));
+  }
+}
+
+export function saveScreeningCoverTemplates(
+  templates: ScreeningCoverTemplate[],
+) {
+  writeStorage(SCREENING_COVER_TEMPLATES_KEY, JSON.stringify(templates));
+}
+
+export type ScreeningCoverContext = {
+  companyName: string;
+  screeningType: ScreeningType;
+  employeeCount: number;
+  packageName: string;
+  tests: string[];
+  date: string;
+  endDate: string;
+  paymentDays: string;
+  currency?: string;
+  unitPrice?: number;
+  grandTotal?: number;
+  discountText?: string;
+};
+
+export function renderScreeningCoverTemplate(
+  body: string,
+  ctx: ScreeningCoverContext,
+): string {
+  const typeLabel = screeningTypeLabels[ctx.screeningType];
+  const isIseGiris = ctx.screeningType === "ise-giris";
+  const typePhrase = isIseGiris ? "İşe Giriş Muayenesi" : "Periyodik Muayene";
+  const employeeText =
+    ctx.employeeCount > 0
+      ? `${ctx.employeeCount.toLocaleString("tr-TR")} çalışanı`
+      : "çalışanlarınızı";
+  const testsText =
+    ctx.tests.length > 0
+      ? ctx.tests.length <= 4
+        ? ctx.tests.join(", ")
+        : `${ctx.tests.slice(0, 4).join(", ")} ve ${ctx.tests.length - 4} ek test`
+      : ctx.packageName;
+  const endText = ctx.endDate
+    ? formatDateTr(ctx.endDate)
+    : "belirtilecek tarihe kadar";
+  const currency = ctx.currency ?? "TRY";
+
+  const scopeText = isIseGiris
+    ? "İşe giriş muayenelerinde; çalışanın işe uygunluğu, yapacağı işin gerektirdiği sağlık şartlarına uygunluğu ve yasal yükümlülüklere uygunluğu mevzuata göre değerlendirilir. Muayene; fizik muayene, gerekli laboratuvar ve görüntüleme tetkikleri ile işyeri hekimi değerlendirmesini kapsar. Uygunluk durumuna göre işe giriş sağlık raporu düzenlenir ve periyodik takip planı oluşturulur."
+    : "Periyodik muayenelerde; çalışanların sağlık durumları, maruz kaldıkları riskler ve işin gerektirdiği takip aralıklarına göre düzenli aralıklarla izlenir. Her dönem bulgular önceki dönemlerle karşılaştırılarak değerlendirilir; gerekli görülen durumlarda ileri tetkik ve uzmana yönlendirme önerilir. Böylece olası sağlık risklerinin erken dönemde tespit edilmesi amaçlanır.";
+  const summaryText = isIseGiris
+    ? "İşe giriş sağlık raporu ve işe uygunluk değerlendirmesini kapsar."
+    : "Düzenli sağlık gözetimi ve takip muayenelerini kapsar.";
+
+  const values: Record<string, string> = {
+    "{firma}": ctx.companyName,
+    "{tur}": typeLabel,
+    "{turUzun}": typePhrase,
+    "{kapsam}": scopeText,
+    "{ozet}": summaryText,
+    "{calisan}": employeeText,
+    "{kisi}":
+      ctx.employeeCount > 0 ? ctx.employeeCount.toLocaleString("tr-TR") : "—",
+    "{paket}": ctx.packageName,
+    "{testler}": testsText,
+    "{testSayisi}": ctx.tests.length.toLocaleString("tr-TR"),
+    "{birim}":
+      ctx.unitPrice && ctx.unitPrice > 0
+        ? formatMoney(ctx.unitPrice, currency)
+        : "—",
+    "{toplam}":
+      ctx.grandTotal && ctx.grandTotal > 0
+        ? formatMoney(ctx.grandTotal, currency)
+        : "—",
+    "{indirim}": ctx.discountText ?? "Yok",
+    "{tarih}": formatDateTr(ctx.date),
+    "{gecerlilik}": endText,
+    "{odeme}": ctx.paymentDays,
+  };
+
+  return Object.entries(values).reduce(
+    (text, [token, value]) => text.split(token).join(value),
+    body,
+  );
 }

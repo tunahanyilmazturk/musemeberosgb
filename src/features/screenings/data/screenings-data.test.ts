@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   allScreeningSessions,
+  buildScreeningConditions,
   buildScreeningTitle,
+  enabledScreeningConditions,
+  renderScreeningCoverTemplate,
+  screeningPricingTotals,
   formatScreeningDate,
   formatSessionRange,
   formatTimeRange,
@@ -315,5 +319,120 @@ describe("çoklu saat aralıkları (vardiyalar)", () => {
     expect(schedule.dateLabel).toBe("15 Ara 2026");
     expect(schedule.multiDay).toBe(false);
     expect(schedule.endTime).toBe("22:00");
+  });
+});
+
+describe("screeningPricingTotals", () => {
+  it("yüzde indirim ve KDV ile genel toplamı hesaplar", () => {
+    expect(
+      screeningPricingTotals({
+        employeeCount: 10,
+        unitPrice: 1000,
+        vatRate: 20,
+        discountRate: 10,
+        discountType: "percent",
+      }),
+    ).toEqual({
+      subtotal: 10000,
+      discountAmount: 1000,
+      netSubtotal: 9000,
+      vatAmount: 1800,
+      grandTotal: 10800,
+    });
+  });
+
+  it("tutar indirimi ara toplamı aşamaz", () => {
+    const totals = screeningPricingTotals({
+      employeeCount: 2,
+      unitPrice: 100,
+      vatRate: 10,
+      discountType: "amount",
+      discountAmount: 9999,
+    });
+    expect(totals.discountAmount).toBe(200);
+    expect(totals.grandTotal).toBe(0);
+  });
+});
+
+describe("buildScreeningConditions", () => {
+  const baseContext = {
+    companyName: "Atlas A.Ş.",
+    screeningType: "ise-giris" as const,
+    employeeCount: 25,
+    tests: ["ALT", "AST"],
+    packageName: "İşe Giriş Taraması",
+    date: "2026-12-15",
+    scheduleLabel: "08:00 – 12:00",
+    location: "İstanbul • Tesis",
+    teamCount: 3,
+    equipmentCount: 2,
+    paymentDays: "30",
+    unitPrice: 850,
+    vatRate: 20,
+    subtotal: 21250,
+    grandTotal: 25500,
+    currency: "TRY",
+  };
+
+  it("tarama kapsamı, program ve fiyat maddelerini üretir", () => {
+    const conditions = buildScreeningConditions(baseContext);
+    const ids = conditions.map((condition) => condition.id);
+    expect(ids).toContain("kapsam");
+    expect(ids).toContain("program");
+    expect(ids).toContain("fiyat");
+    expect(ids).toContain("ekipman");
+    expect(ids).not.toContain("indirim");
+    expect(conditions[0].text).toContain("Atlas A.Ş.");
+    expect(conditions[0].text).toContain("25 çalışan");
+    expect(
+      conditions.find((condition) => condition.id === "program")?.text,
+    ).toContain("08:00 – 12:00");
+  });
+
+  it("indirim varsa indirim maddesini ekler", () => {
+    const conditions = buildScreeningConditions({
+      ...baseContext,
+      discountText: "%10",
+    });
+    expect(conditions.map((condition) => condition.id)).toContain("indirim");
+  });
+
+  it("enabledScreeningConditions yalnızca etkin maddeleri döner", () => {
+    expect(
+      enabledScreeningConditions({
+        conditions: [
+          { id: "a", text: "Madde A", enabled: true },
+          { id: "b", text: "Madde B", enabled: false },
+          { id: "c", text: "  ", enabled: true },
+        ],
+      }).map((condition) => condition.id),
+    ).toEqual(["a"]);
+  });
+});
+
+describe("renderScreeningCoverTemplate", () => {
+  it("yer tutucuları tarama bilgisiyle doldurur", () => {
+    const text = renderScreeningCoverTemplate(
+      "{firma} | {tur} | {tarih} | {gecerlilik} | {kisi} | {birim} | {toplam}",
+      {
+        companyName: "Atlas A.Ş.",
+        screeningType: "periyodik",
+        employeeCount: 40,
+        packageName: "Periyodik Muayene",
+        tests: ["ALT"],
+        date: "2026-12-15",
+        endDate: "2026-12-16",
+        paymentDays: "30",
+        currency: "TRY",
+        unitPrice: 500,
+        grandTotal: 24000,
+      },
+    );
+    expect(text).toContain("Atlas A.Ş.");
+    expect(text).toContain("Periyodik Muayene");
+    expect(text).toContain("15 Ara 2026");
+    expect(text).toContain("16 Ara 2026");
+    expect(text).toContain("40");
+    expect(text).not.toContain("{firma}");
   });
 });

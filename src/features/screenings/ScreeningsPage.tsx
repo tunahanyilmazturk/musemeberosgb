@@ -46,9 +46,12 @@ import {
   type ScreeningStatus,
 } from "@/features/screenings/data/screenings-data";
 import {
+  OFFERS_SETTINGS_KEY,
   SCREENINGS_SETTINGS_KEY,
+  defaultOffersSettings,
   defaultScreeningsSettings,
   loadSettings,
+  type OffersSettings,
   type ScreeningsSettings,
 } from "@/features/settings/data/settings-data";
 import { readStorage, writeStorage } from "@/lib/storage";
@@ -71,6 +74,9 @@ export function ScreeningsPage() {
   const [screenings, setScreenings] = useState<Screening[]>(loadScreenings);
   const [prefs] = useState<ScreeningsSettings>(() =>
     loadSettings(SCREENINGS_SETTINGS_KEY, defaultScreeningsSettings),
+  );
+  const [offersPrefs] = useState<OffersSettings>(() =>
+    loadSettings(OFFERS_SETTINGS_KEY, defaultOffersSettings),
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -171,6 +177,8 @@ export function ScreeningsPage() {
     const companies = loadCompanies();
     const companyId =
       companies.find((company) => company.name === values.companyName)?.id ?? 0;
+    const parsedUnitPrice =
+      Number.parseFloat((values.unitPrice ?? "").replace(",", ".")) || 0;
     const employeeCount = Number.parseInt(values.employeeCount, 10) || 0;
     const durationMinutes =
       sessionsDurationMinutes([
@@ -206,6 +214,19 @@ export function ScreeningsPage() {
         extraSessions: values.extraSessions?.length
           ? values.extraSessions
           : undefined,
+        unitPrice:
+          parsedUnitPrice > 0 ? parsedUnitPrice : editingScreening.unitPrice,
+        vatRate: values.vatRate ?? editingScreening.vatRate,
+        discountRate: values.discountRate ?? editingScreening.discountRate,
+        discountType: values.discountType ?? editingScreening.discountType,
+        discountAmount:
+          values.discountAmount ?? editingScreening.discountAmount,
+        coverLetter: values.coverLetter?.trim()
+          ? values.coverLetter
+          : editingScreening.coverLetter,
+        conditions: values.conditions?.length
+          ? values.conditions
+          : editingScreening.conditions,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
@@ -241,6 +262,15 @@ export function ScreeningsPage() {
         extraSessions: values.extraSessions?.length
           ? values.extraSessions
           : undefined,
+        unitPrice: parsedUnitPrice > 0 ? parsedUnitPrice : undefined,
+        vatRate: values.vatRate,
+        discountRate: values.discountRate,
+        discountType: values.discountType,
+        discountAmount: values.discountAmount,
+        coverLetter: values.coverLetter?.trim()
+          ? values.coverLetter
+          : undefined,
+        conditions: values.conditions?.length ? values.conditions : undefined,
         location: values.location,
         employeeCount,
         assignedTeam: values.assignedTeam,
@@ -316,6 +346,9 @@ export function ScreeningsPage() {
         defaultDurationMinutes={
           Number.parseInt(prefs.defaultDuration, 10) || 120
         }
+        defaultVatRate={Number.parseInt(offersPrefs.vatRate, 10) || 20}
+        currency={offersPrefs.currency}
+        paymentDays={offersPrefs.paymentDays}
         onBack={() => setCreateOpen(false)}
         onSave={(values) => {
           handleSave(values);

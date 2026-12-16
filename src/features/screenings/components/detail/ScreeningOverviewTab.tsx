@@ -13,6 +13,7 @@ import { cardClass } from "@/features/dashboard/dashboard.styles";
 import type { Company } from "@/features/companies/data/companies-data";
 import {
   screeningCountdown,
+  screeningPricingTotals,
   screeningScheduleLabel,
   screeningStatusMeta,
   type Screening,
@@ -50,6 +51,15 @@ export function ScreeningOverviewTab({
   const equipmentNames = screening.equipmentNames ?? [];
   const countdown = screeningCountdown(screening.date, screening.status);
   const schedule = screeningScheduleLabel(screening);
+  const pricingTotals = screeningPricingTotals({
+    employeeCount: screening.employeeCount,
+    unitPrice: screening.unitPrice ?? 0,
+    vatRate: screening.vatRate ?? 20,
+    discountRate: screening.discountRate,
+    discountType: screening.discountType,
+    discountAmount: screening.discountAmount,
+  });
+  const hasPricing = (screening.unitPrice ?? 0) > 0;
   const cancelled = screening.status === "iptal";
   const activeIndex = lifecycle.findIndex(
     (stage) => stage.id === screening.status,
@@ -93,12 +103,22 @@ export function ScreeningOverviewTab({
         />
         <MetricCard
           icon={TrendingUp}
-          label="Tahmini Test Maliyeti"
-          value={cost.total > 0 ? formatMoney(cost.total) : "—"}
+          label={
+            hasPricing ? "Genel Toplam (KDV Dahil)" : "Tahmini Test Maliyeti"
+          }
+          value={
+            hasPricing
+              ? formatMoney(pricingTotals.grandTotal)
+              : cost.total > 0
+                ? formatMoney(cost.total)
+                : "—"
+          }
           sub={
-            cost.total > 0
-              ? `Kişi başı ${formatMoney(cost.unitPrice)}`
-              : "Test maliyeti girilmedi"
+            hasPricing
+              ? `Birim ${formatMoney(screening.unitPrice ?? 0)} • KDV %${screening.vatRate ?? 20}`
+              : cost.total > 0
+                ? `Kişi başı ${formatMoney(cost.unitPrice)}`
+                : "Test maliyeti girilmedi"
           }
         />
       </div>

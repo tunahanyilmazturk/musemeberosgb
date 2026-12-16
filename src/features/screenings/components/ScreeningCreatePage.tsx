@@ -5,11 +5,15 @@ import {
   CalendarDays,
   Check,
   ClipboardCheck,
+  FileText,
   FlaskConical,
+  ScrollText,
   Users,
+  Wallet,
   Wrench,
 } from "lucide-react";
 
+import { ModalShell } from "@/components/layout/ModalShell";
 import { WizardShell, type WizardStep } from "@/components/layout/WizardShell";
 import {
   coveragePercent,
@@ -19,22 +23,34 @@ import {
   loadEquipment,
   type Equipment,
 } from "@/features/equipment/data/equipment-data";
+import { CoverTemplateManager } from "@/features/offers/components/CoverTemplateManager";
 import type { ScreeningFormValues } from "@/features/screenings/components/ScreeningFormModal";
 import { ScreeningStepCompany } from "@/features/screenings/components/steps/ScreeningStepCompany";
 import { ScreeningStepPlanning } from "@/features/screenings/components/steps/ScreeningStepPlanning";
 import type { ScreeningSelectedItem } from "@/features/screenings/components/steps/ScreeningSelectedItemRow";
 import { ScreeningStepSummary } from "@/features/screenings/components/steps/ScreeningStepSummary";
+import { ScreeningStepConditions } from "@/features/screenings/components/steps/ScreeningStepConditions";
+import { ScreeningStepCover } from "@/features/screenings/components/steps/ScreeningStepCover";
 import { ScreeningStepEquipment } from "@/features/screenings/components/steps/ScreeningStepEquipment";
+import { ScreeningStepPricing } from "@/features/screenings/components/steps/ScreeningStepPricing";
 import { ScreeningStepTeamMembers } from "@/features/screenings/components/steps/ScreeningStepTeamMembers";
 import { ScreeningStepTests } from "@/features/screenings/components/steps/ScreeningStepTests";
 import {
   allScreeningSessions,
+  buildScreeningConditions,
   buildScreeningTitle,
   isScheduleSessionsValid,
+  loadScreeningCoverTemplates,
   loadScreenings,
+  renderScreeningCoverTemplate,
+  saveScreeningCoverTemplates,
   scheduleEnd,
   scheduleSessionsOverlap,
+  screeningPricingTotals,
+  screeningScheduleLabel,
   sessionsDurationMinutes,
+  type ScreeningCondition,
+  type ScreeningCoverTemplate,
   type ScreeningScheduleSession,
   type ScreeningType,
 } from "@/features/screenings/data/screenings-data";
@@ -43,7 +59,7 @@ import {
   loadTests,
   type ScreeningTest,
 } from "@/features/tests/data/tests-data";
-import { todayIso } from "@/lib/format";
+import { formatMoney, todayIso } from "@/lib/format";
 
 const steps: WizardStep[] = [
   {
@@ -77,6 +93,24 @@ const steps: WizardStep[] = [
     icon: CalendarDays,
   },
   {
+    id: "fiyat",
+    label: "Fiyatlandırma",
+    description: "Birim fiyat, KDV ve indirim",
+    icon: Wallet,
+  },
+  {
+    id: "kosullar",
+    label: "Koşullar",
+    description: "Tarama şartları ve maddeler",
+    icon: FileText,
+  },
+  {
+    id: "onyazi",
+    label: "Önyazı",
+    description: "Tarama ön yazısı ve şablonlar",
+    icon: ScrollText,
+  },
+  {
     id: "ozet",
     label: "Özet ve Onay",
     description: "Kayıt öncesi son kontrol",
@@ -108,10 +142,16 @@ function durationMinutesFromValues(values: ScreeningFormValues): number {
 
 export function ScreeningCreatePage({
   defaultDurationMinutes,
+  defaultVatRate,
+  currency,
+  paymentDays,
   onBack,
   onSave,
 }: {
   defaultDurationMinutes: number;
+  defaultVatRate: number;
+  currency: string;
+  paymentDays: string;
   onBack: () => void;
   onSave: (values: ScreeningFormValues) => void;
 }) {
@@ -144,6 +184,13 @@ export function ScreeningCreatePage({
       endDate: initialEnd.endDate,
       endTime: initialEnd.endTime,
       extraSessions: [],
+      unitPrice: "",
+      vatRate: defaultVatRate,
+      discountRate: 0,
+      discountType: "percent",
+      discountAmount: 0,
+      coverLetter: "",
+      conditions: [],
       location: firstCompany ? `${firstCompany.city} • Tesis` : "",
       employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
       assignedTeam: firstActiveMember?.name ?? "",
@@ -162,6 +209,19 @@ export function ScreeningCreatePage({
   const [bulkQty, setBulkQty] = useState(() =>
     firstCompany ? String(firstCompany.employeeCount) : "",
   );
+  const [conditionsEdited, setConditionsEdited] = useState(false);
+  const [newConditionText, setNewConditionText] = useState("");
+  const [coverTemplates, setCoverTemplates] = useState(
+    loadScreeningCoverTemplates,
+  );
+  const [coverTemplateId, setCoverTemplateId] = useState(
+    () => loadScreeningCoverTemplates()[0]?.id ?? "resmi",
+  );
+  const [coverManagerOpen, setCoverManagerOpen] = useState(false);
+  const [coverEdited, setCoverEdited] = useState(false);
+  const selectedCoverTemplate =
+    coverTemplates.find((template) => template.id === coverTemplateId) ??
+    coverTemplates[0];
 
   const selectedCompany = companies.find(
     (company) => company.name === values.companyName,
@@ -185,6 +245,121 @@ export function ScreeningCreatePage({
     (sum, item) => sum + (Number.parseInt(item.qty, 10) || 0),
     0,
   );
+
+  const unitPriceNumber =
+    Number.parseFloat((values.unitPrice ?? "").replace(",", ".")) || 0;
+  const discountRate = values.discountRate ?? 0;
+  const discountType = values.discountType ?? "percent";
+  const discountAmountValue = values.discountAmount ?? 0;
+  const isDiscountActive =
+    discountType === "amount" ? discountAmountValue > 0 : discountRate > 0;
+  const pricingTotals = screeningPricingTotals({
+    employeeCount: employeeNumber,
+    unitPrice: unitPriceNumber,
+    vatRate: values.vatRate ?? defaultVatRate,
+    discountRate,
+    discountType,
+    discountAmount: discountAmountValue,
+  });
+
+  function pricingFrom(v: ScreeningFormValues) {
+    const emp = Number.parseInt(v.employeeCount, 10) || 0;
+    const unit = Number.parseFloat((v.unitPrice ?? "").replace(",", ".")) || 0;
+    const dRate = v.discountRate ?? 0;
+    const dType = v.discountType ?? "percent";
+    const dAmount = v.discountAmount ?? 0;
+    const active = dType === "amount" ? dAmount > 0 : dRate > 0;
+    return {
+      unitPrice: unit,
+      totals: screeningPricingTotals({
+        employeeCount: emp,
+        unitPrice: unit,
+        vatRate: v.vatRate ?? defaultVatRate,
+        discountRate: dRate,
+        discountType: dType,
+        discountAmount: dAmount,
+      }),
+      discountText: active
+        ? dType === "amount"
+          ? formatMoney(dAmount, currency)
+          : `%${dRate}`
+        : undefined,
+    };
+  }
+
+  function packageNameFrom(v: ScreeningFormValues): string {
+    const names = v.tests ?? [];
+    if (names.length === 1) {
+      return names[0];
+    }
+    if (names.length > 1) {
+      return `${names[0]} + ${names.length - 1} test daha`;
+    }
+    return buildScreeningTitle("", v.type ?? "ise-giris");
+  }
+
+  function conditionsContextFrom(v: ScreeningFormValues) {
+    const pricing = pricingFrom(v);
+    return {
+      companyName: v.companyName,
+      screeningType: (v.type ?? "ise-giris") as ScreeningType,
+      employeeCount: Number.parseInt(v.employeeCount, 10) || 0,
+      tests: v.tests ?? [],
+      packageName: packageNameFrom(v),
+      date: v.date,
+      scheduleLabel: screeningScheduleLabel({
+        date: v.date,
+        time: v.time,
+        endDate: v.endDate,
+        endTime: v.endTime,
+        durationMinutes: durationMinutesFromValues(v),
+        extraSessions: v.extraSessions,
+      }).timeLabel,
+      location: v.location,
+      teamCount: (v.teamMembers ?? []).length,
+      equipmentCount: (v.equipmentIds ?? []).length,
+      paymentDays,
+      unitPrice: pricing.unitPrice,
+      vatRate: v.vatRate ?? defaultVatRate,
+      subtotal: pricing.totals.subtotal,
+      grandTotal: pricing.totals.grandTotal,
+      discountText: pricing.discountText,
+      currency,
+    };
+  }
+
+  function coverContextFrom(v: ScreeningFormValues) {
+    const pricing = pricingFrom(v);
+    return {
+      companyName: v.companyName,
+      screeningType: (v.type ?? "ise-giris") as ScreeningType,
+      employeeCount: Number.parseInt(v.employeeCount, 10) || 0,
+      packageName: packageNameFrom(v),
+      tests: v.tests ?? [],
+      date: v.date,
+      endDate: v.endDate ?? v.date,
+      paymentDays,
+      currency,
+      unitPrice: pricing.unitPrice,
+      grandTotal: pricing.totals.grandTotal,
+      discountText: pricing.discountText,
+    };
+  }
+
+  const conditions: ScreeningCondition[] = conditionsEdited
+    ? (values.conditions ?? [])
+    : buildScreeningConditions(conditionsContextFrom(values));
+  const enabledConditions = conditions.filter(
+    (condition) => condition.enabled && condition.text.trim(),
+  );
+
+  const derivedCoverLetter = renderScreeningCoverTemplate(
+    selectedCoverTemplate?.body ?? "",
+    coverContextFrom(values),
+  );
+  const coverText = coverEdited
+    ? (values.coverLetter ?? "")
+    : derivedCoverLetter;
   const selectedEquipment = equipment.filter((item) =>
     selectedEquipmentIds.includes(item.id),
   );
@@ -279,6 +454,21 @@ export function ScreeningCreatePage({
         employeeNumber > 0,
       stepIndex: 4,
     },
+    {
+      label: "Fiyat",
+      ok: unitPriceNumber > 0,
+      stepIndex: 5,
+    },
+    {
+      label: `Koşullar (${enabledConditions.length})`,
+      ok: enabledConditions.length > 0,
+      stepIndex: 6,
+    },
+    {
+      label: "Önyazı",
+      ok: coverText.trim() !== "",
+      stepIndex: 7,
+    },
   ];
 
   function update<K extends keyof ScreeningFormValues>(
@@ -308,6 +498,7 @@ export function ScreeningCreatePage({
 
   function handleCompanyChange(name: string) {
     const company = companies.find((entry) => entry.name === name);
+    const nextEmployeeCount = company ? company.employeeCount : employeeNumber;
     if (company) {
       setBulkQty(String(company.employeeCount));
     }
@@ -320,6 +511,10 @@ export function ScreeningCreatePage({
       employeeCount: company
         ? String(company.employeeCount)
         : current.employeeCount,
+      unitPrice:
+        selectedItems.length > 0 && nextEmployeeCount > 0
+          ? String(Math.round((estimatedTotal / nextEmployeeCount) * 100) / 100)
+          : current.unitPrice,
       location: company ? `${company.city} • Tesis` : current.location,
     }));
   }
@@ -336,6 +531,15 @@ export function ScreeningCreatePage({
 
   function syncSelection(nextItems: ScreeningSelectedItem[]) {
     setSelectedItems(nextItems);
+    const nextTotal = nextItems.reduce((sum, item) => {
+      const qty = Number.parseInt(item.qty, 10) || 0;
+      const price = Number.parseFloat(item.price.replace(",", ".")) || 0;
+      return sum + qty * price;
+    }, 0);
+    const nextUnitPrice =
+      employeeNumber > 0
+        ? Math.round((nextTotal / employeeNumber) * 100) / 100
+        : nextTotal;
     setValues((current) => ({
       ...current,
       tests: nextItems.map((item) => item.name),
@@ -344,6 +548,8 @@ export function ScreeningCreatePage({
         qty: Number.parseInt(item.qty, 10) || 0,
         price: Number.parseFloat(item.price.replace(",", ".")) || 0,
       })),
+      unitPrice:
+        nextItems.length > 0 ? String(nextUnitPrice) : current.unitPrice,
     }));
   }
 
@@ -516,6 +722,73 @@ export function ScreeningCreatePage({
     }));
   }
 
+  function updateConditions(next: ScreeningCondition[]) {
+    setConditionsEdited(true);
+    update("conditions", next);
+  }
+
+  function toggleCondition(id: string) {
+    updateConditions(
+      conditions.map((condition) =>
+        condition.id === id
+          ? { ...condition, enabled: !condition.enabled }
+          : condition,
+      ),
+    );
+  }
+
+  function updateConditionText(id: string, text: string) {
+    updateConditions(
+      conditions.map((condition) =>
+        condition.id === id ? { ...condition, text } : condition,
+      ),
+    );
+  }
+
+  function deleteCondition(id: string) {
+    updateConditions(conditions.filter((condition) => condition.id !== id));
+  }
+
+  function addCondition() {
+    const text = newConditionText.trim();
+    if (!text) {
+      return;
+    }
+    updateConditions([
+      ...conditions,
+      { id: `condition-${Date.now()}`, text, enabled: true },
+    ]);
+    setNewConditionText("");
+  }
+
+  function setAllConditionsEnabled(enabled: boolean) {
+    updateConditions(
+      conditions.map((condition) => ({ ...condition, enabled })),
+    );
+  }
+
+  function regenerateConditions() {
+    setConditionsEdited(false);
+  }
+
+  function handleCoverTemplatesChange(next: ScreeningCoverTemplate[]) {
+    setCoverTemplates(next);
+    saveScreeningCoverTemplates(next);
+    if (!next.some((template) => template.id === coverTemplateId)) {
+      const first = next[0];
+      if (first) {
+        setCoverTemplateId(first.id);
+        setCoverEdited(false);
+      }
+    }
+  }
+
+  function handleCoverTemplateSaved(template: ScreeningCoverTemplate) {
+    if (template.id === coverTemplateId) {
+      setCoverEdited(false);
+    }
+  }
+
   const stepValid = [
     values.companyName.trim() !== "" && values.title.trim() !== "",
     selectedItems.length > 0,
@@ -528,6 +801,9 @@ export function ScreeningCreatePage({
       durationMinutesFromValues(values) > 0 &&
       isScheduleSessionsValid(valuesSessions(values)) &&
       employeeNumber > 0,
+    unitPriceNumber > 0,
+    true,
+    true,
     true,
   ];
 
@@ -545,6 +821,8 @@ export function ScreeningCreatePage({
           qty: Number.parseInt(item.qty, 10) || 0,
           price: Number.parseFloat(item.price.replace(",", ".")) || 0,
         })),
+        conditions,
+        coverLetter: coverText,
       });
       return;
     }
@@ -552,115 +830,190 @@ export function ScreeningCreatePage({
   }
 
   return (
-    <WizardShell
-      title="Yeni Tarama Oluştur"
-      description="Adımları izleyerek taramayı detaylı planlayın; takvim ve istatistikler bu veriden beslenir."
-      backLabel="Taramalara Dön"
-      steps={steps.map((step, index) => ({
-        ...step,
-        valid: stepValid[index] ?? false,
-      }))}
-      currentStep={currentStep}
-      onSelectStep={(index) => setCurrentStep(index)}
-      onBack={onBack}
-      onCancel={onBack}
-      onPrevious={() => setCurrentStep((step) => Math.max(step - 1, 0))}
-      onNext={handleNext}
-      nextLabel={
-        currentStep === steps.length - 1 ? "Taramayı Kaydet" : "Devam Et"
-      }
-      nextDisabled={
-        currentStep === steps.length - 1
-          ? !stepValid.every(Boolean)
-          : !stepValid[currentStep]
-      }
-      nextIcon={currentStep === steps.length - 1 ? Check : undefined}
-    >
-      {currentStep === 0 ? (
-        <ScreeningStepCompany
-          companies={companies}
-          values={values}
-          selectedCompany={selectedCompany}
-          coverage={coverage}
-          onCompanyChange={handleCompanyChange}
-          onTitleChange={(title) => {
-            setTitleEdited(true);
-            update("title", title);
-          }}
-          onTypeChange={handleTypeChange}
-        />
-      ) : null}
+    <>
+      <WizardShell
+        title="Yeni Tarama Oluştur"
+        description="Adımları izleyerek taramayı detaylı planlayın; takvim ve istatistikler bu veriden beslenir."
+        backLabel="Taramalara Dön"
+        steps={steps.map((step, index) => ({
+          ...step,
+          valid: stepValid[index] ?? false,
+        }))}
+        currentStep={currentStep}
+        onSelectStep={(index) => setCurrentStep(index)}
+        onBack={onBack}
+        onCancel={onBack}
+        onPrevious={() => setCurrentStep((step) => Math.max(step - 1, 0))}
+        onNext={handleNext}
+        nextLabel={
+          currentStep === steps.length - 1 ? "Taramayı Kaydet" : "Devam Et"
+        }
+        nextDisabled={
+          currentStep === steps.length - 1
+            ? !stepValid.every(Boolean)
+            : !stepValid[currentStep]
+        }
+        nextIcon={currentStep === steps.length - 1 ? Check : undefined}
+      >
+        {currentStep === 0 ? (
+          <ScreeningStepCompany
+            companies={companies}
+            values={values}
+            selectedCompany={selectedCompany}
+            coverage={coverage}
+            onCompanyChange={handleCompanyChange}
+            onTitleChange={(title) => {
+              setTitleEdited(true);
+              update("title", title);
+            }}
+            onTypeChange={handleTypeChange}
+          />
+        ) : null}
 
-      {currentStep === 1 ? (
-        <ScreeningStepTests
-          filteredTests={filteredTests}
-          selectedItems={selectedItems}
-          categoryOf={categoryOf}
-          estimatedUnitPrice={estimatedUnitPrice}
-          testSearch={testSearch}
-          testCategory={testCategory}
-          bulkQty={bulkQty}
-          onTestSearchChange={setTestSearch}
-          onTestCategoryChange={setTestCategory}
-          onBulkQtyChange={setBulkQty}
-          onApplyBulkQty={applyBulkQty}
-          onToggleTest={toggleTest}
-          onRemoveTest={removeTest}
-          onAddAllFilteredTests={addAllFilteredTests}
-          onClearTests={clearTests}
-          onUpdateItem={updateItem}
-          onAdjustQty={adjustQty}
-        />
-      ) : null}
+        {currentStep === 1 ? (
+          <ScreeningStepTests
+            filteredTests={filteredTests}
+            selectedItems={selectedItems}
+            categoryOf={categoryOf}
+            estimatedUnitPrice={estimatedUnitPrice}
+            testSearch={testSearch}
+            testCategory={testCategory}
+            bulkQty={bulkQty}
+            onTestSearchChange={setTestSearch}
+            onTestCategoryChange={setTestCategory}
+            onBulkQtyChange={setBulkQty}
+            onApplyBulkQty={applyBulkQty}
+            onToggleTest={toggleTest}
+            onRemoveTest={removeTest}
+            onAddAllFilteredTests={addAllFilteredTests}
+            onClearTests={clearTests}
+            onUpdateItem={updateItem}
+            onAdjustQty={adjustQty}
+          />
+        ) : null}
 
-      {currentStep === 2 ? (
-        <ScreeningStepTeamMembers
-          teamMembers={teamMembers}
-          selectedTeamNames={selectedTeamNames}
-          conflicts={teamConflicts}
-          onToggleTeamMember={toggleTeamMember}
-          onSetResponsible={setResponsibleTeamMember}
-          onSelectMembers={selectTeamMembers}
-          onClearSelection={clearTeamSelection}
-        />
-      ) : null}
+        {currentStep === 2 ? (
+          <ScreeningStepTeamMembers
+            teamMembers={teamMembers}
+            selectedTeamNames={selectedTeamNames}
+            conflicts={teamConflicts}
+            onToggleTeamMember={toggleTeamMember}
+            onSetResponsible={setResponsibleTeamMember}
+            onSelectMembers={selectTeamMembers}
+            onClearSelection={clearTeamSelection}
+          />
+        ) : null}
 
-      {currentStep === 3 ? (
-        <ScreeningStepEquipment
-          equipment={equipment}
-          selectedEquipmentIds={selectedEquipmentIds}
-          conflicts={equipmentConflicts}
-          onToggleEquipment={toggleEquipment}
-          onSelectItems={selectEquipmentItems}
-          onClearSelection={clearEquipmentSelection}
-        />
-      ) : null}
+        {currentStep === 3 ? (
+          <ScreeningStepEquipment
+            equipment={equipment}
+            selectedEquipmentIds={selectedEquipmentIds}
+            conflicts={equipmentConflicts}
+            onToggleEquipment={toggleEquipment}
+            onSelectItems={selectEquipmentItems}
+            onClearSelection={clearEquipmentSelection}
+          />
+        ) : null}
 
-      {currentStep === 4 ? (
-        <ScreeningStepPlanning
-          values={values}
-          employeeNumber={employeeNumber}
-          durationNumber={durationNumber}
-          onFieldChange={handleFieldChange}
-        />
-      ) : null}
+        {currentStep === 4 ? (
+          <ScreeningStepPlanning
+            values={values}
+            employeeNumber={employeeNumber}
+            durationNumber={durationNumber}
+            onFieldChange={handleFieldChange}
+          />
+        ) : null}
 
-      {currentStep === 5 ? (
-        <ScreeningStepSummary
-          values={values}
-          employeeNumber={employeeNumber}
-          selectedItems={selectedItems}
-          estimatedTotal={estimatedTotal}
-          totalTestQty={totalTestQty}
-          selectedTeamNames={selectedTeamNames}
-          teamMembers={teamMembers}
-          selectedEquipment={selectedEquipment}
-          summaryChecks={summaryChecks}
-          teamConflicts={teamConflicts}
-          equipmentConflicts={equipmentConflicts}
-          onJumpToStep={(index) => setCurrentStep(index)}
-        />
+        {currentStep === 5 ? (
+          <ScreeningStepPricing
+            currency={currency}
+            values={values}
+            categoryOf={categoryOf}
+            selectedItems={selectedItems}
+            selectedUnitPrice={estimatedUnitPrice}
+            totalQty={totalTestQty}
+            employeeNumber={employeeNumber}
+            unitPriceNumber={unitPriceNumber}
+            totals={pricingTotals}
+            discountRate={discountRate}
+            discountType={discountType}
+            discountAmountValue={discountAmountValue}
+            isDiscountActive={isDiscountActive}
+            onFieldChange={update}
+            onClearTests={clearTests}
+            onBackToTests={() => setCurrentStep(1)}
+            onUpdateItem={updateItem}
+            onAdjustQty={adjustQty}
+            onRemoveTest={removeTest}
+          />
+        ) : null}
+
+        {currentStep === 6 ? (
+          <ScreeningStepConditions
+            paymentDays={paymentDays}
+            conditions={conditions}
+            conditionsEdited={conditionsEdited}
+            newConditionText={newConditionText}
+            onNewConditionTextChange={setNewConditionText}
+            onToggleCondition={toggleCondition}
+            onUpdateConditionText={updateConditionText}
+            onDeleteCondition={deleteCondition}
+            onAddCondition={addCondition}
+            onSetAllConditionsEnabled={setAllConditionsEnabled}
+            onRegenerateConditions={regenerateConditions}
+          />
+        ) : null}
+
+        {currentStep === 7 ? (
+          <ScreeningStepCover
+            coverTemplates={coverTemplates}
+            activeTemplateId={selectedCoverTemplate?.id}
+            coverText={coverText}
+            onSelectTemplate={(template) => {
+              setCoverTemplateId(template.id);
+              setCoverEdited(false);
+            }}
+            onCoverTextChange={(text) => {
+              setCoverEdited(true);
+              update("coverLetter", text);
+            }}
+            onOpenManager={() => setCoverManagerOpen(true)}
+          />
+        ) : null}
+
+        {currentStep === 8 ? (
+          <ScreeningStepSummary
+            values={values}
+            employeeNumber={employeeNumber}
+            selectedItems={selectedItems}
+            estimatedTotal={estimatedTotal}
+            totalTestQty={totalTestQty}
+            selectedTeamNames={selectedTeamNames}
+            teamMembers={teamMembers}
+            selectedEquipment={selectedEquipment}
+            summaryChecks={summaryChecks}
+            teamConflicts={teamConflicts}
+            equipmentConflicts={equipmentConflicts}
+            onJumpToStep={(index) => setCurrentStep(index)}
+          />
+        ) : null}
+      </WizardShell>
+
+      {coverManagerOpen ? (
+        <ModalShell
+          title="Önyazı Şablonları"
+          description="Şablonlarınızı oluşturun, düzenleyin, kopyalayın veya silin. Yer tutucular tarama bilgisiyle otomatik dolar."
+          onClose={() => setCoverManagerOpen(false)}
+          wide
+          className="max-w-3xl"
+        >
+          <CoverTemplateManager
+            templates={coverTemplates}
+            onChange={handleCoverTemplatesChange}
+            onSaved={handleCoverTemplateSaved}
+          />
+        </ModalShell>
       ) : null}
-    </WizardShell>
+    </>
   );
 }
