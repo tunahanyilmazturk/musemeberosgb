@@ -44,10 +44,10 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border p-3",
+        "rounded-2xl border p-3 transition duration-300",
         highlight
           ? "border-transparent bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25"
-          : "border-neutral-200 bg-white dark:border-white/10 dark:bg-neutral-900",
+          : "border-neutral-200 bg-white shadow-sm shadow-neutral-900/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-neutral-900/5 dark:border-white/10 dark:bg-neutral-900 dark:shadow-none dark:hover:shadow-black/30",
       )}
     >
       <div className="flex items-center gap-2">

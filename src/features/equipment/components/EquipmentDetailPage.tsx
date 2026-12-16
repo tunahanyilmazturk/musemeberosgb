@@ -117,8 +117,8 @@ export function EquipmentDetailPage({
           aria-label="Ekipman profili"
         >
           <div className="flex flex-col items-center text-center">
-            <span className="flex size-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
-              <Wrench className="size-10" />
+            <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
+              <Wrench className="size-8" />
             </span>
             <h1 className="mt-3.5 w-full truncate text-lg font-bold tracking-tight">
               {equipment.name}

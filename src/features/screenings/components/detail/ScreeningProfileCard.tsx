@@ -70,8 +70,8 @@ export function ScreeningProfileCard({
       </Button>
 
       <div className="flex flex-col items-center text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
-          <CalendarDays className="size-7" />
+        <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
+          <CalendarDays className="size-8" />
         </span>
         <h1
           className="mt-2.5 line-clamp-2 w-full text-base font-bold leading-snug tracking-tight"
