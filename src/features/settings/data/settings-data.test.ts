@@ -16,9 +16,13 @@ import {
   saveTestCategories,
 } from "@/features/tests/data/tests-data";
 import {
+  APPEARANCE_STORAGE_KEY,
+  defaultAppearanceSettings,
   defaultOrganization,
+  loadAppearanceSettings,
   loadOrganizationSettings,
   organizationPdfInfo,
+  saveSettings,
   type OrganizationSettings,
 } from "@/features/settings/data/settings-data";
 
@@ -26,6 +30,7 @@ afterEach(() => {
   window.localStorage.removeItem(COMPANY_SECTORS_STORAGE_KEY);
   window.localStorage.removeItem(EQUIPMENT_CATEGORIES_STORAGE_KEY);
   window.localStorage.removeItem(TEST_CATEGORIES_STORAGE_KEY);
+  window.localStorage.removeItem(APPEARANCE_STORAGE_KEY);
 });
 
 const fullSettings: OrganizationSettings = {
@@ -109,6 +114,20 @@ describe("kategori listeleri", () => {
     expect(loadTestCategories().length).toBeGreaterThan(0);
     window.localStorage.setItem(COMPANY_SECTORS_STORAGE_KEY, "[]");
     expect(loadCompanySectors().length).toBeGreaterThan(0);
+  });
+});
+
+describe("loadAppearanceSettings", () => {
+  it("kayıt yoksa varsayılan görünümü döner", () => {
+    expect(loadAppearanceSettings()).toEqual(defaultAppearanceSettings);
+  });
+
+  it("kısmi kayıt varsayılanlarla birleşir", () => {
+    saveSettings(APPEARANCE_STORAGE_KEY, { themeMode: "system" });
+    const loaded = loadAppearanceSettings();
+    expect(loaded.themeMode).toBe("system");
+    expect(loaded.fontSize).toBe(defaultAppearanceSettings.fontSize);
+    expect(loaded.reducedMotion).toBe(false);
   });
 });
 

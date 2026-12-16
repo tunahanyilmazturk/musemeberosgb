@@ -25,9 +25,18 @@ export function AppLayout({
   allowedSectionIds?: string[] | null;
   children: ReactNode;
 }) {
-  const { isDark } = useTheme();
+  const { isDark, sidebarCollapsedDefault } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    sidebarCollapsedDefault,
+  );
+  const [prevCollapsedDefault, setPrevCollapsedDefault] = useState(
+    sidebarCollapsedDefault,
+  );
+  if (prevCollapsedDefault !== sidebarCollapsedDefault) {
+    setPrevCollapsedDefault(sidebarCollapsedDefault);
+    setSidebarCollapsed(sidebarCollapsedDefault);
+  }
 
   const activeLabel =
     sections.find((section) => section.id === activeSection)?.label ??

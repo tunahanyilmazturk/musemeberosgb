@@ -1,6 +1,11 @@
-import { Check, Moon, Sun } from "lucide-react";
+import { Check, Monitor, Moon, Sun, Type } from "lucide-react";
 
 import { useTheme } from "@/app/providers/theme-context";
+import { ToggleSwitch } from "@/features/settings/components/SettingsControls";
+import type {
+  FontSizePreference,
+  ThemeMode,
+} from "@/features/settings/data/settings-data";
 import { cn } from "@/lib/utils";
 
 function ThemePreview({ dark }: { dark: boolean }) {
@@ -15,7 +20,7 @@ function ThemePreview({ dark }: { dark: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("flex h-24 overflow-hidden rounded-xl border", trackClass)}
+      className={cn("flex h-20 overflow-hidden rounded-xl border", trackClass)}
     >
       <div className={cn("w-1/3 border-r p-2", railClass)}>
         <div className="size-4 rounded-md bg-gradient-to-br from-blue-600 to-indigo-700" />
@@ -36,60 +41,181 @@ function ThemePreview({ dark }: { dark: boolean }) {
   );
 }
 
+const themeOptions: {
+  id: ThemeMode;
+  label: string;
+  description: string;
+  dark: boolean;
+  icon: typeof Sun;
+}[] = [
+  {
+    id: "light",
+    label: "Aydınlık",
+    description: "Her zaman açık tema",
+    dark: false,
+    icon: Sun,
+  },
+  {
+    id: "dark",
+    label: "Koyu",
+    description: "Her zaman koyu tema",
+    dark: true,
+    icon: Moon,
+  },
+  {
+    id: "system",
+    label: "Sistem",
+    description: "Cihazınızın temasını izler",
+    dark: false,
+    icon: Monitor,
+  },
+];
+
+const fontSizeOptions: {
+  id: FontSizePreference;
+  label: string;
+  sampleClass: string;
+}[] = [
+  { id: "s", label: "Küçük", sampleClass: "text-xs" },
+  { id: "m", label: "Orta", sampleClass: "text-base" },
+  { id: "l", label: "Büyük", sampleClass: "text-xl" },
+];
+
 export function AppearanceSettings() {
-  const { isDark, toggleTheme } = useTheme();
-
-  function selectTheme(dark: boolean) {
-    if (dark !== isDark) {
-      toggleTheme();
-    }
-  }
-
-  const options = [
-    { dark: false, label: "Aydınlık", icon: Sun },
-    { dark: true, label: "Koyu", icon: Moon },
-  ];
+  const {
+    themeMode,
+    setThemeMode,
+    fontSize,
+    setFontSize,
+    reducedMotion,
+    setReducedMotion,
+    sidebarCollapsedDefault,
+    setSidebarCollapsedDefault,
+  } = useTheme();
 
   return (
     <div>
       <h2 className="text-lg font-semibold">Görünüm</h2>
       <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-        Uygulamanın tema tercihini seçin. Seçim anında uygulanır ve bu cihazda
-        saklanır.
+        Tema, yazı boyutu ve arayüz davranışlarını anında uygulanan tercihlerle
+        yönetin; hepsi bu cihazda saklanır.
       </p>
 
-      <div className="mt-6 grid max-w-xl gap-4 sm:grid-cols-2">
-        {options.map((option) => {
-          const isActive = option.dark === isDark;
-          return (
-            <button
-              key={option.label}
-              type="button"
-              onClick={() => selectTheme(option.dark)}
-              aria-pressed={isActive}
-              className={cn(
-                "rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                isActive
-                  ? "border-blue-600 ring-2 ring-blue-600/25 dark:border-blue-400 dark:ring-blue-400/25"
-                  : "border-neutral-200 hover:border-neutral-300 dark:border-white/10 dark:hover:border-white/20",
-              )}
-            >
-              <ThemePreview dark={option.dark} />
-              <span className="mt-3 flex items-center gap-2">
-                <option.icon className="size-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium">{option.label}</span>
-                {isActive ? (
-                  <Check className="ml-auto size-4 text-blue-600 dark:text-blue-400" />
-                ) : null}
+      <div className="mt-5 flex flex-col gap-4">
+        <section>
+          <h3 className="text-sm font-semibold">Tema</h3>
+          <div className="mt-2.5 grid max-w-3xl gap-3 sm:grid-cols-3">
+            {themeOptions.map((option) => {
+              const isActive = themeMode === option.id;
+              const OptionIcon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setThemeMode(option.id)}
+                  aria-pressed={isActive}
+                  className={cn(
+                    "rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                    isActive
+                      ? "border-blue-600 ring-2 ring-blue-600/25 dark:border-blue-400 dark:ring-blue-400/25"
+                      : "border-neutral-200 hover:border-neutral-300 dark:border-white/10 dark:hover:border-white/20",
+                  )}
+                >
+                  <ThemePreview dark={option.dark} />
+                  <span className="mt-2.5 flex items-center gap-2">
+                    <OptionIcon className="size-4 text-blue-600 dark:text-blue-400" />
+                    <span className="text-sm font-medium">{option.label}</span>
+                    {isActive ? (
+                      <Check className="ml-auto size-4 text-blue-600 dark:text-blue-400" />
+                    ) : null}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-neutral-500 dark:text-neutral-400">
+                    {option.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                <Type className="size-4" />
               </span>
-            </button>
-          );
-        })}
+              Yazı Boyutu
+            </h3>
+            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              Uygulamanın genel yazı ölçeğini belirler.
+            </p>
+            <div
+              className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5"
+              role="group"
+              aria-label="Yazı boyutu"
+            >
+              {fontSizeOptions.map((option) => {
+                const isActive = fontSize === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setFontSize(option.id)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      "flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                      isActive
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
+                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+                    )}
+                  >
+                    <span className={option.sampleClass}>Aa</span>
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
+            <h3 className="text-sm font-semibold">Hareket ve Arayüz</h3>
+            <div className="mt-2 divide-y divide-neutral-100 dark:divide-white/5">
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium">Azaltılmış hareket</p>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Animasyon ve geçiş efektlerini kapatır.
+                  </p>
+                </div>
+                <ToggleSwitch
+                  label="Azaltılmış hareket"
+                  checked={reducedMotion}
+                  onChange={setReducedMotion}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium">
+                    Daraltılmış kenar çubuğu ile başla
+                  </p>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Panel her açılışta simge modunda başlar.
+                  </p>
+                </div>
+                <ToggleSwitch
+                  label="Daraltılmış kenar çubuğu ile başla"
+                  checked={sidebarCollapsedDefault}
+                  onChange={setSidebarCollapsedDefault}
+                />
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <p className="mt-5 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-        Tema tercihiniz giriş sayfasında da geçerlidir ve sayfayı yenileseniz
-        bile korunur.
+      <p className="mt-4 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+        Tercihleriniz giriş sayfasında da geçerlidir ve sayfayı yenileseniz bile
+        korunur. Sistem teması, cihazınızın açık/koyu ayarını otomatik izler.
       </p>
     </div>
   );

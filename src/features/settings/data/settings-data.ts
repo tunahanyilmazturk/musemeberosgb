@@ -8,6 +8,7 @@ export const COMPANIES_SETTINGS_KEY = "osgbhub-settings-companies";
 export const OFFERS_SETTINGS_KEY = "osgbhub-settings-offers";
 export const SCREENINGS_SETTINGS_KEY = "osgbhub-settings-screenings";
 export const EQUIPMENT_SETTINGS_KEY = "osgbhub-settings-equipment";
+export const APPEARANCE_STORAGE_KEY = "osgbhub-settings-appearance";
 
 export type ProfileSettings = {
   displayName: string;
@@ -47,6 +48,27 @@ export type SecuritySettings = {
   loginAlerts: boolean;
   sessionDuration: string;
 };
+
+export type ThemeMode = "light" | "dark" | "system";
+export type FontSizePreference = "s" | "m" | "l";
+
+export type AppearanceSettings = {
+  themeMode: ThemeMode;
+  fontSize: FontSizePreference;
+  reducedMotion: boolean;
+  sidebarCollapsedDefault: boolean;
+};
+
+export const defaultAppearanceSettings: AppearanceSettings = {
+  themeMode: "dark",
+  fontSize: "m",
+  reducedMotion: false,
+  sidebarCollapsedDefault: false,
+};
+
+export function loadAppearanceSettings(): AppearanceSettings {
+  return loadSettings(APPEARANCE_STORAGE_KEY, defaultAppearanceSettings);
+}
 
 export type CompaniesSettings = {
   defaultStatus: string;
