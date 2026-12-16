@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Toaster } from "sonner";
 
 import { useTheme } from "@/app/providers/theme-context";
+import { MobileBottomBar } from "@/features/dashboard/components/MobileBottomBar";
 import { Sidebar } from "@/features/dashboard/components/Sidebar";
 import { Topbar } from "@/features/dashboard/components/Topbar";
 import { sections } from "@/features/dashboard/data/dashboard-data";
@@ -104,7 +105,14 @@ export function AppLayout({
         />
 
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        <div aria-hidden="true" className="h-[4.75rem] shrink-0 lg:hidden" />
       </div>
+
+      <MobileBottomBar
+        activeSection={activeSection}
+        onNavigate={onNavigate}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
 
       <Toaster
         richColors
