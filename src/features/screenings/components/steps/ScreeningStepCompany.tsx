@@ -15,10 +15,21 @@ import { cn } from "@/lib/utils";
 const screeningTypeOptions: {
   id: ScreeningType;
   label: string;
+  description: string;
   icon: LucideIcon;
 }[] = [
-  { id: "ise-giris", label: "İşe Giriş", icon: UserPlus },
-  { id: "periyodik", label: "Periyodik Muayene", icon: CalendarCheck },
+  {
+    id: "ise-giris",
+    label: "İşe Giriş",
+    description: "Yeni başlayan çalışanın işe uygunluk muayenesi",
+    icon: UserPlus,
+  },
+  {
+    id: "periyodik",
+    label: "Periyodik Muayene",
+    description: "Çalışanların düzenli aralıklı sağlık takibi",
+    icon: CalendarCheck,
+  },
 ];
 
 export function ScreeningStepCompany({
@@ -96,14 +107,26 @@ export function ScreeningStepCompany({
                 onClick={() => onTypeChange(option.id)}
                 aria-pressed={isActiveOption}
                 className={cn(
-                  "flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-xl border px-3 py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                   isActiveOption
                     ? "border-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25"
                     : "border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
                 )}
               >
-                <OptionIcon className="size-4 shrink-0" />
-                <span className="truncate">{option.label}</span>
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  <OptionIcon className="size-4 shrink-0" />
+                  <span className="truncate">{option.label}</span>
+                </span>
+                <span
+                  className={cn(
+                    "truncate text-[10px] leading-tight",
+                    isActiveOption
+                      ? "text-white/75"
+                      : "text-neutral-400 dark:text-neutral-500",
+                  )}
+                >
+                  {option.description}
+                </span>
               </button>
             );
           })}
@@ -115,35 +138,67 @@ export function ScreeningStepCompany({
       </div>
 
       {selectedCompany ? (
-        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-white/10 [@media(max-height:1000px)]:hidden">
-          <CompanyLogo
-            name={selectedCompany.name}
-            logo={selectedCompany.logo}
-            index={selectedCompany.id}
-            className="size-10 rounded-2xl shadow-lg shadow-blue-600/20"
-            textClassName="text-sm font-bold"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">
-              {selectedCompany.name}
-            </p>
-            <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
-              {selectedCompany.sector} • {selectedCompany.city} •{" "}
-              {selectedCompany.employeeCount.toLocaleString("tr-TR")} çalışan
-            </p>
+        <div className="mt-3 rounded-2xl border border-neutral-200 p-3 dark:border-white/10 [@media(max-height:1000px)]:hidden">
+          <div className="flex items-center gap-3">
+            <CompanyLogo
+              name={selectedCompany.name}
+              logo={selectedCompany.logo}
+              index={selectedCompany.id}
+              className="size-10 rounded-2xl shadow-lg shadow-blue-600/20"
+              textClassName="text-sm font-bold"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {selectedCompany.name}
+              </p>
+              <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                {selectedCompany.sector} • {selectedCompany.city} •{" "}
+                {selectedCompany.employeeCount.toLocaleString("tr-TR")} çalışan
+              </p>
+            </div>
+            <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+              <span className="text-sm font-bold">%{coverage} kapsama</span>
+              <span className="h-1.5 w-32 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
+                <span
+                  style={{ width: `${coverage}%` }}
+                  className="block h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500"
+                />
+              </span>
+            </div>
           </div>
-          <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-            <span className="text-sm font-bold">%{coverage} kapsama</span>
-            <span className="h-1.5 w-32 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
-              <span
-                style={{ width: `${coverage}%` }}
-                className="block h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500"
-              />
-            </span>
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-              {selectedCompany.screenedEmployees.toLocaleString("tr-TR")}{" "}
-              çalışan tarandı
-            </span>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3 dark:border-white/5 sm:grid-cols-5">
+            {[
+              {
+                label: "Çalışan",
+                value: selectedCompany.employeeCount.toLocaleString("tr-TR"),
+              },
+              {
+                label: "Taranan",
+                value:
+                  selectedCompany.screenedEmployees.toLocaleString("tr-TR"),
+              },
+              {
+                label: "Kapsama",
+                value: `%${coverage}`,
+              },
+              {
+                label: "Yetkili",
+                value: selectedCompany.contactName || "—",
+              },
+              {
+                label: "Son Tarama",
+                value: selectedCompany.lastScreening || "—",
+              },
+            ].map((stat) => (
+              <div key={stat.label} className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+                  {stat.label}
+                </p>
+                <p className="truncate text-xs font-semibold tabular-nums">
+                  {stat.value}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       ) : null}

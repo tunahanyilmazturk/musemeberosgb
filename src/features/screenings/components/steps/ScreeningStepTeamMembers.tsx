@@ -279,9 +279,24 @@ export function ScreeningStepTeamMembers({
         </div>
 
         <div className="shrink-0 border-t border-neutral-200 px-3.5 py-2.5 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-          {selectedTeamNames.length > 0
-            ? `Sorumlu: ${selectedTeamNames[0]} • ${selectedTeamNames.length} kişi seçildi`
-            : "Devam etmek için en az bir aktif ekip üyesi seçin."}
+          {selectedTeamNames.length > 0 ? (
+            <>
+              Sorumlu: {selectedTeamNames[0]} • {selectedTeamNames.length} kişi
+              seçildi
+              {!selectedTeamNames.some(
+                (name) =>
+                  teamMembers.find((member) => member.name === name)?.role ===
+                  "İşyeri Hekimi",
+              ) ? (
+                <span className="font-medium text-amber-600 dark:text-amber-300">
+                  {" "}
+                  • İşyeri hekimi seçilmedi
+                </span>
+              ) : null}
+            </>
+          ) : (
+            "Devam etmek için en az bir aktif ekip üyesi seçin."
+          )}
         </div>
       </div>
     </div>

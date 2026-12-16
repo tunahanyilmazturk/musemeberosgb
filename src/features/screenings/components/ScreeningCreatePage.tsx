@@ -228,14 +228,11 @@ export function ScreeningCreatePage({
     });
   }
 
-  const filteredTests = allTests.filter((test) => {
+  const availableTests = allTests.filter((test) => {
     if (test.status !== "aktif") {
       return false;
     }
     if (selectedItems.some((item) => item.name === test.name)) {
-      return false;
-    }
-    if (testCategory !== "all" && test.category !== testCategory) {
       return false;
     }
     const query = testSearch.trim().toLocaleLowerCase("tr-TR");
@@ -247,6 +244,10 @@ export function ScreeningCreatePage({
       .includes(query);
   });
 
+  const filteredTests = availableTests.filter(
+    (test) => testCategory === "all" || test.category === testCategory,
+  );
+
   const categoryOf = (name: string) =>
     allTests.find((test) => test.name === name)?.category ?? "";
 
@@ -254,14 +255,17 @@ export function ScreeningCreatePage({
     {
       label: "Firma",
       ok: values.companyName.trim() !== "" && values.title.trim() !== "",
+      stepIndex: 0,
     },
     {
       label: `Testler (${selectedItems.length})`,
       ok: selectedItems.length > 0,
+      stepIndex: 1,
     },
     {
       label: `Ekip (${selectedTeamNames.length})`,
       ok: selectedTeamNames.length > 0,
+      stepIndex: 2,
     },
     {
       label: "Planlama",
@@ -273,6 +277,7 @@ export function ScreeningCreatePage({
         durationMinutesFromValues(values) > 0 &&
         isScheduleSessionsValid(valuesSessions(values)) &&
         employeeNumber > 0,
+      stepIndex: 4,
     },
   ];
 
@@ -589,6 +594,7 @@ export function ScreeningCreatePage({
       {currentStep === 1 ? (
         <ScreeningStepTests
           filteredTests={filteredTests}
+          availableTests={availableTests}
           selectedItems={selectedItems}
           categoryOf={categoryOf}
           estimatedTotal={estimatedTotal}
@@ -652,6 +658,9 @@ export function ScreeningCreatePage({
           teamMembers={teamMembers}
           selectedEquipment={selectedEquipment}
           summaryChecks={summaryChecks}
+          teamConflicts={teamConflicts}
+          equipmentConflicts={equipmentConflicts}
+          onJumpToStep={(index) => setCurrentStep(index)}
         />
       ) : null}
     </WizardShell>

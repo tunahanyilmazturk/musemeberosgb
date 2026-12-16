@@ -311,9 +311,25 @@ export function ScreeningStepEquipment({
         </div>
 
         <div className="shrink-0 border-t border-neutral-200 px-3.5 py-2.5 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
-          {selectedEquipmentIds.length > 0
-            ? `${selectedEquipmentIds.length} cihaz seçildi`
-            : "Cihaz seçimi isteğe bağlıdır; yalnızca çalışır durumdaki cihazlar seçilebilir."}
+          {selectedEquipmentIds.length > 0 ? (
+            <>
+              {selectedEquipmentIds.length} cihaz seçildi
+              {selectedItems.some((item) => calibrationState(item) !== "ok") ? (
+                <span className="font-medium text-amber-600 dark:text-amber-300">
+                  {" "}
+                  •{" "}
+                  {
+                    selectedItems.filter(
+                      (item) => calibrationState(item) !== "ok",
+                    ).length
+                  }{" "}
+                  cihazın kalibrasyonu yakın veya gecikmiş
+                </span>
+              ) : null}
+            </>
+          ) : (
+            "Cihaz seçimi isteğe bağlıdır; yalnızca çalışır durumdaki cihazlar seçilebilir."
+          )}
         </div>
       </div>
     </div>

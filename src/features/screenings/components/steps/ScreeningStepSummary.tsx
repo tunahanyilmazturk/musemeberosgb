@@ -1,4 +1,6 @@
 import {
+  AlertTriangle,
+  ArrowRight,
   Building2,
   Check,
   FlaskConical,
@@ -28,7 +30,11 @@ import type { TeamMember } from "@/features/team/data/team-data";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export type ScreeningSummaryCheck = { label: string; ok: boolean };
+export type ScreeningSummaryCheck = {
+  label: string;
+  ok: boolean;
+  stepIndex?: number;
+};
 
 export function ScreeningStepSummary({
   values,
@@ -40,6 +46,9 @@ export function ScreeningStepSummary({
   teamMembers,
   selectedEquipment,
   summaryChecks,
+  teamConflicts,
+  equipmentConflicts,
+  onJumpToStep,
 }: {
   values: ScreeningFormValues;
   employeeNumber: number;
@@ -50,8 +59,29 @@ export function ScreeningStepSummary({
   teamMembers: TeamMember[];
   selectedEquipment: Equipment[];
   summaryChecks: ScreeningSummaryCheck[];
+  teamConflicts?: Record<string, string>;
+  equipmentConflicts?: Record<number, string>;
+  onJumpToStep?: (index: number) => void;
 }) {
   const statusMeta = screeningStatusMeta[values.status];
+  const okCount = summaryChecks.filter((check) => check.ok).length;
+  const readinessPercent =
+    summaryChecks.length > 0
+      ? Math.round((okCount / summaryChecks.length) * 100)
+      : 0;
+  const teamConflictLines = selectedTeamNames
+    .filter((name) => teamConflicts?.[name])
+    .map(
+      (name) => `${name} — ${teamConflicts?.[name]} taramasıyla aynı saatlerde`,
+    );
+  const equipmentConflictLines = selectedEquipment
+    .filter((item) => equipmentConflicts?.[item.id])
+    .map(
+      (item) =>
+        `${item.name} — ${equipmentConflicts?.[item.id]} taramasında kullanılıyor`,
+    );
+  const hasConflicts =
+    teamConflictLines.length > 0 || equipmentConflictLines.length > 0;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -71,26 +101,112 @@ export function ScreeningStepSummary({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {summaryChecks.map((check) => (
-            <span
-              key={check.label}
-              className={cn(
-                "flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium",
-                check.ok
-                  ? "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
-                  : "border border-dashed border-neutral-300 text-neutral-500 dark:border-white/15 dark:text-neutral-400",
-              )}
-            >
-              {check.ok ? (
-                <Check className="size-3.5" />
-              ) : (
-                <X className="size-3.5" />
-              )}
-              {check.label}
-            </span>
-          ))}
+          {summaryChecks.map((check) => {
+            const chipClass = cn(
+              "flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium",
+              check.ok
+                ? "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
+                : "border border-dashed border-neutral-300 text-neutral-500 dark:border-white/15 dark:text-neutral-400",
+            );
+            const chipContent = (
+              <>
+                {check.ok ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  <X className="size-3.5" />
+                )}
+                {check.label}
+                {!check.ok && check.stepIndex !== undefined && onJumpToStep ? (
+                  <ArrowRight className="size-3.5" />
+                ) : null}
+              </>
+            );
+            return !check.ok &&
+              check.stepIndex !== undefined &&
+              onJumpToStep ? (
+              <button
+                key={check.label}
+                type="button"
+                onClick={() => onJumpToStep(check.stepIndex!)}
+                title={`${check.label} adımına git`}
+                className={cn(
+                  chipClass,
+                  "transition hover:border-blue-600/50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:text-blue-300",
+                )}
+              >
+                {chipContent}
+              </button>
+            ) : (
+              <span key={check.label} className={chipClass}>
+                {chipContent}
+              </span>
+            );
+          })}
         </div>
       </div>
+
+      <div className="mt-2 flex shrink-0 items-center gap-3">
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+          Tarama Hazırlığı
+        </span>
+        <div
+          className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10"
+          role="progressbar"
+          aria-valuenow={readinessPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Hazırlık %${readinessPercent}`}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-500"
+            style={{ width: `${readinessPercent}%` }}
+          />
+        </div>
+        <span className="shrink-0 text-[11px] font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
+          {okCount}/{summaryChecks.length} • %{readinessPercent}
+        </span>
+      </div>
+
+      {hasConflicts ? (
+        <div className="mt-3 flex shrink-0 gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/60 p-3 dark:border-amber-400/30 dark:bg-amber-400/10">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Görev / Cihaz Çakışması
+            </p>
+            <ul className="mt-1 space-y-0.5 text-[11px] leading-4 text-amber-700/90 dark:text-amber-200/90">
+              {teamConflictLines.map((line) => (
+                <li key={line}>• {line}</li>
+              ))}
+              {equipmentConflictLines.map((line) => (
+                <li key={line}>• {line}</li>
+              ))}
+            </ul>
+            {onJumpToStep ? (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {teamConflictLines.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => onJumpToStep(2)}
+                    className="rounded-full bg-amber-600/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-amber-200"
+                  >
+                    Ekibe Git
+                  </button>
+                ) : null}
+                {equipmentConflictLines.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => onJumpToStep(3)}
+                    className="rounded-full bg-amber-600/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-amber-200"
+                  >
+                    Ekipmana Git
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-3 grid min-h-0 flex-1 gap-3 overflow-y-auto md:grid-cols-2">
         <div className="flex min-h-0 flex-col gap-3">
@@ -287,16 +403,23 @@ export function ScreeningStepSummary({
               </span>
             </h3>
             {selectedEquipment.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <ul className="mt-3 space-y-2">
                 {selectedEquipment.map((item) => (
-                  <span
-                    key={item.id}
-                    className="rounded-full bg-neutral-600/10 px-2.5 py-1 text-[11px] font-medium text-neutral-700 dark:bg-white/10 dark:text-neutral-200"
-                  >
-                    {item.name}
-                  </span>
+                  <li key={item.id} className="flex items-center gap-2.5">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                      <Wrench className="size-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium">
+                        {item.name}
+                      </span>
+                      <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                        {item.brandModel} • {item.category}
+                      </span>
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
               <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
                 Cihaz seçilmedi.
