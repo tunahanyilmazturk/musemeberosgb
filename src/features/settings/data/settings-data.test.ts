@@ -138,6 +138,12 @@ describe("loadAppearanceSettings", () => {
     const ids = accentPresets.map((preset) => preset.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain("mavi");
+    expect(ids).toContain("turkuaz");
+    expect(ids).toContain("fusya");
+    expect(ids).toContain("kirmizi");
+    expect(ids).toContain("limon");
+    expect(ids).toContain("kahve");
+    expect(ids.length).toBeGreaterThanOrEqual(11);
     accentPresets.forEach((preset) => {
       expect(preset.from).toMatch(/^#[0-9a-f]{6}$/);
       expect(preset.to).toMatch(/^#[0-9a-f]{6}$/);

@@ -199,6 +199,131 @@ html[data-accent="gul"] {
   --color-indigo-950: #500724;
 }
 
+html[data-accent="turkuaz"] {
+  --color-blue-50: #ecfeff;
+  --color-blue-100: #cffafe;
+  --color-blue-200: #a5f3fc;
+  --color-blue-300: #67e8f9;
+  --color-blue-400: #22d3ee;
+  --color-blue-500: #06b6d4;
+  --color-blue-600: #0891b2;
+  --color-blue-700: #0e7490;
+  --color-blue-800: #155e75;
+  --color-blue-900: #164e63;
+  --color-blue-950: #083344;
+  --color-indigo-50: #f0fdfa;
+  --color-indigo-100: #ccfbf1;
+  --color-indigo-200: #99f6e4;
+  --color-indigo-300: #5eead4;
+  --color-indigo-400: #2dd4bf;
+  --color-indigo-500: #14b8a6;
+  --color-indigo-600: #0d9488;
+  --color-indigo-700: #0f766e;
+  --color-indigo-800: #115e59;
+  --color-indigo-900: #134e4a;
+  --color-indigo-950: #042f2e;
+}
+
+html[data-accent="fusya"] {
+  --color-blue-50: #fdf4ff;
+  --color-blue-100: #fae8ff;
+  --color-blue-200: #f5d0fe;
+  --color-blue-300: #f0abfc;
+  --color-blue-400: #e879f9;
+  --color-blue-500: #d946ef;
+  --color-blue-600: #c026d3;
+  --color-blue-700: #a21caf;
+  --color-blue-800: #86198f;
+  --color-blue-900: #701a75;
+  --color-blue-950: #4a044e;
+  --color-indigo-50: #fdf2f8;
+  --color-indigo-100: #fce7f3;
+  --color-indigo-200: #fbcfe8;
+  --color-indigo-300: #f9a8d4;
+  --color-indigo-400: #f472b6;
+  --color-indigo-500: #ec4899;
+  --color-indigo-600: #db2777;
+  --color-indigo-700: #be185d;
+  --color-indigo-800: #9d174d;
+  --color-indigo-900: #831843;
+  --color-indigo-950: #500724;
+}
+
+html[data-accent="kirmizi"] {
+  --color-blue-50: #fef2f2;
+  --color-blue-100: #fee2e2;
+  --color-blue-200: #fecaca;
+  --color-blue-300: #fca5a5;
+  --color-blue-400: #f87171;
+  --color-blue-500: #ef4444;
+  --color-blue-600: #dc2626;
+  --color-blue-700: #b91c1c;
+  --color-blue-800: #991b1b;
+  --color-blue-900: #7f1d1d;
+  --color-blue-950: #450a0a;
+  --color-indigo-50: #fff7ed;
+  --color-indigo-100: #ffedd5;
+  --color-indigo-200: #fed7aa;
+  --color-indigo-300: #fdba74;
+  --color-indigo-400: #fb923c;
+  --color-indigo-500: #f97316;
+  --color-indigo-600: #ea580c;
+  --color-indigo-700: #c2410c;
+  --color-indigo-800: #9a3412;
+  --color-indigo-900: #7c2d12;
+  --color-indigo-950: #431407;
+}
+
+html[data-accent="limon"] {
+  --color-blue-50: #f7fee7;
+  --color-blue-100: #ecfccb;
+  --color-blue-200: #d9f99d;
+  --color-blue-300: #bef264;
+  --color-blue-400: #a3e635;
+  --color-blue-500: #84cc16;
+  --color-blue-600: #65a30d;
+  --color-blue-700: #4d7c0f;
+  --color-blue-800: #3f6212;
+  --color-blue-900: #365314;
+  --color-blue-950: #1a2e05;
+  --color-indigo-50: #f0fdf4;
+  --color-indigo-100: #dcfce7;
+  --color-indigo-200: #bbf7d0;
+  --color-indigo-300: #86efac;
+  --color-indigo-400: #4ade80;
+  --color-indigo-500: #22c55e;
+  --color-indigo-600: #16a34a;
+  --color-indigo-700: #15803d;
+  --color-indigo-800: #166534;
+  --color-indigo-900: #14532d;
+  --color-indigo-950: #052e16;
+}
+
+html[data-accent="kahve"] {
+  --color-blue-50: #faf6f2;
+  --color-blue-100: #f3e8dd;
+  --color-blue-200: #e6d0ba;
+  --color-blue-300: #d3ab87;
+  --color-blue-400: #bc8157;
+  --color-blue-500: #a8663c;
+  --color-blue-600: #8c522c;
+  --color-blue-700: #714025;
+  --color-blue-800: #5c3524;
+  --color-blue-900: #4b2d20;
+  --color-blue-950: #2a150e;
+  --color-indigo-50: #f7f3ef;
+  --color-indigo-100: #ece2d7;
+  --color-indigo-200: #d9c3aa;
+  --color-indigo-300: #bf9b76;
+  --color-indigo-400: #a6784e;
+  --color-indigo-500: #8e623a;
+  --color-indigo-600: #744e2e;
+  --color-indigo-700: #5d3f26;
+  --color-indigo-800: #4c3423;
+  --color-indigo-900: #402c20;
+  --color-indigo-950: #241610;
+}
+
 /* Izgara deseni: açık modda koyu çizgi, koyu modda açık çizgi */
 .login-grid-bg {
   background-image:

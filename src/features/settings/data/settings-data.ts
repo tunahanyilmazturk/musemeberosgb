@@ -64,6 +64,11 @@ export const accentPresets = [
   { id: "zumrut", label: "Zümrüt", from: "#0d9488", to: "#059669" },
   { id: "gunes", label: "Güneş", from: "#ea580c", to: "#d97706" },
   { id: "gul", label: "Gül", from: "#e11d48", to: "#db2777" },
+  { id: "turkuaz", label: "Turkuaz", from: "#0891b2", to: "#0d9488" },
+  { id: "fusya", label: "Fuşya", from: "#c026d3", to: "#db2777" },
+  { id: "kirmizi", label: "Kırmızı", from: "#dc2626", to: "#ea580c" },
+  { id: "limon", label: "Limon", from: "#65a30d", to: "#16a34a" },
+  { id: "kahve", label: "Kahve", from: "#8c522c", to: "#744e2e" },
 ] as const;
 
 export type AccentColor = (typeof accentPresets)[number]["id"];
