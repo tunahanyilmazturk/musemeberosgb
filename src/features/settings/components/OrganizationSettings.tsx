@@ -20,8 +20,7 @@ import {
 } from "@/features/settings/components/SettingsControls";
 import {
   ORGANIZATION_STORAGE_KEY,
-  defaultOrganization,
-  loadSettings,
+  loadOrganizationSettings,
   organizationPdfInfo,
   saveSettings,
   type OrganizationSettings as OrganizationSettingsType,
@@ -119,7 +118,7 @@ function SectionCard({
 
 export function OrganizationSettings() {
   const [form, setForm] = useState<OrganizationSettingsType>(() =>
-    loadSettings(ORGANIZATION_STORAGE_KEY, defaultOrganization),
+    loadOrganizationSettings(),
   );
 
   function update(key: keyof OrganizationSettingsType, value: string) {
@@ -255,7 +254,7 @@ export function OrganizationSettings() {
                     id="settings-company"
                     value={form.company}
                     onChange={(event) => update("company", event.target.value)}
-                    placeholder="Örn: Demo OSGB"
+                    placeholder="Örn: Çetka OSGB"
                     className={cn(settingsInputClass, "h-9")}
                   />
                 </SettingsField>

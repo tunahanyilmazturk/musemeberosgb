@@ -17,6 +17,7 @@ import {
 } from "@/features/tests/data/tests-data";
 import {
   APPEARANCE_STORAGE_KEY,
+  ORGANIZATION_STORAGE_KEY,
   accentPresets,
   defaultAppearanceSettings,
   defaultOrganization,
@@ -32,6 +33,7 @@ afterEach(() => {
   window.localStorage.removeItem(EQUIPMENT_CATEGORIES_STORAGE_KEY);
   window.localStorage.removeItem(TEST_CATEGORIES_STORAGE_KEY);
   window.localStorage.removeItem(APPEARANCE_STORAGE_KEY);
+  window.localStorage.removeItem(ORGANIZATION_STORAGE_KEY);
 });
 
 const fullSettings: OrganizationSettings = {
@@ -86,6 +88,9 @@ describe("organizationPdfInfo", () => {
     const info = organizationPdfInfo({
       ...defaultOrganization,
       company: "X Ltd.",
+      address: "",
+      website: "",
+      email: "",
       phone: "0500 000 00 00",
     });
     expect(info.contactLine).toBe("0500 000 00 00");
@@ -152,10 +157,33 @@ describe("loadAppearanceSettings", () => {
 });
 
 describe("loadOrganizationSettings", () => {
-  it("kayıt yoksa varsayılanları döner", () => {
+  it("kayıt yoksa Çetka OSGB varsayılanlarını döner", () => {
     const settings = loadOrganizationSettings();
-    expect(settings.company).toBe(defaultOrganization.company);
-    expect(settings.phone).toBe("");
+    expect(settings.company).toBe("Çetka OSGB");
+    expect(settings.address).toContain("İzmit/Kocaeli");
+    expect(settings.phone).toBe("0533 502 69 80");
+    expect(settings.website).toBe("https://cetkaosgb.com/");
     expect(settings.authorizedName).toBe("");
+  });
+
+  it("eski Demo OSGB kaydını Çetka OSGB bilgileriyle taşır", () => {
+    window.localStorage.setItem(
+      ORGANIZATION_STORAGE_KEY,
+      JSON.stringify({
+        ...defaultOrganization,
+        company: "Demo OSGB",
+        address: "",
+        phone: "",
+        website: "",
+        taxNo: "1234567890",
+      }),
+    );
+
+    const settings = loadOrganizationSettings();
+    expect(settings.company).toBe("Çetka OSGB");
+    expect(settings.address).toContain("İzmit/Kocaeli");
+    expect(settings.phone).toBe("0533 502 69 80");
+    expect(settings.website).toBe("https://cetkaosgb.com/");
+    expect(settings.taxNo).toBe("1234567890");
   });
 });

@@ -116,16 +116,16 @@ export const defaultProfile: ProfileSettings = {
 };
 
 export const defaultOrganization: OrganizationSettings = {
-  company: "Demo OSGB",
+  company: "Çetka OSGB",
   sector: "",
   taxNo: "",
   taxOffice: "",
   yetkiNo: "",
   employeeCount: "248",
-  address: "",
-  phone: "",
+  address: "Ömerağa, Cemil Karakadılar Cd. 18/A, 41310 İzmit/Kocaeli",
+  phone: "0533 502 69 80",
   email: "",
-  website: "",
+  website: "https://cetkaosgb.com/",
   authorizedName: "",
   authorizedTitle: "",
 };
@@ -197,7 +197,25 @@ export const defaultCompaniesSettings: CompaniesSettings = {
 };
 
 export function loadOrganizationSettings(): OrganizationSettings {
-  return loadSettings(ORGANIZATION_STORAGE_KEY, defaultOrganization);
+  const loaded = loadSettings(ORGANIZATION_STORAGE_KEY, defaultOrganization);
+
+  // Eski demo varsayılanı ("Demo OSGB") kayıtlıysa Çetka OSGB bilgileriyle taşı;
+  // kullanıcının doldurduğu diğer alanlara dokunma.
+  if (loaded.company?.trim() !== "Demo OSGB") {
+    return loaded;
+  }
+
+  return {
+    ...loaded,
+    company: defaultOrganization.company,
+    address: loaded.address?.trim()
+      ? loaded.address
+      : defaultOrganization.address,
+    phone: loaded.phone?.trim() ? loaded.phone : defaultOrganization.phone,
+    website: loaded.website?.trim()
+      ? loaded.website
+      : defaultOrganization.website,
+  };
 }
 
 export type OrganizationPdfInfo = {
