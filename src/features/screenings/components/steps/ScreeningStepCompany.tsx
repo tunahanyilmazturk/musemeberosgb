@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import type { Company } from "@/features/companies/data/companies-data";
 import type { ScreeningFormValues } from "@/features/screenings/components/ScreeningFormModal";
-import { ScreeningSchedulePicker } from "@/features/screenings/components/steps/ScreeningSchedulePicker";
 import type { ScreeningType } from "@/features/screenings/data/screenings-data";
 import {
   settingsInputClass,
@@ -27,24 +26,17 @@ export function ScreeningStepCompany({
   values,
   selectedCompany,
   coverage,
-  durationNumber,
   onCompanyChange,
   onTitleChange,
   onTypeChange,
-  onFieldChange,
 }: {
   companies: Company[];
   values: ScreeningFormValues;
   selectedCompany: Company | undefined;
   coverage: number;
-  durationNumber: number;
   onCompanyChange: (name: string) => void;
   onTitleChange: (title: string) => void;
   onTypeChange: (type: ScreeningType) => void;
-  onFieldChange: <K extends keyof ScreeningFormValues>(
-    key: K,
-    value: ScreeningFormValues[K],
-  ) => void;
 }) {
   return (
     <div>
@@ -156,12 +148,11 @@ export function ScreeningStepCompany({
         </div>
       ) : null}
 
-      <ScreeningSchedulePicker
-        values={values}
-        durationNumber={durationNumber}
-        idPrefix="screening-step1-schedule"
-        onFieldChange={onFieldChange}
-      />
+      <p className="mt-3 rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 px-3 py-2 text-[11px] leading-4 text-neutral-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-400">
+        Tarama tarihi ve saatleri{" "}
+        <strong className="font-semibold">Planlama</strong> adımında belirlenir;
+        başlık, seçeceğiniz başlangıç tarihini otomatik içerir.
+      </p>
     </div>
   );
 }

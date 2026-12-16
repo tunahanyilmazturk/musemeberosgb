@@ -49,7 +49,7 @@ const steps: WizardStep[] = [
   {
     id: "firma",
     label: "Firma Bilgileri",
-    description: "Firma, tür ve tarama zamanı",
+    description: "Firma ve tarama türü",
     icon: Building2,
   },
   {
@@ -512,14 +512,7 @@ export function ScreeningCreatePage({
   }
 
   const stepValid = [
-    values.companyName.trim() !== "" &&
-      values.title.trim() !== "" &&
-      values.date !== "" &&
-      values.time !== "" &&
-      (values.endDate ?? "") !== "" &&
-      (values.endTime ?? "") !== "" &&
-      durationMinutesFromValues(values) > 0 &&
-      isScheduleSessionsValid(valuesSessions(values)),
+    values.companyName.trim() !== "" && values.title.trim() !== "",
     selectedItems.length > 0,
     selectedTeamNames.length > 0,
     true,
@@ -584,14 +577,12 @@ export function ScreeningCreatePage({
           values={values}
           selectedCompany={selectedCompany}
           coverage={coverage}
-          durationNumber={durationNumber}
           onCompanyChange={handleCompanyChange}
           onTitleChange={(title) => {
             setTitleEdited(true);
             update("title", title);
           }}
           onTypeChange={handleTypeChange}
-          onFieldChange={handleFieldChange}
         />
       ) : null}
 
