@@ -1,6 +1,14 @@
 import { useState, type ReactNode } from "react";
 
-import { Building2, FileText, Mail, PenLine, Phone } from "lucide-react";
+import {
+  Building2,
+  FileText,
+  Mail,
+  PenLine,
+  Phone,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +27,57 @@ import {
   type OrganizationSettings as OrganizationSettingsType,
 } from "@/features/settings/data/settings-data";
 import { cn } from "@/lib/utils";
+
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const MAX_LOGO_DIMENSION = 320;
+const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Dosya okunamadı."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Görsel okunamadı."));
+    image.src = src;
+  });
+}
+
+async function processLogoFile(file: File): Promise<string> {
+  if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+    throw new Error("Yalnızca PNG, JPG veya WebP dosyaları desteklenir.");
+  }
+  if (file.size > MAX_LOGO_BYTES) {
+    throw new Error("Logo dosyası 5 MB'tan büyük olamaz.");
+  }
+  const dataUrl = await readFileAsDataUrl(file);
+  let image: HTMLImageElement;
+  try {
+    image = await loadImageElement(dataUrl);
+  } catch {
+    throw new Error("Görsel okunamadı. Lütfen başka bir dosya deneyin.");
+  }
+  const scale = Math.min(
+    1,
+    MAX_LOGO_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight),
+  );
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Görsel işlenemedi.");
+  }
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/png");
+}
 
 function SectionCard({
   icon,
@@ -74,6 +133,28 @@ export function OrganizationSettings() {
     });
   }
 
+  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
+
+  async function handleLogoFile(file: File | undefined) {
+    if (!file) {
+      return;
+    }
+    try {
+      const dataUrl = await processLogoFile(file);
+      if (dataUrl.length > 900_000) {
+        throw new Error(
+          "Logo işlendikten sonra çok büyük kaldı; daha küçük bir görsel deneyin.",
+        );
+      }
+      update("logo", dataUrl);
+      toast.success("Logo eklendi", {
+        description: "Kaydettiğinizde PDF'lerde görünecek.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Logo yüklenemedi.");
+    }
+  }
+
   const pdfInfo = organizationPdfInfo(form);
   const signatureLine = [pdfInfo.authorizedName, pdfInfo.authorizedTitle]
     .filter(Boolean)
@@ -103,6 +184,71 @@ export function OrganizationSettings() {
               title="OSGB Kimliği"
               description="Resmî belgelerde görünen unvan ve belge bilgileri"
             >
+              <div
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setIsDraggingLogo(true);
+                }}
+                onDragLeave={() => setIsDraggingLogo(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setIsDraggingLogo(false);
+                  void handleLogoFile(event.dataTransfer.files?.[0]);
+                }}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl border border-dashed p-2.5 transition",
+                  isDraggingLogo
+                    ? "border-blue-600 bg-blue-600/5 dark:border-blue-400 dark:bg-blue-400/10"
+                    : "border-neutral-300 dark:border-white/15",
+                )}
+              >
+                <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5">
+                  {form.logo ? (
+                    <img
+                      src={form.logo}
+                      alt="Kurum logosu"
+                      className="max-h-full max-w-full object-contain p-1"
+                    />
+                  ) : (
+                    <Building2 className="size-6 text-neutral-300 dark:text-neutral-600" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold">
+                    Kurum Logosu
+                  </span>
+                  <span className="block truncate text-[11px] text-neutral-400 dark:text-neutral-500">
+                    PNG, JPG veya WebP • en fazla 5 MB • buraya sürükleyip
+                    bırakın
+                  </span>
+                </span>
+                <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 text-xs font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-500 hover:to-indigo-500">
+                  <Upload className="size-4" />
+                  Logo Yükle
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    aria-label="Kurum logosu yükle"
+                    onChange={(event) => {
+                      void handleLogoFile(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+                {form.logo ? (
+                  <button
+                    type="button"
+                    onClick={() => update("logo", "")}
+                    aria-label="Logoyu kaldır"
+                    title="Logoyu kaldır"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-500 transition hover:border-red-400 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-red-300"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                ) : null}
+              </div>
+
               <div className="grid gap-3">
                 <SettingsField label="OSGB adı" htmlFor="settings-company">
                   <Input
@@ -285,26 +431,35 @@ export function OrganizationSettings() {
               description="Belgelerinizde görünecek canlı görünüm"
             >
               <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-white/10">
-                <div className="bg-[#172554] px-3.5 py-2.5">
-                  <p
-                    className={cn(
-                      "truncate font-bold text-white",
-                      pdfInfo.name.length > 22
-                        ? "text-sm"
-                        : pdfInfo.name.length > 14
-                          ? "text-base"
-                          : "text-lg",
-                    )}
-                    title={pdfInfo.name}
-                  >
-                    {pdfInfo.name}
-                  </p>
-                  <p
-                    className="mt-0.5 truncate text-[10px] font-semibold tracking-wide text-blue-200"
-                    title={pdfInfo.contactLine}
-                  >
-                    {pdfInfo.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ"}
-                  </p>
+                <div className="flex items-center gap-3 bg-[#172554] px-3.5 py-2.5">
+                  {pdfInfo.logo ? (
+                    <img
+                      src={pdfInfo.logo}
+                      alt="Kurum logosu"
+                      className="h-9 w-auto max-w-28 shrink-0 rounded-md bg-white/10 object-contain p-0.5"
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <p
+                      className={cn(
+                        "truncate font-bold text-white",
+                        pdfInfo.name.length > 22
+                          ? "text-sm"
+                          : pdfInfo.name.length > 14
+                            ? "text-base"
+                            : "text-lg",
+                      )}
+                      title={pdfInfo.name}
+                    >
+                      {pdfInfo.name}
+                    </p>
+                    <p
+                      className="mt-0.5 truncate text-[10px] font-semibold tracking-wide text-blue-200"
+                      title={pdfInfo.contactLine}
+                    >
+                      {pdfInfo.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ"}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-end justify-between gap-3 bg-neutral-50 px-3.5 py-2.5 dark:bg-white/5">
                   <div className="min-w-0">

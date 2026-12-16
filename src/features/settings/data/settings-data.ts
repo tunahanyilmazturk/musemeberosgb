@@ -31,6 +31,7 @@ export type OrganizationSettings = {
   website: string;
   authorizedName: string;
   authorizedTitle: string;
+  logo?: string;
 };
 
 export type NotificationSettings = {
@@ -149,6 +150,7 @@ export type OrganizationPdfInfo = {
   taxLine: string;
   authorizedName: string;
   authorizedTitle: string;
+  logo?: string;
 };
 
 export function organizationPdfInfo(
@@ -179,6 +181,7 @@ export function organizationPdfInfo(
     taxLine,
     authorizedName: settings.authorizedName?.trim() ?? "",
     authorizedTitle: settings.authorizedTitle?.trim() ?? "",
+    logo: settings.logo?.trim() ? settings.logo : undefined,
   };
 }
 

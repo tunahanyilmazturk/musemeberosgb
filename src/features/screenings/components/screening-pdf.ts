@@ -322,36 +322,41 @@ export function buildScreeningPdfDoc(screening: Screening): ScreeningPdfDoc {
     },
   ];
 
+  const headerNameText = {
+    text: organization.name,
+    color: "#ffffff",
+    bold: true,
+    fontSize:
+      organization.name.length > 22
+        ? 13
+        : organization.name.length > 14
+          ? 17
+          : 22,
+    lineHeight: 1.1,
+  };
+  const headerSubText = {
+    text: organization.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ",
+    color: "#bfdbfe",
+    fontSize: 7.5,
+    bold: true,
+    margin: [0, 4, 0, 0],
+  };
+  const headerLeftCell = (organization.logo
+    ? {
+        columns: [
+          { image: organization.logo, fit: [104, 42] as [number, number] },
+          { width: "*", stack: [headerNameText, headerSubText] },
+        ],
+      }
+    : { stack: [headerNameText, headerSubText] }) as unknown as Content;
+
   const content: NonNullable<ScreeningPdfDoc["content"]> = [
     {
       table: {
         widths: ["*", "auto"],
         body: [
           [
-            {
-              stack: [
-                {
-                  text: organization.name,
-                  color: "#ffffff",
-                  bold: true,
-                  fontSize:
-                    organization.name.length > 22
-                      ? 13
-                      : organization.name.length > 14
-                        ? 17
-                        : 22,
-                  lineHeight: 1.1,
-                },
-                {
-                  text:
-                    organization.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ",
-                  color: "#bfdbfe",
-                  fontSize: 7.5,
-                  bold: true,
-                  margin: [0, 4, 0, 0],
-                },
-              ],
-            },
+            headerLeftCell,
             {
               stack: [
                 {

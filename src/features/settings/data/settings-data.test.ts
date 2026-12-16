@@ -41,6 +41,7 @@ const fullSettings: OrganizationSettings = {
   website: "www.atlas.example",
   authorizedName: "Dr. Ayşe Yılmaz",
   authorizedTitle: "İşyeri Hekimi",
+  logo: "data:image/png;base64,abcd",
 };
 
 describe("organizationPdfInfo", () => {
@@ -55,6 +56,7 @@ describe("organizationPdfInfo", () => {
     );
     expect(info.authorizedName).toBe("Dr. Ayşe Yılmaz");
     expect(info.authorizedTitle).toBe("İşyeri Hekimi");
+    expect(info.logo).toBe("data:image/png;base64,abcd");
   });
 
   it("boş alanları satırlardan düşürür", () => {
@@ -71,6 +73,7 @@ describe("organizationPdfInfo", () => {
     expect(info.name).toBe("osgbhub");
     expect(info.contactLine).toBe("");
     expect(info.taxLine).toBe("");
+    expect(info.logo).toBeUndefined();
   });
 
   it("yalnızca dolu iletişim alanlarını satıra yazar", () => {
