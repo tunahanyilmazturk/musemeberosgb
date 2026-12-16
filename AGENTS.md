@@ -41,9 +41,8 @@ src/
       theme-context.ts         Tema context'i ve useTheme hook'u
   features/
     auth/                      Giriş özelliği
-      LoginPage.tsx            Giriş sayfası yerleşimi
-      LoginFormCard.tsx        Giriş formu kartı
-      LoginPreview.tsx         Giriş sayfasındaki panel önizlemesi
+      LoginPage.tsx            Giriş sayfası yerleşimi (marka paneli + form kartı)
+      LoginFormCard.tsx        Giriş formu (doğrulama ve demo doldurma)
       login.schema.ts          Zod şeması ve form tipi
       useDemoAuth.ts           Demo oturum hook'u (giriş/çıkış)
       auth.constants.ts        Demo bilgileri ve oturum anahtarı
