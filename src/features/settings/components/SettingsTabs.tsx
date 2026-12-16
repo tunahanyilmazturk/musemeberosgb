@@ -31,7 +31,7 @@ const tabs: { id: SettingsTabId; label: string; icon: LucideIcon }[] = [
   { id: "appearance", label: "Görünüm", icon: Palette },
   { id: "notifications", label: "Bildirimler", icon: Bell },
   { id: "security", label: "Güvenlik", icon: Lock },
-  { id: "organization", label: "Organizasyon", icon: Landmark },
+  { id: "organization", label: "Kurum Bilgileri", icon: Landmark },
   { id: "companies", label: "Firmalar", icon: Building2 },
   { id: "offers", label: "Teklifler", icon: FileText },
   { id: "screenings", label: "Taramalar", icon: Stethoscope },

@@ -4,6 +4,10 @@ import {
   offerTypeLabels,
   type Offer,
 } from "@/features/offers/data/offers-data";
+import {
+  loadOrganizationSettings,
+  organizationPdfInfo,
+} from "@/features/settings/data/settings-data";
 import { loadTests } from "@/features/tests/data/tests-data";
 import type { Content } from "pdfmake/build/pdfmake";
 
@@ -125,6 +129,7 @@ export function buildOfferPdfDoc(
   opts: { currency: string; paymentDays: string },
 ): OfferPdfDoc {
   const { currency } = opts;
+  const organization = organizationPdfInfo(loadOrganizationSettings());
   const totals = offerTotals(offer);
   const conditions = enabledOfferConditions(offer);
   const testRows = buildOfferTestRows(offer);
@@ -308,15 +313,20 @@ export function buildOfferPdfDoc(
             {
               stack: [
                 {
-                  text: [
-                    { text: "osgb", color: "#ffffff", bold: true },
-                    { text: "hub", color: "#93c5fd", bold: true },
-                  ],
-                  fontSize: 22,
+                  text: organization.name,
+                  color: "#ffffff",
+                  bold: true,
+                  fontSize:
+                    organization.name.length > 22
+                      ? 13
+                      : organization.name.length > 14
+                        ? 17
+                        : 22,
                   lineHeight: 1.1,
                 },
                 {
-                  text: "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ",
+                  text:
+                    organization.contactLine || "MOBİL SAĞLIK TARAMA ÇÖZÜMLERİ",
                   color: "#bfdbfe",
                   fontSize: 7.5,
                   bold: true,
@@ -614,13 +624,20 @@ export function buildOfferPdfDoc(
                   margin: [0, 0, 0, 5],
                 },
                 {
-                  text: "osgbhub Mobil Sağlık Ekibi",
+                  text: organization.name,
                   bold: true,
                   color: INK,
                   fontSize: 10,
                 },
                 {
-                  text: "Teklif Hazırlama Birimi",
+                  text: organization.authorizedName
+                    ? [
+                        organization.authorizedName,
+                        organization.authorizedTitle,
+                      ]
+                        .filter(Boolean)
+                        .join(" • ")
+                    : "Teklif Hazırlama Birimi",
                   color: MUTED,
                   fontSize: 8.5,
                 },
@@ -675,7 +692,7 @@ export function buildOfferPdfDoc(
       margin: [0, 16, 0, 0],
     },
     {
-      text: `Bu doküman ${formatDateTr(new Date().toISOString().slice(0, 10))} tarihinde osgbhub üzerinden oluşturulmuştur. Fiyatlar ve koşullar teklif geçerlilik tarihine kadar geçerlidir.`,
+      text: `Bu doküman ${formatDateTr(new Date().toISOString().slice(0, 10))} tarihinde ${organization.name} tarafından oluşturulmuştur. Fiyatlar ve koşullar teklif geçerlilik tarihine kadar geçerlidir.`,
       style: "footerNote",
       margin: [0, 14, 0, 0],
     },
@@ -690,7 +707,9 @@ export function buildOfferPdfDoc(
         body: [
           [
             {
-              text: "osgbhub  •  Mobil Sağlık Tarama Çözümleri",
+              text: organization.taxLine
+                ? `${organization.name}  •  ${organization.taxLine}`
+                : `${organization.name}  •  Mobil Sağlık Tarama Çözümleri`,
               color: MUTED,
               fontSize: 8,
             },

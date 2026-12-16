@@ -22,8 +22,14 @@ export type OrganizationSettings = {
   company: string;
   sector: string;
   taxNo: string;
+  taxOffice: string;
   employeeCount: string;
   address: string;
+  phone: string;
+  email: string;
+  website: string;
+  authorizedName: string;
+  authorizedTitle: string;
 };
 
 export type NotificationSettings = {
@@ -62,8 +68,14 @@ export const defaultOrganization: OrganizationSettings = {
   company: "Demo İş Güvenliği Ltd.",
   sector: "İnşaat",
   taxNo: "",
+  taxOffice: "",
   employeeCount: "248",
   address: "",
+  phone: "",
+  email: "",
+  website: "",
+  authorizedName: "",
+  authorizedTitle: "",
 };
 
 export const defaultNotifications: NotificationSettings = {
@@ -124,6 +136,46 @@ export const defaultCompaniesSettings: CompaniesSettings = {
   hidePassive: false,
   defaultView: "list",
 };
+
+export function loadOrganizationSettings(): OrganizationSettings {
+  return loadSettings(ORGANIZATION_STORAGE_KEY, defaultOrganization);
+}
+
+export type OrganizationPdfInfo = {
+  name: string;
+  contactLine: string;
+  taxLine: string;
+  authorizedName: string;
+  authorizedTitle: string;
+};
+
+export function organizationPdfInfo(
+  settings: OrganizationSettings,
+): OrganizationPdfInfo {
+  const contactLine = [
+    settings.address?.trim(),
+    settings.phone?.trim(),
+    settings.email?.trim(),
+    settings.website?.trim(),
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+  const taxLine = [
+    settings.taxOffice?.trim()
+      ? `Vergi Dairesi: ${settings.taxOffice.trim()}`
+      : "",
+    settings.taxNo?.trim() ? `VKN: ${settings.taxNo.trim()}` : "",
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+  return {
+    name: settings.company?.trim() || "osgbhub",
+    contactLine,
+    taxLine,
+    authorizedName: settings.authorizedName?.trim() ?? "",
+    authorizedTitle: settings.authorizedTitle?.trim() ?? "",
+  };
+}
 
 export function loadSettings<T extends object>(key: string, fallback: T): T {
   try {
