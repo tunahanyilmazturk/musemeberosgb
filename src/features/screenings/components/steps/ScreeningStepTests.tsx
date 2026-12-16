@@ -6,6 +6,8 @@ import {
   ScreeningSelectedItemRow,
   type ScreeningSelectedItem,
 } from "@/features/screenings/components/steps/ScreeningSelectedItemRow";
+import { TestPackagePicker } from "@/features/tests/components/TestPackagePicker";
+import type { TestPackage } from "@/features/tests/data/test-packages-data";
 import { settingsInputClass } from "@/features/settings/components/SettingsControls";
 import {
   testCategories,
@@ -32,8 +34,12 @@ export function ScreeningStepTests({
   onClearTests,
   onUpdateItem,
   onAdjustQty,
+  testPackages,
+  onApplyTestPackage,
 }: {
   filteredTests: ScreeningTest[];
+  testPackages: TestPackage[];
+  onApplyTestPackage: (pkg: TestPackage) => void;
   selectedItems: ScreeningSelectedItem[];
   estimatedUnitPrice: number;
   testSearch: string;
@@ -101,6 +107,11 @@ export function ScreeningStepTests({
           </Button>
         </div>
       </div>
+
+      <TestPackagePicker
+        packages={testPackages}
+        onApplyPackage={onApplyTestPackage}
+      />
 
       <div className="mt-4 grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
         <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10">

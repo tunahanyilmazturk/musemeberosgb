@@ -59,6 +59,10 @@ import {
   loadTests,
   type ScreeningTest,
 } from "@/features/tests/data/tests-data";
+import {
+  loadTestPackages,
+  type TestPackage,
+} from "@/features/tests/data/test-packages-data";
 import { formatMoney, todayIso } from "@/lib/format";
 
 const steps: WizardStep[] = [
@@ -159,6 +163,7 @@ export function ScreeningCreatePage({
   const [teamMembers] = useState(loadTeam);
   const [equipment] = useState(loadEquipment);
   const [allTests] = useState(loadTests);
+  const [testPackages] = useState(loadTestPackages);
 
   const firstCompany = companies[0];
   const firstActiveMember =
@@ -605,6 +610,23 @@ export function ScreeningCreatePage({
     ]);
   }
 
+  function addPackageTests(pkg: TestPackage) {
+    const additions = pkg.items
+      .filter(
+        (item) =>
+          !selectedItems.some((selected) => selected.name === item.name),
+      )
+      .map((item) => ({
+        name: item.name,
+        qty: String(item.qty),
+        price: String(item.price),
+      }));
+    if (additions.length === 0) {
+      return;
+    }
+    syncSelection([...selectedItems, ...additions]);
+  }
+
   function applyBulkQty() {
     const value = defaultQtyValue();
     setBulkQty(String(value));
@@ -897,6 +919,8 @@ export function ScreeningCreatePage({
             onToggleTest={toggleTest}
             onRemoveTest={removeTest}
             onAddAllFilteredTests={addAllFilteredTests}
+            testPackages={testPackages}
+            onApplyTestPackage={addPackageTests}
             onClearTests={clearTests}
             onUpdateItem={updateItem}
             onAdjustQty={adjustQty}

@@ -6,6 +6,8 @@ import {
   SelectedOfferItemRow,
   type OfferSelectedItem,
 } from "@/features/offers/components/steps/SelectedOfferItemRow";
+import { TestPackagePicker } from "@/features/tests/components/TestPackagePicker";
+import type { TestPackage } from "@/features/tests/data/test-packages-data";
 import { settingsInputClass } from "@/features/settings/components/SettingsControls";
 import {
   testCategories,
@@ -33,8 +35,12 @@ export function OfferStepPackage({
   onClearTests,
   onUpdateItem,
   onAdjustQty,
+  testPackages,
+  onApplyTestPackage,
 }: {
   currency: string;
+  testPackages: TestPackage[];
+  onApplyTestPackage: (pkg: TestPackage) => void;
   filteredTests: ScreeningTest[];
   selectedItems: OfferSelectedItem[];
   selectedUnitPrice: number;
@@ -103,6 +109,11 @@ export function OfferStepPackage({
           </Button>
         </div>
       </div>
+
+      <TestPackagePicker
+        packages={testPackages}
+        onApplyPackage={onApplyTestPackage}
+      />
 
       <div className="mt-4 grid gap-4 lg:h-[calc(100%-1rem)] lg:grid-cols-2">
         <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10">

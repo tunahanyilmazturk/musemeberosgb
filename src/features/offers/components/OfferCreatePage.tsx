@@ -49,6 +49,10 @@ import {
   loadTests,
   type ScreeningTest,
 } from "@/features/tests/data/tests-data";
+import {
+  loadTestPackages,
+  type TestPackage,
+} from "@/features/tests/data/test-packages-data";
 
 const steps: WizardStep[] = [
   {
@@ -104,6 +108,7 @@ export function OfferCreatePage({
 }) {
   const [companies] = useState(loadCompanies);
   const [allTests] = useState(loadTests);
+  const [testPackages] = useState(loadTestPackages);
 
   const [values, setValues] = useState<OfferFormValues>(() => {
     const companiesPrefs = loadSettings(
@@ -597,6 +602,25 @@ export function OfferCreatePage({
     syncSelection(nextItems);
   }
 
+  function addPackageTests(pkg: TestPackage) {
+    const additions = pkg.items
+      .filter(
+        (item) =>
+          !selectedItems.some((selected) => selected.name === item.name),
+      )
+      .map((item) => ({
+        name: item.name,
+        qty: String(item.qty),
+        price: String(item.price),
+      }));
+    if (additions.length === 0) {
+      return;
+    }
+    const nextItems = [...selectedItems, ...additions];
+    setSelectedItems(nextItems);
+    syncSelection(nextItems);
+  }
+
   function applyBulkQty() {
     const value = defaultQtyValue();
     setBulkQty(String(value));
@@ -723,6 +747,8 @@ export function OfferCreatePage({
             onToggleTest={toggleTest}
             onRemoveTest={removeTest}
             onAddAllFilteredTests={addAllFilteredTests}
+            testPackages={testPackages}
+            onApplyTestPackage={addPackageTests}
             onClearTests={clearTests}
             onUpdateItem={updateItem}
             onAdjustQty={adjustQty}

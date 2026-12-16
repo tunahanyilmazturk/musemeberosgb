@@ -146,6 +146,7 @@ src/
 | `osgbhub-screening-cover-templates-v1`                                                                                     | Tarama önyazı şablonları                                      |
 | `osgbhub-team-v2`                                                                                                          | Ekip (v1'den taşınır)                                         |
 | `osgbhub-tests-v2`                                                                                                         | Testler                                                       |
+| `osgbhub-test-packages-v1`                                                                                                 | Test paketleri                                                |
 | `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                             |
 | `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
