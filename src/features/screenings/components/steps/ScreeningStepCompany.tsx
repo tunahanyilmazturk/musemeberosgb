@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import type { Company } from "@/features/companies/data/companies-data";
 import type { ScreeningFormValues } from "@/features/screenings/components/ScreeningFormModal";
+import { ScreeningSchedulePicker } from "@/features/screenings/components/steps/ScreeningSchedulePicker";
 import type { ScreeningType } from "@/features/screenings/data/screenings-data";
 import {
   settingsInputClass,
@@ -26,17 +27,24 @@ export function ScreeningStepCompany({
   values,
   selectedCompany,
   coverage,
+  durationNumber,
   onCompanyChange,
   onTitleChange,
   onTypeChange,
+  onFieldChange,
 }: {
   companies: Company[];
   values: ScreeningFormValues;
   selectedCompany: Company | undefined;
   coverage: number;
+  durationNumber: number;
   onCompanyChange: (name: string) => void;
   onTitleChange: (title: string) => void;
   onTypeChange: (type: ScreeningType) => void;
+  onFieldChange: <K extends keyof ScreeningFormValues>(
+    key: K,
+    value: ScreeningFormValues[K],
+  ) => void;
 }) {
   return (
     <div>
@@ -147,6 +155,13 @@ export function ScreeningStepCompany({
           </div>
         </div>
       ) : null}
+
+      <ScreeningSchedulePicker
+        values={values}
+        durationNumber={durationNumber}
+        idPrefix="screening-step1-schedule"
+        onFieldChange={onFieldChange}
+      />
     </div>
   );
 }
