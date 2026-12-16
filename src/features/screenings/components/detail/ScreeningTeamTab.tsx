@@ -1,4 +1,5 @@
 import {
+  ChevronRight,
   FlaskConical,
   Gauge,
   Pencil,
@@ -34,9 +35,13 @@ const equipmentCategoryIcons: Record<string, LucideIcon> = {
 export function ScreeningTeamTab({
   screening,
   onEdit,
+  onOpenTeamMember,
+  onOpenEquipment,
 }: {
   screening: Screening;
   onEdit?: () => void;
+  onOpenTeamMember?: (memberId: number) => void;
+  onOpenEquipment?: (equipmentId: number) => void;
 }) {
   const team = loadTeam();
   const equipment = loadEquipment();
@@ -105,12 +110,37 @@ export function ScreeningTeamTab({
               return (
                 <li
                   key={name}
+                  onClick={
+                    member && onOpenTeamMember
+                      ? () => onOpenTeamMember(member.id)
+                      : undefined
+                  }
+                  onKeyDown={
+                    member && onOpenTeamMember
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onOpenTeamMember(member.id);
+                          }
+                        }
+                      : undefined
+                  }
+                  tabIndex={member && onOpenTeamMember ? 0 : undefined}
+                  role={member && onOpenTeamMember ? "button" : undefined}
+                  title={
+                    member && onOpenTeamMember
+                      ? "Ekip üyesi detayını aç"
+                      : undefined
+                  }
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl border p-2.5",
+                    "flex items-center gap-2.5 rounded-xl border p-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                     isLead
                       ? "border-blue-600/30 bg-blue-600/5 dark:border-blue-400/30 dark:bg-blue-400/5"
                       : "border-neutral-200 dark:border-white/10",
                     member && member.status !== "aktif" && "opacity-60",
+                    member &&
+                      onOpenTeamMember &&
+                      "cursor-pointer hover:border-blue-600/40 dark:hover:border-blue-400/40",
                   )}
                 >
                   <span
@@ -144,6 +174,9 @@ export function ScreeningTeamTab({
                       </p>
                     ) : null}
                   </div>
+                  {member && onOpenTeamMember ? (
+                    <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                  ) : null}
                   {member ? (
                     <span
                       className={cn(
@@ -200,7 +233,32 @@ export function ScreeningTeamTab({
               return (
                 <li
                   key={name}
-                  className="flex items-center gap-2.5 rounded-xl border border-neutral-200 p-2.5 dark:border-white/10"
+                  onClick={
+                    item && onOpenEquipment
+                      ? () => onOpenEquipment(item.id)
+                      : undefined
+                  }
+                  onKeyDown={
+                    item && onOpenEquipment
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onOpenEquipment(item.id);
+                          }
+                        }
+                      : undefined
+                  }
+                  tabIndex={item && onOpenEquipment ? 0 : undefined}
+                  role={item && onOpenEquipment ? "button" : undefined}
+                  title={
+                    item && onOpenEquipment ? "Ekipman detayını aç" : undefined
+                  }
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-xl border border-neutral-200 p-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:focus-visible:ring-blue-300/60",
+                    item &&
+                      onOpenEquipment &&
+                      "cursor-pointer hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                  )}
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
                     <EquipmentIcon className="size-4" />
@@ -223,6 +281,9 @@ export function ScreeningTeamTab({
                       </p>
                     ) : null}
                   </div>
+                  {item && onOpenEquipment ? (
+                    <ChevronRight className="size-4 shrink-0 text-neutral-300 dark:text-neutral-600" />
+                  ) : null}
                   {item ? (
                     <span
                       className={cn(

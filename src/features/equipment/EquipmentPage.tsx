@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Eye, Pencil, Plus, Search, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +39,7 @@ import {
   loadSettings,
   type EquipmentSettings,
 } from "@/features/settings/data/settings-data";
+import type { InitialSelectionProps } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +54,11 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 
 type EquipmentTab = "all" | "mobile" | "other";
 
-export function EquipmentPage() {
+export function EquipmentPage({
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
+}: InitialSelectionProps = {}) {
   const [items, setItems] = useState<Equipment[]>(loadEquipment);
   const [prefs] = useState<EquipmentSettings>(() =>
     loadSettings(EQUIPMENT_SETTINGS_KEY, defaultEquipmentSettings),
@@ -62,7 +67,18 @@ export function EquipmentPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [activeTab, setActiveTab] = useState<EquipmentTab>("all");
   const [editingItem, setEditingItem] = useState<Equipment | null>(null);
-  const [selectedItem, setSelectedItem] = useState<Equipment | null>(null);
+  const [selectedItem, setSelectedItem] = useState<Equipment | null>(() =>
+    initialSelectedId != null
+      ? (items.find((item) => item.id === initialSelectedId) ?? null)
+      : null,
+  );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [formOpen, setFormOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     readStorage("osgbhub-equipment-view") === "grid" ? "grid" : "list",

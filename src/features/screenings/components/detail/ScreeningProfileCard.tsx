@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 export function ScreeningProfileCard({
   screening,
   cost,
+  onOpenCompany,
   onBack,
   onEdit,
   onComplete,
@@ -35,6 +36,7 @@ export function ScreeningProfileCard({
 }: {
   screening: Screening;
   cost: ScreeningCostSummary;
+  onOpenCompany?: () => void;
   onBack: () => void;
   onEdit: (screening: Screening) => void;
   onComplete: (screening: Screening) => void;
@@ -77,10 +79,25 @@ export function ScreeningProfileCard({
         >
           {screening.title}
         </h1>
-        <p className="mt-0.5 w-full truncate text-xs text-neutral-500 dark:text-neutral-400">
-          {screening.companyName}
-          {screening.type ? ` • ${screeningTypeLabels[screening.type]}` : ""}
-        </p>
+        {onOpenCompany ? (
+          <button
+            type="button"
+            onClick={onOpenCompany}
+            title="Firma detayını aç"
+            className="mt-0.5 w-full truncate rounded text-xs text-neutral-500 transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:text-neutral-400 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+          >
+            {screening.companyName}
+            {screening.type
+              ? ` • ${screeningTypeLabels[screening.type]}`
+              : ""}{" "}
+            ›
+          </button>
+        ) : (
+          <p className="mt-0.5 w-full truncate text-xs text-neutral-500 dark:text-neutral-400">
+            {screening.companyName}
+            {screening.type ? ` • ${screeningTypeLabels[screening.type]}` : ""}
+          </p>
+        )}
         <span
           className={cn(
             "mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",

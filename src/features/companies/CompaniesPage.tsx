@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Building2, Download, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -37,6 +37,7 @@ import {
   saveSettings,
   type CompaniesSettings,
 } from "@/features/settings/data/settings-data";
+import type { InitialSelectionProps } from "@/lib/detail-navigation";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | CompanyStatus;
@@ -48,7 +49,11 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "pasif", label: "Pasif" },
 ];
 
-export function CompaniesPage() {
+export function CompaniesPage({
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
+}: InitialSelectionProps = {}) {
   const [companies, setCompanies] = useState<Company[]>(loadCompanies);
   const [companiesPrefs] = useState<CompaniesSettings>(() =>
     loadSettings(COMPANIES_SETTINGS_KEY, defaultCompaniesSettings),
@@ -60,7 +65,18 @@ export function CompaniesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">(() =>
     companiesPrefs.defaultView === "list" ? "list" : "grid",
   );
-  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(() =>
+    initialSelectedId != null
+      ? (companies.find((company) => company.id === initialSelectedId) ?? null)
+      : null,
+  );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Plus, Search, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ import {
   type TeamMember,
   type TeamMemberStatus,
 } from "@/features/team/data/team-data";
+import type { InitialSelectionProps } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +38,27 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "pasif", label: "Pasif" },
 ];
 
-export function TeamPage() {
+export function TeamPage({
+  initialSelectedId = null,
+  initialSelectionNonce,
+  onInitialSelectionConsumed,
+}: InitialSelectionProps = {}) {
   const [members, setMembers] = useState<TeamMember[]>(loadTeam);
   const [screenings] = useState(loadScreenings);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(() =>
+    initialSelectedId != null
+      ? (members.find((member) => member.id === initialSelectedId) ?? null)
+      : null,
+  );
+  const initialConsumedRef = useRef(false);
+  useEffect(() => {
+    if (initialSelectedId != null && !initialConsumedRef.current) {
+      initialConsumedRef.current = true;
+      onInitialSelectionConsumed?.();
+    }
+  }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>

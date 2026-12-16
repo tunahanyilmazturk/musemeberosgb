@@ -1,4 +1,4 @@
-import { Building2, Mail, Phone } from "lucide-react";
+import { Building2, ChevronRight, Mail, Phone } from "lucide-react";
 
 import { InfoItem } from "@/components/detail/detail-bits";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
@@ -9,7 +9,13 @@ import {
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import { cn } from "@/lib/utils";
 
-export function ScreeningCompanyTab({ company }: { company: Company | null }) {
+export function ScreeningCompanyTab({
+  company,
+  onOpenCompany,
+}: {
+  company: Company | null;
+  onOpenCompany?: () => void;
+}) {
   const coverage = company ? coveragePercent(company) : 0;
 
   return (
@@ -20,23 +26,49 @@ export function ScreeningCompanyTab({ company }: { company: Company | null }) {
       <h2 className="text-[15px] font-semibold">Firma Bilgileri</h2>
       {company ? (
         <div className="mt-3.5 flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <CompanyLogo
-              name={company.name}
-              logo={company.logo}
-              index={company.id}
-              className="size-11 rounded-2xl shadow-lg shadow-blue-600/20"
-              textClassName="text-sm font-bold"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold">
-                {company.name}
-              </p>
-              <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
-                {company.sector} • {company.city}
-              </p>
+          {onOpenCompany ? (
+            <button
+              type="button"
+              onClick={onOpenCompany}
+              title="Firma detayını aç"
+              className="group flex w-full items-center gap-3 rounded-2xl text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60"
+            >
+              <CompanyLogo
+                name={company.name}
+                logo={company.logo}
+                index={company.id}
+                className="size-11 shrink-0 rounded-2xl shadow-lg shadow-blue-600/20"
+                textClassName="text-sm font-bold"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold transition group-hover:text-blue-700 dark:group-hover:text-blue-300">
+                  {company.name}
+                </span>
+                <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">
+                  {company.sector} • {company.city}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-neutral-600 dark:group-hover:text-blue-300" />
+            </button>
+          ) : (
+            <div className="flex items-center gap-3">
+              <CompanyLogo
+                name={company.name}
+                logo={company.logo}
+                index={company.id}
+                className="size-11 rounded-2xl shadow-lg shadow-blue-600/20"
+                textClassName="text-sm font-bold"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold">
+                  {company.name}
+                </p>
+                <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                  {company.sector} • {company.city}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>Tarama kapsamı</span>

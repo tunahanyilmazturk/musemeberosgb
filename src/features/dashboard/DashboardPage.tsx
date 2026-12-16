@@ -15,6 +15,7 @@ import {
   sections,
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
+import type { DetailSection } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 
 const ACTIVE_SECTION_STORAGE_KEY = "osgbhub-active-section";
@@ -89,10 +90,24 @@ export function DashboardPage({
       : "overview";
   });
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [pendingDetail, setPendingDetail] = useState<{
+    section: DetailSection;
+    id: number;
+    nonce: number;
+  } | null>(null);
 
   function handleNavigate(id: string) {
     setActiveSection(id);
     writeStorage(ACTIVE_SECTION_STORAGE_KEY, id);
+  }
+
+  function handleOpenDetail(section: DetailSection, id: number) {
+    setPendingDetail({ section, id, nonce: Date.now() });
+    handleNavigate(section);
+  }
+
+  function consumePendingDetail() {
+    setPendingDetail(null);
   }
 
   const active =
@@ -154,19 +169,53 @@ export function DashboardPage({
                 </div>
               </div>
             ) : activeSection === "companies" ? (
-              <CompaniesPage />
+              <CompaniesPage
+                initialSelectedId={
+                  pendingDetail?.section === "companies"
+                    ? pendingDetail.id
+                    : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "companies"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+              />
             ) : activeSection === "offers" ? (
               <OffersPage />
             ) : activeSection === "screenings" ? (
-              <ScreeningsPage />
+              <ScreeningsPage onOpenDetail={handleOpenDetail} />
             ) : activeSection === "calendar" ? (
               <CalendarPage />
             ) : activeSection === "team" ? (
-              <TeamPage />
+              <TeamPage
+                initialSelectedId={
+                  pendingDetail?.section === "team" ? pendingDetail.id : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "team"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+              />
             ) : activeSection === "tests" ? (
               <TestsPage />
             ) : activeSection === "equipment" ? (
-              <EquipmentPage />
+              <EquipmentPage
+                initialSelectedId={
+                  pendingDetail?.section === "equipment"
+                    ? pendingDetail.id
+                    : null
+                }
+                initialSelectionNonce={
+                  pendingDetail?.section === "equipment"
+                    ? pendingDetail.nonce
+                    : undefined
+                }
+                onInitialSelectionConsumed={consumePendingDetail}
+              />
             ) : activeSection === "statistics" ? (
               <StatisticsPage />
             ) : activeSection === "settings" ? (

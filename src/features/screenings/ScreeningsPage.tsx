@@ -54,6 +54,7 @@ import {
   type OffersSettings,
   type ScreeningsSettings,
 } from "@/features/settings/data/settings-data";
+import type { DetailNavigationRequest } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +71,11 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
-export function ScreeningsPage() {
+export function ScreeningsPage({
+  onOpenDetail,
+}: {
+  onOpenDetail?: DetailNavigationRequest;
+} = {}) {
   const [screenings, setScreenings] = useState<Screening[]>(loadScreenings);
   const [prefs] = useState<ScreeningsSettings>(() =>
     loadSettings(SCREENINGS_SETTINGS_KEY, defaultScreeningsSettings),
@@ -374,6 +379,21 @@ export function ScreeningsPage() {
           saveScreenings(next);
           setSelectedScreening(updated);
         }}
+        onOpenCompany={
+          onOpenDetail
+            ? (companyId) => onOpenDetail("companies", companyId)
+            : undefined
+        }
+        onOpenTeamMember={
+          onOpenDetail
+            ? (memberId) => onOpenDetail("team", memberId)
+            : undefined
+        }
+        onOpenEquipment={
+          onOpenDetail
+            ? (equipmentId) => onOpenDetail("equipment", equipmentId)
+            : undefined
+        }
       />
     );
   }

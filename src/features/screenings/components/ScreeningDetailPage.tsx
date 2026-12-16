@@ -35,6 +35,9 @@ export function ScreeningDetailPage({
   onComplete,
   onDelete,
   onUpdate,
+  onOpenCompany,
+  onOpenTeamMember,
+  onOpenEquipment,
 }: {
   screening: Screening;
   onBack: () => void;
@@ -42,6 +45,9 @@ export function ScreeningDetailPage({
   onComplete: (screening: Screening) => void;
   onDelete: (screening: Screening) => void;
   onUpdate?: (screening: Screening) => void;
+  onOpenCompany?: (companyId: number) => void;
+  onOpenTeamMember?: (memberId: number) => void;
+  onOpenEquipment?: (equipmentId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -120,6 +126,11 @@ export function ScreeningDetailPage({
         <ScreeningProfileCard
           screening={screening}
           cost={cost}
+          onOpenCompany={
+            onOpenCompany && company
+              ? () => onOpenCompany(company.id)
+              : undefined
+          }
           onBack={onBack}
           onEdit={onEdit}
           onComplete={onComplete}
@@ -193,11 +204,20 @@ export function ScreeningDetailPage({
             <ScreeningTeamTab
               screening={screening}
               onEdit={() => onEdit(screening)}
+              onOpenTeamMember={onOpenTeamMember}
+              onOpenEquipment={onOpenEquipment}
             />
           ) : null}
 
           {activeTab === "firma" ? (
-            <ScreeningCompanyTab company={company} />
+            <ScreeningCompanyTab
+              company={company}
+              onOpenCompany={
+                onOpenCompany && company
+                  ? () => onOpenCompany(company.id)
+                  : undefined
+              }
+            />
           ) : null}
 
           {activeTab === "notlar" ? (
