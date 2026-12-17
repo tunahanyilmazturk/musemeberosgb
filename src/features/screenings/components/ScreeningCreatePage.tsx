@@ -149,6 +149,7 @@ export function ScreeningCreatePage({
   defaultVatRate,
   currency,
   paymentDays,
+  initialDate,
   onBack,
   onSave,
 }: {
@@ -156,6 +157,7 @@ export function ScreeningCreatePage({
   defaultVatRate: number;
   currency: string;
   paymentDays: string;
+  initialDate?: string;
   onBack: () => void;
   onSave: (values: ScreeningFormValues) => void;
 }) {
@@ -170,13 +172,17 @@ export function ScreeningCreatePage({
     teamMembers.find((member) => member.status === "aktif") ?? teamMembers[0];
 
   const [values, setValues] = useState<ScreeningFormValues>(() => {
-    const initialEnd = scheduleEnd(todayIso(), "09:00", defaultDurationMinutes);
+    const startDate =
+      initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate)
+        ? initialDate
+        : todayIso();
+    const initialEnd = scheduleEnd(startDate, "09:00", defaultDurationMinutes);
     return {
       companyName: firstCompany?.name ?? "",
       title: buildScreeningTitle(
         firstCompany?.name ?? "",
         "ise-giris",
-        todayIso(),
+        startDate,
       ),
       type: "ise-giris",
       tests: [],
@@ -184,7 +190,7 @@ export function ScreeningCreatePage({
       teamMembers: firstActiveMember ? [firstActiveMember.name] : [],
       equipmentIds: [],
       equipmentNames: [],
-      date: todayIso(),
+      date: startDate,
       time: "09:00",
       endDate: initialEnd.endDate,
       endTime: initialEnd.endTime,

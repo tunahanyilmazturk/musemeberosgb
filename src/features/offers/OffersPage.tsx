@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  Download,
   Eye,
   FileDown,
   FileText,
@@ -56,6 +57,7 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
+import { downloadCsv } from "@/lib/csv";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -243,6 +245,38 @@ export function OffersPage({
     }
     clearSelection();
     toast.success(`${count} teklif silindi`);
+  }
+
+  function handleExportOffers() {
+    downloadCsv(
+      "teklifler.csv",
+      [
+        "Teklif No",
+        "Başlık",
+        "Firma",
+        "Teklif Türü",
+        "Kişi",
+        "Birim Fiyat",
+        "Genel Toplam",
+        "Geçerlilik",
+        "Durum",
+      ],
+      sortedOffers.map((offer) => [
+        offer.code ?? "",
+        offer.title?.trim() ||
+          `${offer.companyName} ${offer.offerType ? offerTypeLabels[offer.offerType] : ""} Teklifi`,
+        offer.companyName,
+        offer.offerType ? offerTypeLabels[offer.offerType] : "",
+        offer.employeeCount,
+        offer.unitPrice,
+        offerTotals(offer).grandTotal,
+        offer.validUntil,
+        offerStatusMeta[offer.status].label,
+      ]),
+    );
+    toast.success("CSV indirildi", {
+      description: `${sortedOffers.length} teklif dışa aktarıldı.`,
+    });
   }
 
   function handleSave(
@@ -433,17 +467,29 @@ export function OffersPage({
             Firmalara sunulan tarama tekliflerini yönetin.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => {
-            setEditingOffer(null);
-            setCreateOpen(true);
-          }}
-          className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
-        >
-          <Plus />
-          Yeni Teklif
-        </Button>
+        <div className="flex gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleExportOffers}
+            aria-label="Teklifleri CSV olarak dışa aktar"
+            className="h-9 rounded-xl"
+          >
+            <Download />
+            <span className="hidden sm:inline">Dışa Aktar</span>
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              setEditingOffer(null);
+              setCreateOpen(true);
+            }}
+            className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+          >
+            <Plus />
+            Yeni Teklif
+          </Button>
+        </div>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-import { Download } from "lucide-react";
+import { Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,8 @@ import {
   SCREENINGS_SETTINGS_KEY,
   SECURITY_STORAGE_KEY,
 } from "@/features/settings/data/settings-data";
-import { removeStorage } from "@/lib/storage";
+import { buildBackupPayload, parseBackupPayload } from "@/lib/backup";
+import { readStorage, removeStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const storageRows = [
@@ -51,11 +52,44 @@ const storageRows = [
 
 export function DataSettings() {
   const [confirmReset, setConfirmReset] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   function handleExport() {
-    toast.info("Dışa aktarma yakında", {
-      description: "Backend olmadığı için bu demo sürümde dışa aktarma kapalı.",
+    const payload = buildBackupPayload(readStorage);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
     });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const datePart = payload.exportedAt.slice(0, 10);
+    link.href = url;
+    link.download = `osgbhub-yedek-${datePart}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Yedek indirildi", {
+      description: `${Object.keys(payload.data).length} kayıt yedeğe dahil edildi.`,
+    });
+  }
+
+  async function handleImportFile(file: File | undefined) {
+    if (!file) {
+      return;
+    }
+    const text = await file.text();
+    const data = parseBackupPayload(text);
+    if (!data) {
+      toast.error("Geçersiz yedek dosyası", {
+        description: "Dosya bir osgbhub yedeği gibi görünmüyor.",
+      });
+      return;
+    }
+    Object.entries(data).forEach(([key, value]) => {
+      writeStorage(key, value);
+    });
+    toast.success("Yedek geri yüklendi", {
+      description: "Sayfa yenileniyor; veriler geri yüklendi.",
+    });
+    window.setTimeout(() => window.location.reload(), 700);
   }
 
   function handleReset() {
@@ -135,20 +169,44 @@ export function DataSettings() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
         <div className="min-w-0">
-          <p className="text-sm font-medium">Verileri dışa aktar</p>
+          <p className="text-sm font-medium">Veri yedeği al / geri yükle</p>
           <p className="mt-0.5 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-            Tüm panel verilerini CSV dosyası olarak indirin (demo).
+            Tüm panel verilerini (firmalar, teklifler, taramalar, ekip,
+            ayarlar…) tek JSON dosyasında indirin; gerektiğinde aynı dosyayı
+            geri yükleyin.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleExport}
-          className="h-10 shrink-0 rounded-xl"
-        >
-          <Download />
-          Dışa Aktar
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleExport}
+            className="h-10 rounded-xl"
+          >
+            <Download />
+            Yedeği İndir
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => importInputRef.current?.click()}
+            className="h-10 rounded-xl"
+          >
+            <Upload />
+            Yedeği Geri Yükle
+          </Button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Yedek dosyası seç"
+            className="sr-only"
+            onChange={(event) => {
+              void handleImportFile(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50/60 p-4 dark:border-red-400/20 dark:bg-red-500/5">

@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 
-import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Plus,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
@@ -31,8 +37,10 @@ function shiftMonth(year: number, month: number, delta: number) {
 
 export function CalendarPage({
   onOpenScreening,
+  onCreateScreening,
 }: {
   onOpenScreening?: (screeningId: number) => void;
+  onCreateScreening?: (dateIso: string) => void;
 } = {}) {
   const today = new Date();
   const [view, setView] = useState({
@@ -343,6 +351,18 @@ export function CalendarPage({
             <p className="mt-0.5 shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
               {selectedDateLabel}
             </p>
+
+            {onCreateScreening ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onCreateScreening(selectedIso)}
+                className="mt-3 h-8 w-full shrink-0 rounded-lg text-xs"
+              >
+                <Plus className="size-3.5" />
+                Bu güne tarama oluştur
+              </Button>
+            ) : null}
 
             {selectedEvents.length > 0 ? (
               <ul className="mt-3.5 min-h-0 space-y-2 overflow-y-auto pr-0.5 lg:flex-1">

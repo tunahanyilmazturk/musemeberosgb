@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -131,6 +132,22 @@ export function DashboardPage({
     id: number;
     nonce: number;
   } | null>(null);
+  const [screeningCreateRequest, setScreeningCreateRequest] = useState<{
+    date: string;
+    nonce: number;
+  } | null>(null);
+
+  const nonceRef = useRef(0);
+
+  function nextNonce(): number {
+    nonceRef.current += 1;
+    return nonceRef.current;
+  }
+
+  function handleCreateScreeningFromCalendar(dateIso: string) {
+    setScreeningCreateRequest({ date: dateIso, nonce: nextNonce() });
+    handleNavigate("screenings");
+  }
 
   const [allMembers] = useState(loadTeam);
   const allowedSectionIds = useMemo<string[] | null>(() => {
@@ -208,7 +225,7 @@ export function DashboardPage({
   );
 
   function handleOpenDetail(section: DetailSection, id: number) {
-    setPendingDetail({ section, id, nonce: Date.now() });
+    setPendingDetail({ section, id, nonce: nextNonce() });
     handleNavigate(section);
   }
 
@@ -392,6 +409,7 @@ export function DashboardPage({
               />
             ) : activeSection === "screenings" ? (
               <ScreeningsPage
+                createRequest={screeningCreateRequest}
                 onOpenDetail={handleOpenDetail}
                 initialSelectedId={
                   pendingDetail?.section === "screenings"
@@ -408,6 +426,7 @@ export function DashboardPage({
             ) : activeSection === "calendar" ? (
               <CalendarPage
                 onOpenScreening={(id) => handleOpenDetail("screenings", id)}
+                onCreateScreening={handleCreateScreeningFromCalendar}
               />
             ) : activeSection === "team" ? (
               <TeamPage

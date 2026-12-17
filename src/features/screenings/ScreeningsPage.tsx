@@ -61,6 +61,7 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
+import { downloadCsv } from "@/lib/csv";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -114,13 +115,17 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
+export type ScreeningCreateRequest = { date: string; nonce: number };
+
 export function ScreeningsPage({
   onOpenDetail,
   initialSelectedId = null,
   initialSelectionNonce,
   onInitialSelectionConsumed,
+  createRequest,
 }: {
   onOpenDetail?: DetailNavigationRequest;
+  createRequest?: ScreeningCreateRequest | null;
 } & InitialSelectionProps = {}) {
   const [screenings, setScreenings] = useState<Screening[]>(loadScreenings);
   const [prefs] = useState<ScreeningsSettings>(() =>
@@ -149,6 +154,23 @@ export function ScreeningsPage({
   );
   const [formOpen, setFormOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createInitialDate, setCreateInitialDate] = useState<
+    string | undefined
+  >(undefined);
+
+  const [consumedCreateNonce, setConsumedCreateNonce] = useState<number | null>(
+    null,
+  );
+
+  // Dışarıdan gelen oluşturma isteği (ör. takvimden) yeni nonce ile geldiyse
+  // sihirbazı o tarihle aç; render sırasında ayarlama deseni.
+  if (createRequest && createRequest.nonce !== consumedCreateNonce) {
+    setConsumedCreateNonce(createRequest.nonce);
+    setCreateInitialDate(createRequest.date);
+    setEditingScreening(null);
+    setSelectedScreening(null);
+    setCreateOpen(true);
+  }
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     readStorage("osgbhub-screenings-view") === "grid" ? "grid" : "list",
   );
@@ -239,6 +261,37 @@ export function ScreeningsPage({
     }
     clearSelection();
     toast.success(`${count} tarama silindi`);
+  }
+
+  function handleExportScreenings() {
+    downloadCsv(
+      "taramalar.csv",
+      [
+        "Tarama No",
+        "Tarama",
+        "Firma",
+        "Tarih",
+        "Saat",
+        "Konum",
+        "Çalışan",
+        "Ekip",
+        "Durum",
+      ],
+      sortedScreenings.map((screening) => [
+        screening.code ?? "",
+        screening.title,
+        screening.companyName,
+        screening.date,
+        screening.time,
+        screening.location,
+        screening.employeeCount,
+        screening.assignedTeam,
+        screeningStatusMeta[screening.status].label,
+      ]),
+    );
+    toast.success("CSV indirildi", {
+      description: `${sortedScreenings.length} tarama dışa aktarıldı.`,
+    });
   }
 
   function handleSave(
@@ -422,10 +475,15 @@ export function ScreeningsPage({
         defaultVatRate={Number.parseInt(offersPrefs.vatRate, 10) || 20}
         currency={offersPrefs.currency}
         paymentDays={offersPrefs.paymentDays}
-        onBack={() => setCreateOpen(false)}
+        initialDate={createInitialDate}
+        onBack={() => {
+          setCreateOpen(false);
+          setCreateInitialDate(undefined);
+        }}
         onSave={(values) => {
           handleSave(values);
           setCreateOpen(false);
+          setCreateInitialDate(undefined);
         }}
       />
     );
@@ -480,17 +538,30 @@ export function ScreeningsPage({
             Mobil sağlık taramalarınızı planlayın ve takip edin.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => {
-            setEditingScreening(null);
-            setCreateOpen(true);
-          }}
-          className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
-        >
-          <Plus />
-          Yeni Tarama
-        </Button>
+        <div className="flex gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleExportScreenings}
+            aria-label="Taramaları CSV olarak dışa aktar"
+            className="h-9 rounded-xl"
+          >
+            <Download />
+            <span className="hidden sm:inline">Dışa Aktar</span>
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              setEditingScreening(null);
+              setCreateInitialDate(undefined);
+              setCreateOpen(true);
+            }}
+            className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+          >
+            <Plus />
+            Yeni Tarama
+          </Button>
+        </div>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
