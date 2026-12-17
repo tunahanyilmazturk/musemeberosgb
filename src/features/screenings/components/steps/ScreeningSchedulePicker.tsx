@@ -122,7 +122,7 @@ export function ScreeningSchedulePicker({
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_248px]">
         <div className="min-w-0">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <FormField label="Başlangıç tarihi" htmlFor={`${idPrefix}-date`}>
               <Input
                 id={`${idPrefix}-date`}
@@ -158,9 +158,6 @@ export function ScreeningSchedulePicker({
                 )}
               />
             </FormField>
-          </div>
-
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <FormField label="Başlangıç saati" htmlFor={`${idPrefix}-time`}>
               <Input
                 id={`${idPrefix}-time`}
@@ -197,23 +194,6 @@ export function ScreeningSchedulePicker({
                 )}
               />
             </FormField>
-          </div>
-
-          <div
-            className={cn(
-              "mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-1.5 text-xs",
-              invalidRange
-                ? "border-red-300 bg-red-50/60 text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300"
-                : "border-neutral-200 bg-white/70 text-neutral-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-300",
-            )}
-          >
-            <Clock className="size-4 shrink-0 text-blue-700 dark:text-blue-300" />
-            <span className="text-neutral-500 dark:text-neutral-400">
-              Toplam süre
-            </span>
-            <span className="ml-auto font-semibold tabular-nums">
-              {invalidRange ? "—" : formatDurationMinutes(durationNumber)}
-            </span>
           </div>
 
           <div className="mt-3">

@@ -23,7 +23,6 @@ import {
 import {
   settingsInputClass,
   settingsSelectClass,
-  settingsTextareaClass,
 } from "@/features/settings/components/SettingsControls";
 import { addDaysIso, todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -138,12 +137,12 @@ export function ScreeningStepPlanning({
   return (
     <div>
       <h2 className="text-[15px] font-semibold">Planlama</h2>
-      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+      <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 [@media(max-height:1000px)]:hidden">
         Taramanın tarih aralığını, vardiyalarını, katılımcı sayısını ve konumunu
         belirleyin. Hazır planlardan birini seçerek hızla başlayabilirsiniz.
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
           Hazır Planlar
         </span>
@@ -179,7 +178,7 @@ export function ScreeningStepPlanning({
 
       <section
         aria-label="Katılımcı ve konum"
-        className="mt-4 rounded-2xl border border-neutral-200 p-3.5 dark:border-white/10"
+        className="mt-3 rounded-2xl border border-neutral-200 p-3 dark:border-white/10"
       >
         <h3 className="flex items-center gap-2 text-[13px] font-semibold">
           <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
@@ -187,7 +186,7 @@ export function ScreeningStepPlanning({
           </span>
           Katılımcı, Konum ve Durum
         </h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <FormField
             label="Çalışan sayısı"
             htmlFor="screening-create-employees"
@@ -242,15 +241,14 @@ export function ScreeningStepPlanning({
           <FormField
             label="Notlar"
             htmlFor="screening-create-notes"
-            className="sm:col-span-2"
+            className="sm:col-span-2 lg:col-span-3"
           >
-            <textarea
+            <Input
               id="screening-create-notes"
-              rows={2}
               value={values.notes}
               onChange={(event) => onFieldChange("notes", event.target.value)}
               placeholder="İsteğe bağlı notlar"
-              className={cn(settingsTextareaClass, "resize-none")}
+              className={cn(settingsInputClass, "h-9")}
             />
           </FormField>
         </div>
