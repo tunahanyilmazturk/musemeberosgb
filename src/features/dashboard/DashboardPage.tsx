@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
   Building2,
@@ -18,7 +25,10 @@ import { TeamCard } from "@/features/dashboard/components/TeamCard";
 import { WelcomeHeader } from "@/features/dashboard/components/WelcomeHeader";
 import {
   extraTaskTitles,
+  DASHBOARD_TASKS_RESET_EVENT,
   initialTasks,
+  loadTasks,
+  saveTasks,
   sections,
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
@@ -31,6 +41,14 @@ import type { DetailSection } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
 
 const ACTIVE_SECTION_STORAGE_KEY = "osgbhub-active-section";
+
+function readSectionFromHash(hash: string): string | null {
+  if (!hash.startsWith("#/")) {
+    return null;
+  }
+  const id = hash.slice(2);
+  return sections.some((section) => section.id === id) ? id : null;
+}
 
 const CalendarPage = lazy(() =>
   import("@/features/calendar/CalendarPage").then((m) => ({
@@ -97,30 +115,22 @@ export function DashboardPage({
   sessionMemberId?: number | null;
   onLogout: () => void;
 }) {
-  const [activeSection, setActiveSection] = useState(() => {
+  const [requestedSection, setRequestedSection] = useState(() => {
+    const sectionFromHash = readSectionFromHash(window.location.hash);
+    if (sectionFromHash) {
+      return sectionFromHash;
+    }
     const saved = readStorage(ACTIVE_SECTION_STORAGE_KEY);
     return sections.some((section) => section.id === saved)
       ? (saved as string)
       : "overview";
   });
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(loadTasks);
   const [pendingDetail, setPendingDetail] = useState<{
     section: DetailSection;
     id: number;
     nonce: number;
   } | null>(null);
-
-  useEffect(() => {
-    const label =
-      sections.find((section) => section.id === activeSection)?.label ??
-      "Genel Bakış";
-    document.title = `${label} | osgbhub`;
-  }, [activeSection]);
-
-  function handleNavigate(id: string) {
-    setActiveSection(id);
-    writeStorage(ACTIVE_SECTION_STORAGE_KEY, id);
-  }
 
   const [allMembers] = useState(loadTeam);
   const allowedSectionIds = useMemo<string[] | null>(() => {
@@ -130,26 +140,72 @@ export function DashboardPage({
     const member = allMembers.find((entry) => entry.id === sessionMemberId);
     return member ? memberPermissions(member) : null;
   }, [allMembers, sessionMemberId]);
+  const firstAllowedSection = allowedSectionIds
+    ? sections.find((section) => allowedSectionIds.includes(section.id))?.id
+    : undefined;
+  const activeSection =
+    allowedSectionIds && !allowedSectionIds.includes(requestedSection)
+      ? (firstAllowedSection ?? "overview")
+      : requestedSection;
 
-  const allowedKey = allowedSectionIds ? allowedSectionIds.join(",") : "";
-  const [prevAccessState, setPrevAccessState] = useState({
-    section: activeSection,
-    allowedKey,
-  });
-  if (
-    prevAccessState.section !== activeSection ||
-    prevAccessState.allowedKey !== allowedKey
-  ) {
-    setPrevAccessState({ section: activeSection, allowedKey });
-    if (allowedSectionIds && !allowedSectionIds.includes(activeSection)) {
-      const firstAllowed = sections.find((section) =>
-        allowedSectionIds.includes(section.id),
-      );
-      if (firstAllowed) {
-        handleNavigate(firstAllowed.id);
-      }
+  useEffect(() => {
+    const label =
+      sections.find((section) => section.id === activeSection)?.label ??
+      "Genel Bakış";
+    document.title = `${label} | osgbhub`;
+  }, [activeSection]);
+
+  useEffect(() => {
+    const hash = `#/${activeSection}`;
+    if (window.location.hash !== hash) {
+      const route = `${window.location.pathname}${window.location.search}${hash}`;
+      window.history.replaceState(window.history.state, "", route);
     }
-  }
+    writeStorage(ACTIVE_SECTION_STORAGE_KEY, activeSection);
+  }, [activeSection]);
+
+  useEffect(() => {
+    function syncSectionFromHash() {
+      const section = readSectionFromHash(window.location.hash);
+      if (!section) {
+        return;
+      }
+      setRequestedSection(section);
+    }
+
+    window.addEventListener("hashchange", syncSectionFromHash);
+    return () => window.removeEventListener("hashchange", syncSectionFromHash);
+  }, []);
+
+  useEffect(() => {
+    saveTasks(tasks);
+  }, [tasks]);
+
+  useEffect(() => {
+    function resetTasks() {
+      setTasks(loadTasks());
+    }
+
+    window.addEventListener(DASHBOARD_TASKS_RESET_EVENT, resetTasks);
+    return () =>
+      window.removeEventListener(DASHBOARD_TASKS_RESET_EVENT, resetTasks);
+  }, []);
+
+  const handleNavigate = useCallback(
+    (id: string) => {
+      if (
+        !sections.some((section) => section.id === id) ||
+        (allowedSectionIds && !allowedSectionIds.includes(id))
+      ) {
+        return;
+      }
+      setRequestedSection(id);
+      if (window.location.hash !== `#/${id}`) {
+        window.location.hash = `/${id}`;
+      }
+    },
+    [allowedSectionIds],
+  );
 
   function handleOpenDetail(section: DetailSection, id: number) {
     setPendingDetail({ section, id, nonce: Date.now() });

@@ -18,6 +18,7 @@ import {
 } from "@/features/companies/data/companies-data";
 import { loadOffers } from "@/features/offers/data/offers-data";
 import { loadScreenings } from "@/features/screenings/data/screenings-data";
+import { readStorage, writeStorage } from "@/lib/storage";
 
 export type Section = {
   id: string;
@@ -313,3 +314,39 @@ export const extraTaskTitles = [
   "KKD teslim tutanağı",
   "Periyodik ölçüm planı",
 ];
+
+export const DASHBOARD_TASKS_STORAGE_KEY = "osgbhub-dashboard-tasks-v1";
+export const DASHBOARD_TASKS_RESET_EVENT = "osgbhub:dashboard-tasks-reset";
+
+function isTask(value: unknown): value is Task {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const task = value as Partial<Task>;
+  return (
+    Number.isInteger(task.id) &&
+    typeof task.done === "boolean" &&
+    typeof task.title === "string" &&
+    typeof task.meta === "string" &&
+    typeof task.when === "string"
+  );
+}
+
+export function loadTasks(): Task[] {
+  const raw = readStorage(DASHBOARD_TASKS_STORAGE_KEY);
+  if (!raw) {
+    return initialTasks;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.every(isTask)
+      ? parsed
+      : initialTasks;
+  } catch {
+    return initialTasks;
+  }
+}
+
+export function saveTasks(tasks: Task[]) {
+  writeStorage(DASHBOARD_TASKS_STORAGE_KEY, JSON.stringify(tasks));
+}

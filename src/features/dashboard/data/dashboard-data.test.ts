@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   buildActivitySeries,
   buildRiskDistribution,
+  DASHBOARD_TASKS_STORAGE_KEY,
   getLiveSectionBadges,
+  initialTasks,
+  loadTasks,
+  saveTasks,
 } from "@/features/dashboard/data/dashboard-data";
 import { OFFERS_STORAGE_KEY } from "@/features/offers/data/offers-data";
 import { SCREENINGS_STORAGE_KEY } from "@/features/screenings/data/screenings-data";
@@ -11,6 +15,32 @@ import { SCREENINGS_STORAGE_KEY } from "@/features/screenings/data/screenings-da
 afterEach(() => {
   window.localStorage.removeItem(OFFERS_STORAGE_KEY);
   window.localStorage.removeItem(SCREENINGS_STORAGE_KEY);
+  window.localStorage.removeItem(DASHBOARD_TASKS_STORAGE_KEY);
+});
+
+describe("dashboard görevleri", () => {
+  it("varsayılan görevleri gösterir ve değişiklikleri saklar", () => {
+    expect(loadTasks()).toEqual(initialTasks);
+
+    const updatedTasks = initialTasks.map((task) => ({
+      ...task,
+      done: !task.done,
+    }));
+    saveTasks(updatedTasks);
+
+    expect(loadTasks()).toEqual(updatedTasks);
+  });
+
+  it("bozuk veya geçersiz kayıtları varsayılanlara döndürür", () => {
+    window.localStorage.setItem(DASHBOARD_TASKS_STORAGE_KEY, "{invalid");
+    expect(loadTasks()).toEqual(initialTasks);
+
+    window.localStorage.setItem(
+      DASHBOARD_TASKS_STORAGE_KEY,
+      JSON.stringify([{ id: 1, title: "Eksik görev" }]),
+    );
+    expect(loadTasks()).toEqual(initialTasks);
+  });
 });
 
 describe("getLiveSectionBadges", () => {

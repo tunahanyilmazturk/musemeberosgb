@@ -159,6 +159,7 @@ src/
 | `osgbhub-settings-profile`, `osgbhub-settings-organization`, `osgbhub-settings-notifications`, `osgbhub-settings-security` | Ayarlar sekmeleri                                             |
 | `osgbhub-settings-appearance`                                                                                              | Görünüm tercihleri (tema/yazı boyutu/hareket/kenar çubuğu)    |
 | `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
+| `osgbhub-dashboard-tasks-v1`                                                                                               | Dashboard görev durumu                                        |
 | `osgbhub-notifications-state-v1`                                                                                           | Bildirim okundu/kapatıldı durumu                              |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
 | `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                       |

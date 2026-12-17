@@ -6,6 +6,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PASSWORD_STORAGE_KEY } from "@/features/auth/auth.constants";
 import { COMPANIES_STORAGE_KEY } from "@/features/companies/data/companies-data";
+import {
+  DASHBOARD_TASKS_RESET_EVENT,
+  DASHBOARD_TASKS_STORAGE_KEY,
+} from "@/features/dashboard/data/dashboard-data";
 import { EQUIPMENT_STORAGE_KEY } from "@/features/equipment/data/equipment-data";
 import { OFFERS_STORAGE_KEY } from "@/features/offers/data/offers-data";
 import { SCREENINGS_STORAGE_KEY } from "@/features/screenings/data/screenings-data";
@@ -75,6 +79,8 @@ export function DataSettings() {
     removeStorage(EQUIPMENT_STORAGE_KEY);
     removeStorage(TEAM_STORAGE_KEY);
     removeStorage(TESTS_STORAGE_KEY);
+    removeStorage(DASHBOARD_TASKS_STORAGE_KEY);
+    window.dispatchEvent(new Event(DASHBOARD_TASKS_RESET_EVENT));
     removeStorage(PASSWORD_STORAGE_KEY);
     setConfirmReset(false);
     toast.success("Demo verileri sıfırlandı", {
