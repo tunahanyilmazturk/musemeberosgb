@@ -106,6 +106,7 @@ src/
                                  Teklifler, Taramalar, Ekipmanlar) ve kontroller
   public/ (kök)
     favicon.svg                Sekme ikonu (marka kalkanı); favicon-32.png ve apple-touch-icon.png yedekleri
+    manifest.webmanifest       PWA manifesti; icon-192/512.png + icon-maskable-512.png; sw.js servis çalışanı (yalnız üretim)
   assets/
     cetka-logo.svg             Çetka OSGB logosu (vektör kaynak)
     cetka-logo.png             Aynı logo (PNG; varsayılan kurum logosu olarak ?inline içe aktarılır)
@@ -160,6 +161,7 @@ src/
 | `osgbhub-settings-appearance`                                                                                              | Görünüm tercihleri (tema/yazı boyutu/hareket/kenar çubuğu)    |
 | `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
 | `osgbhub-dashboard-tasks-v1`                                                                                               | Dashboard görev durumu                                        |
+| `osgbhub-dashboard-layout-v1`                                                                                              | Dashboard kart sıralaması                                     |
 | `osgbhub-notifications-state-v1`                                                                                           | Bildirim okundu/kapatıldı durumu                              |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
 | `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                       |

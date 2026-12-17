@@ -350,3 +350,41 @@ export function loadTasks(): Task[] {
 export function saveTasks(tasks: Task[]) {
   writeStorage(DASHBOARD_TASKS_STORAGE_KEY, JSON.stringify(tasks));
 }
+
+export const DASHBOARD_LAYOUT_STORAGE_KEY = "osgbhub-dashboard-layout-v1";
+
+export type DashboardSectionId = "kpis" | "charts" | "tasks";
+
+export const defaultDashboardSectionOrder: DashboardSectionId[] = [
+  "kpis",
+  "charts",
+  "tasks",
+];
+
+export function loadDashboardSectionOrder(): DashboardSectionId[] {
+  const raw = readStorage(DASHBOARD_LAYOUT_STORAGE_KEY);
+  if (!raw) {
+    return defaultDashboardSectionOrder;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return defaultDashboardSectionOrder;
+    }
+    const valid = parsed.filter(
+      (value): value is DashboardSectionId =>
+        value === "kpis" || value === "charts" || value === "tasks",
+    );
+    const unique = [...new Set(valid)];
+    return [
+      ...unique,
+      ...defaultDashboardSectionOrder.filter((id) => !unique.includes(id)),
+    ];
+  } catch {
+    return defaultDashboardSectionOrder;
+  }
+}
+
+export function saveDashboardSectionOrder(order: DashboardSectionId[]) {
+  writeStorage(DASHBOARD_LAYOUT_STORAGE_KEY, JSON.stringify(order));
+}

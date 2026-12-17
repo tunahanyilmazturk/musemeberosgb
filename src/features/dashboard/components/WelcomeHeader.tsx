@@ -1,6 +1,12 @@
 import { useState } from "react";
 
-import { CalendarDays, Plus, ShieldCheck, Stethoscope } from "lucide-react";
+import {
+  CalendarDays,
+  GripVertical,
+  Plus,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { loadOffers } from "@/features/offers/data/offers-data";
@@ -10,10 +16,14 @@ export function WelcomeHeader({
   username,
   onAddInspection,
   onNavigate,
+  layoutEditMode = false,
+  onToggleLayout,
 }: {
   username: string;
   onAddInspection: () => void;
   onNavigate?: (id: string) => void;
+  layoutEditMode?: boolean;
+  onToggleLayout?: () => void;
 }) {
   const [screenings] = useState(loadScreenings);
   const [offers] = useState(loadOffers);
@@ -80,6 +90,26 @@ export function WelcomeHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onToggleLayout ? (
+            <button
+              type="button"
+              onClick={onToggleLayout}
+              aria-pressed={layoutEditMode}
+              aria-label="Kart düzenleme modu"
+              title={
+                layoutEditMode
+                  ? "Düzenlemeyi bitir"
+                  : "Kartları yeniden düzenle"
+              }
+              className={
+                layoutEditMode
+                  ? "flex size-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-lg shadow-blue-900/25 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  : "flex size-10 items-center justify-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              }
+            >
+              <GripVertical className="size-5" />
+            </button>
+          ) : null}
           <Button
             type="button"
             variant="outline"

@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   buildActivitySeries,
   buildRiskDistribution,
+  DASHBOARD_LAYOUT_STORAGE_KEY,
   DASHBOARD_TASKS_STORAGE_KEY,
+  defaultDashboardSectionOrder,
   getLiveSectionBadges,
   initialTasks,
+  loadDashboardSectionOrder,
   loadTasks,
+  saveDashboardSectionOrder,
   saveTasks,
 } from "@/features/dashboard/data/dashboard-data";
 import { OFFERS_STORAGE_KEY } from "@/features/offers/data/offers-data";
@@ -16,6 +20,24 @@ afterEach(() => {
   window.localStorage.removeItem(OFFERS_STORAGE_KEY);
   window.localStorage.removeItem(SCREENINGS_STORAGE_KEY);
   window.localStorage.removeItem(DASHBOARD_TASKS_STORAGE_KEY);
+  window.localStorage.removeItem(DASHBOARD_LAYOUT_STORAGE_KEY);
+});
+
+describe("loadDashboardSectionOrder", () => {
+  it("kayıt yoksa varsayılan sırayı döner", () => {
+    expect(loadDashboardSectionOrder()).toEqual(defaultDashboardSectionOrder);
+  });
+
+  it("kayıtlı sırayı okur, eksikleri varsayılanla tamamlar", () => {
+    saveDashboardSectionOrder(["tasks", "kpis", "charts"]);
+    expect(loadDashboardSectionOrder()).toEqual(["tasks", "kpis", "charts"]);
+
+    window.localStorage.setItem(
+      DASHBOARD_LAYOUT_STORAGE_KEY,
+      JSON.stringify(["charts", "charts", "bilinmeyen"]),
+    );
+    expect(loadDashboardSectionOrder()).toEqual(["charts", "kpis", "tasks"]);
+  });
 });
 
 describe("dashboard görevleri", () => {

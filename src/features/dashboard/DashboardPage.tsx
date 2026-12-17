@@ -6,12 +6,16 @@ import {
   useMemo,
   useRef,
   useState,
+  type DragEvent,
 } from "react";
 
 import {
   Building2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   FileText,
+  GripVertical,
   Stethoscope,
   Users,
 } from "lucide-react";
@@ -28,9 +32,12 @@ import {
   extraTaskTitles,
   DASHBOARD_TASKS_RESET_EVENT,
   initialTasks,
+  loadDashboardSectionOrder,
   loadTasks,
+  saveDashboardSectionOrder,
   saveTasks,
   sections,
+  type DashboardSectionId,
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
 import { loadCompanies } from "@/features/companies/data/companies-data";
@@ -40,6 +47,7 @@ import { loadTeam, memberPermissions } from "@/features/team/data/team-data";
 import { todayIso } from "@/lib/format";
 import type { DetailSection } from "@/lib/detail-navigation";
 import { readStorage, writeStorage } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 
 const ACTIVE_SECTION_STORAGE_KEY = "osgbhub-active-section";
 
@@ -127,6 +135,14 @@ export function DashboardPage({
       : "overview";
   });
   const [tasks, setTasks] = useState<Task[]>(loadTasks);
+  const [sectionOrder, setSectionOrder] = useState<DashboardSectionId[]>(() =>
+    loadDashboardSectionOrder(),
+  );
+  const [layoutEditMode, setLayoutEditMode] = useState(false);
+  const [draggedSection, setDraggedSection] =
+    useState<DashboardSectionId | null>(null);
+  const [dragOverSection, setDragOverSection] =
+    useState<DashboardSectionId | null>(null);
   const [pendingDetail, setPendingDetail] = useState<{
     section: DetailSection;
     id: number;
@@ -197,6 +213,93 @@ export function DashboardPage({
   useEffect(() => {
     saveTasks(tasks);
   }, [tasks]);
+
+  useEffect(() => {
+    saveDashboardSectionOrder(sectionOrder);
+  }, [sectionOrder]);
+
+  function moveSection(id: DashboardSectionId, direction: -1 | 1) {
+    setSectionOrder((current) => {
+      const index = current.indexOf(id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) {
+        return current;
+      }
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function handleSectionDrop(targetId: DashboardSectionId) {
+    if (!draggedSection || draggedSection === targetId) {
+      return;
+    }
+    setSectionOrder((current) => {
+      const from = current.indexOf(draggedSection);
+      const to = current.indexOf(targetId);
+      if (from < 0 || to < 0) {
+        return current;
+      }
+      const next = [...current];
+      next.splice(from, 1);
+      next.splice(to, 0, draggedSection);
+      return next;
+    });
+  }
+
+  function sectionDragProps(id: DashboardSectionId) {
+    return {
+      draggable: layoutEditMode,
+      onDragStart: () => setDraggedSection(id),
+      onDragEnd: () => {
+        setDraggedSection(null);
+        setDragOverSection(null);
+      },
+      onDragOver: (event: DragEvent) => {
+        event.preventDefault();
+        setDragOverSection(id);
+      },
+      onDrop: (event: DragEvent) => {
+        event.preventDefault();
+        handleSectionDrop(id);
+        setDraggedSection(null);
+        setDragOverSection(null);
+      },
+    };
+  }
+
+  function renderSectionToolbar(id: DashboardSectionId) {
+    if (!layoutEditMode) {
+      return null;
+    }
+    const index = sectionOrder.indexOf(id);
+    const toolbarButtonClass =
+      "flex size-6 items-center justify-center rounded-full text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:text-neutral-300 dark:hover:bg-white/10 dark:focus-visible:ring-blue-300/60";
+    return (
+      <div className="absolute -top-3 right-3 z-20 flex items-center gap-0.5 rounded-full border border-neutral-200 bg-white px-1.5 py-1 shadow-lg dark:border-white/10 dark:bg-neutral-900">
+        <GripVertical className="size-4 cursor-grab text-neutral-400" />
+        <button
+          type="button"
+          aria-label="Bölümü yukarı taşı"
+          disabled={index === 0}
+          onClick={() => moveSection(id, -1)}
+          className={toolbarButtonClass}
+        >
+          <ChevronUp className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Bölümü aşağı taşı"
+          disabled={index === sectionOrder.length - 1}
+          onClick={() => moveSection(id, 1)}
+          className={toolbarButtonClass}
+        >
+          <ChevronDown className="size-4" />
+        </button>
+      </div>
+    );
+  }
 
   useEffect(() => {
     function resetTasks() {
@@ -327,9 +430,22 @@ export function DashboardPage({
                   username={username}
                   onAddInspection={addInspection}
                   onNavigate={handleNavigate}
+                  layoutEditMode={layoutEditMode}
+                  onToggleLayout={() => setLayoutEditMode((v) => !v)}
                 />
 
-                <div className="grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
+                <div
+                  {...sectionDragProps("kpis")}
+                  style={{ order: sectionOrder.indexOf("kpis") }}
+                  className={cn(
+                    "relative grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4",
+                    layoutEditMode &&
+                      "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
+                    dragOverSection === "kpis" &&
+                      "outline-blue-600 dark:outline-blue-300",
+                  )}
+                >
+                  {renderSectionToolbar("kpis")}
                   {kpis.map((kpi) => {
                     const KpiIcon = kpi.icon;
                     return (
@@ -361,13 +477,35 @@ export function DashboardPage({
                 </div>
 
                 {/* Grafik + risk dağılımı */}
-                <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3">
+                <div
+                  {...sectionDragProps("charts")}
+                  style={{ order: sectionOrder.indexOf("charts") }}
+                  className={cn(
+                    "relative grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3",
+                    layoutEditMode &&
+                      "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
+                    dragOverSection === "charts" &&
+                      "outline-blue-600 dark:outline-blue-300",
+                  )}
+                >
+                  {renderSectionToolbar("charts")}
                   <ActivityChart />
                   <RiskDonut />
                 </div>
 
                 {/* Görevler + ekip */}
-                <div className="grid shrink-0 gap-3 xl:grid-cols-3">
+                <div
+                  {...sectionDragProps("tasks")}
+                  style={{ order: sectionOrder.indexOf("tasks") }}
+                  className={cn(
+                    "relative grid shrink-0 gap-3 xl:grid-cols-3",
+                    layoutEditMode &&
+                      "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
+                    dragOverSection === "tasks" &&
+                      "outline-blue-600 dark:outline-blue-300",
+                  )}
+                >
+                  {renderSectionToolbar("tasks")}
                   <TasksCard
                     tasks={tasks}
                     onToggleTask={toggleTask}

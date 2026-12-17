@@ -30,6 +30,7 @@ export const BACKUP_STORAGE_KEYS = [
   "osgbhub-theme",
   "osgbhub-notifications-state-v1",
   "osgbhub-dashboard-tasks-v1",
+  "osgbhub-dashboard-layout-v1",
   "osgbhub-demo-user",
   "osgbhub-demo-password",
   "osgbhub-active-section",
