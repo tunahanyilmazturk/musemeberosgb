@@ -51,7 +51,13 @@ export function AppLayout({
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-white">
+    <div
+      className={cn(
+        "flex h-dvh overflow-hidden bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-white",
+        (activeSection === "overview" || activeSection === "calendar") &&
+          "overview-shell",
+      )}
+    >
       {/* Masaüstü yan menü: geniş modda tam boy panel, dar modda yüzen dock */}
       <aside
         className={cn(

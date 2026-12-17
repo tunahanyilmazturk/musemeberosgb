@@ -63,6 +63,7 @@ export function ScreeningStepSummary({
   equipmentConflicts?: Record<number, string>;
   onJumpToStep?: (index: number) => void;
 }) {
+  const missingPrices = selectedItems.some((item) => !item.price.trim());
   const statusMeta = screeningStatusMeta[values.status];
   const okCount = summaryChecks.filter((check) => check.ok).length;
   const readinessPercent =
@@ -97,7 +98,7 @@ export function ScreeningStepSummary({
             </p>
           </div>
           <p className="shrink-0 text-xl font-bold tracking-tight">
-            {formatMoney(estimatedTotal)}
+            {missingPrices ? "Fiyat eksik" : formatMoney(estimatedTotal)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -309,7 +310,9 @@ export function ScreeningStepSummary({
                           {qty.toLocaleString("tr-TR")} adet
                         </span>
                         <span className="w-20 shrink-0 text-right text-[13px] font-semibold tabular-nums">
-                          {formatMoney(qty * price)}
+                          {item.price.trim()
+                            ? formatMoney(qty * price)
+                            : "Fiyat eksik"}
                         </span>
                       </div>
                     );
@@ -325,7 +328,9 @@ export function ScreeningStepSummary({
                     Toplam {totalTestQty.toLocaleString("tr-TR")} adet
                   </span>
                   <span className="font-bold">
-                    {formatMoney(estimatedTotal)}
+                    {missingPrices
+                      ? "Fiyat eksik"
+                      : formatMoney(estimatedTotal)}
                   </span>
                 </div>
               </>

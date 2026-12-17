@@ -1,7 +1,7 @@
 {
-  "name": "osgbhub — Mobil Sağlık Tarama Paneli",
+  "name": "osgbhub — Mobil Sağlık Yönetimi",
   "short_name": "osgbhub",
-  "description": "Mobil sağlık taramalarını tek panelden yönetin.",
+  "description": "Tekliflerinizi hazırlayın, mobil sağlık taramalarınızı planlayın ve saha ekiplerinizi yönetin.",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",

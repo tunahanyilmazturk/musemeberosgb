@@ -1,6 +1,6 @@
-import { LogOut, ShieldCheck, X } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 
-import { BrandName } from "@/components/layout/BrandName";
+import { BrandShield } from "@/components/layout/BrandShield";
 import {
   getLiveSectionBadges,
   sections,
@@ -49,25 +49,13 @@ export function Sidebar({
           collapsed ? "justify-center px-2" : "px-4",
         )}
       >
-        <div
-          className={cn(
-            "flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-700 shadow-lg shadow-blue-600/30",
-            collapsed ? "size-10 rounded-2xl" : "size-9 rounded-xl",
-          )}
-        >
-          <ShieldCheck
-            className={collapsed ? "size-6 text-white" : "size-5 text-white"}
-          />
+        <div className="flex items-center text-blue-600 dark:text-blue-400 [&_svg]:h-10 [&_svg]:w-9">
+          <BrandShield />
         </div>
         {!collapsed ? (
           <>
-            <div className="min-w-0 flex-1">
-              <p className="truncate leading-tight">
-                <BrandName className="text-[15px] leading-tight" />
-              </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Yönetim Paneli
-              </p>
+            <div className="min-w-0 flex-1 text-2xl font-extrabold tracking-[-0.06em]">
+              osgb<span className="text-blue-600 dark:text-blue-400">hub</span>
             </div>
             {onClose ? (
               <button

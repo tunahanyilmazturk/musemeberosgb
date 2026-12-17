@@ -28,6 +28,7 @@ import { addDaysIso, formatMoney, todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export type OfferFormValues = {
+  testItems?: Offer["testItems"];
   title?: string;
   companyName: string;
   packageName: string;

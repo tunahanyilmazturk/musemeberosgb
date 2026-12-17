@@ -169,6 +169,7 @@ export const defaultSecurity: SecuritySettings = {
 };
 
 export type OffersSettings = {
+  transferNotes: string;
   currency: string;
   vatRate: string;
   paymentDays: string;
@@ -187,6 +188,7 @@ export type EquipmentSettings = {
 };
 
 export const defaultOffersSettings: OffersSettings = {
+  transferNotes: "yes",
   currency: "TRY",
   vatRate: "20",
   paymentDays: "30",

@@ -41,6 +41,18 @@ describe("loadDashboardSectionOrder", () => {
 });
 
 describe("dashboard görevleri", () => {
+  it("başlıksız eski kaydı ayıklarken diğer görevleri korur", () => {
+    window.localStorage.setItem(
+      DASHBOARD_TASKS_STORAGE_KEY,
+      JSON.stringify([
+        initialTasks[1],
+        { ...initialTasks[0], title: undefined },
+      ]),
+    );
+    expect(loadTasks()).toEqual([initialTasks[1]]);
+    saveTasks([]);
+    expect(loadTasks()).toEqual([]);
+  });
   it("varsayılan görevleri gösterir ve değişiklikleri saklar", () => {
     expect(loadTasks()).toEqual(initialTasks);
 

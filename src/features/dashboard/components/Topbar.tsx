@@ -26,7 +26,7 @@ import {
 import { toast } from "sonner";
 
 import { useTheme } from "@/app/providers/theme-context";
-import { BrandName } from "@/components/layout/BrandName";
+
 import { Input } from "@/components/ui/input";
 import { loadCompanies } from "@/features/companies/data/companies-data";
 import { iconButtonClass } from "@/features/dashboard/dashboard.styles";
@@ -396,10 +396,7 @@ export function Topbar({
       </button>
 
       <div className="min-w-0">
-        <p className="text-[10px] text-neutral-400 dark:text-neutral-500">
-          <BrandName className="text-[10px] font-semibold" />
-        </p>
-        <p className="max-w-40 truncate text-sm font-semibold sm:max-w-none">
+        <p className="max-w-40 truncate text-lg font-extrabold tracking-tight sm:max-w-none">
           {activeLabel}
         </p>
       </div>

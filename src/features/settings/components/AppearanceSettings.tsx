@@ -1,3 +1,8 @@
+import { loadCalendarMode, saveCalendarMode } from "../data/calendar-settings";
+import {
+  loadOverviewChart,
+  saveOverviewChart,
+} from "../data/overview-settings";
 import { Check, Eye, Monitor, Moon, Sun, Type } from "lucide-react";
 
 import { useTheme } from "@/app/providers/theme-context";
@@ -128,6 +133,28 @@ export function AppearanceSettings() {
       </p>
 
       <div className="mt-5 flex flex-col gap-4">
+        <label className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+          Genel Bakış açılış grafiği
+          <select
+            className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-neutral-900"
+            defaultValue={loadOverviewChart()}
+            onChange={(event) => saveOverviewChart(event.target.value)}
+          >
+            <option value="activity">Tarama aktivitesi</option>
+            <option value="coverage">Tarama kapsamı</option>
+          </select>
+        </label>
+        <label className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+          Takvim açılış görünümü
+          <select
+            className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-neutral-900"
+            defaultValue={loadCalendarMode()}
+            onChange={(e) => saveCalendarMode(e.target.value)}
+          >
+            <option value="month">Aylık</option>
+            <option value="week">Haftalık</option>
+          </select>
+        </label>
         <section>
           <h3 className="text-sm font-semibold">Tema</h3>
           <div className="mt-2.5 grid max-w-3xl gap-3 sm:grid-cols-3">

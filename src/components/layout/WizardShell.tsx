@@ -92,7 +92,7 @@ export function WizardShell({
           <div className="mb-3 hidden lg:block">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-                İlerleme
+                Tamamlanan
               </span>
               <span className="font-medium text-neutral-500 dark:text-neutral-400">
                 {validCount}/{steps.length} adım

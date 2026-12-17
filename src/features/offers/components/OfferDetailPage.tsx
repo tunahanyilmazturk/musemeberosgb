@@ -70,6 +70,7 @@ export function OfferDetailPage({
   onOpenCompany,
   onOpenTest,
   onOpenScreening,
+  onConvert,
 }: {
   offer: Offer;
   currency: string;
@@ -81,6 +82,7 @@ export function OfferDetailPage({
   onUpdate?: (offer: Offer) => void;
   onOpenCompany?: (companyId: number) => void;
   onOpenTest?: (testId: number) => void;
+  onConvert?: () => void;
   onOpenScreening?: (screeningId: number) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -96,7 +98,11 @@ export function OfferDetailPage({
     (item) => item.name === offer.companyName,
   );
   const testIdByName = new Map(loadTests().map((test) => [test.name, test.id]));
-  const relatedScreenings = loadScreenings()
+  const screenings = loadScreenings();
+  const linked = screenings.find(
+    (s) => s.offerId === offer.id && s.status !== "iptal",
+  );
+  const relatedScreenings = screenings
     .filter(
       (screening) =>
         screening.companyName === offer.companyName ||
@@ -412,6 +418,25 @@ export function OfferDetailPage({
             />
           </div>
 
+          {offer.status === "kabul" &&
+            onConvert &&
+            (linked ? (
+              <Button
+                className="mt-3 w-full"
+                onClick={() => onOpenScreening?.(linked.id)}
+              >
+                Taramayı aç · {linked.code}
+              </Button>
+            ) : (
+              <Button
+                className="mt-3 w-full"
+                onClick={onConvert}
+                disabled={!company}
+                title={!company ? "Önce teklif firmasını kaydedin" : undefined}
+              >
+                Taramaya Dönüştür
+              </Button>
+            ))}
           {/* Aksiyonlar */}
           <div className="mt-3 flex flex-col gap-2">
             <div className="grid grid-cols-2 gap-2">

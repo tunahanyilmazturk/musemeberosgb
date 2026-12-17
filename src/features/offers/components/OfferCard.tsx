@@ -59,7 +59,7 @@ export function OfferCard({
     <article
       className={cn(
         cardClass,
-        "relative flex flex-col p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-neutral-900/5 dark:hover:shadow-black/30",
+        "relative flex min-w-0 flex-col p-3 sm:p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-neutral-900/5 dark:hover:shadow-black/30",
         selected &&
           "border-blue-600 ring-2 ring-blue-600/30 dark:border-blue-400 dark:ring-blue-400/30",
       )}
@@ -92,8 +92,8 @@ export function OfferCard({
               {offer.companyName}
             </button>
           </h3>
-          <div className="mt-0.5 flex items-center gap-1.5">
-            <p className="min-w-0 flex-1 truncate text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="mt-0.5 flex flex-col items-start sm:flex-row sm:items-center gap-1.5">
+            <p className="min-w-0 max-w-full sm:flex-1 truncate text-xs text-neutral-500 dark:text-neutral-400">
               {company?.sector ?? "—"}
             </p>
             {offerTypeLabel ? (
@@ -109,15 +109,15 @@ export function OfferCard({
               </span>
             ) : null}
           </div>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-col items-start gap-1 sm:flex-row sm:items-center">
             <p
               title={offerTitle}
-              className="min-w-0 flex-1 truncate text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
+              className="min-w-0 max-w-full sm:flex-1 truncate text-[11px] font-medium text-neutral-600 dark:text-neutral-300"
             >
               {offerTitle}
             </p>
             {offer.code ? (
-              <span className="shrink-0 font-mono text-[10px] font-semibold text-neutral-400 dark:text-neutral-500">
+              <span className="shrink-0 font-mono text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
                 {offer.code}
               </span>
             ) : null}

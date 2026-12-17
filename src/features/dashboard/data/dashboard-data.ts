@@ -177,7 +177,7 @@ export type RiskBucket = {
 export function buildRiskDistribution(
   companies: Pick<Company, "employeeCount" | "screenedEmployees">[],
 ): RiskBucket[] {
-  const labels = ["Düşük", "Orta", "Yüksek", "Kritik"];
+  const labels = ["%76–100", "%51–75", "%26–50", "%0–25"];
   const counts = [0, 0, 0, 0];
   companies.forEach((company) => {
     const risk = 100 - coveragePercent(company);
@@ -308,13 +308,6 @@ export const initialTasks: Task[] = [
   },
 ];
 
-export const extraTaskTitles = [
-  "Yeni saha denetimi",
-  "Yangın tatbikatı hazırlığı",
-  "KKD teslim tutanağı",
-  "Periyodik ölçüm planı",
-];
-
 export const DASHBOARD_TASKS_STORAGE_KEY = "osgbhub-dashboard-tasks-v1";
 export const DASHBOARD_TASKS_RESET_EVENT = "osgbhub:dashboard-tasks-reset";
 
@@ -339,9 +332,9 @@ export function loadTasks(): Task[] {
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.every(isTask)
-      ? parsed
-      : initialTasks;
+    if (!Array.isArray(parsed)) return initialTasks;
+    const valid = parsed.filter(isTask);
+    return valid.length || !parsed.length ? valid : initialTasks;
   } catch {
     return initialTasks;
   }

@@ -1,3 +1,4 @@
+import type { Offer } from "@/features/offers/data/offers-data";
 import { useState } from "react";
 
 import {
@@ -150,6 +151,7 @@ export function ScreeningCreatePage({
   currency,
   paymentDays,
   initialDate,
+  sourceOffer,
   onBack,
   onSave,
 }: {
@@ -158,6 +160,7 @@ export function ScreeningCreatePage({
   currency: string;
   paymentDays: string;
   initialDate?: string;
+  sourceOffer?: Offer;
   onBack: () => void;
   onSave: (values: ScreeningFormValues) => void;
 }) {
@@ -167,7 +170,13 @@ export function ScreeningCreatePage({
   const [allTests] = useState(loadTests);
   const [testPackages] = useState(loadTestPackages);
 
-  const firstCompany = companies[0];
+  const firstCompany = sourceOffer
+    ? companies.find((company) => company.name === sourceOffer.companyName)
+    : companies[0];
+  const initialCount = String(
+    sourceOffer?.employeeCount ?? firstCompany?.employeeCount ?? "",
+  );
+  const initialType = sourceOffer?.offerType ?? "ise-giris";
   const firstActiveMember =
     teamMembers.find((member) => member.status === "aktif") ?? teamMembers[0];
 
@@ -181,12 +190,12 @@ export function ScreeningCreatePage({
       companyName: firstCompany?.name ?? "",
       title: buildScreeningTitle(
         firstCompany?.name ?? "",
-        "ise-giris",
+        initialType,
         startDate,
       ),
-      type: "ise-giris",
-      tests: [],
-      testItems: [],
+      type: initialType,
+      tests: sourceOffer?.tests ?? [],
+      testItems: sourceOffer?.testItems ?? [],
       teamMembers: firstActiveMember ? [firstActiveMember.name] : [],
       equipmentIds: [],
       equipmentNames: [],
@@ -195,19 +204,19 @@ export function ScreeningCreatePage({
       endDate: initialEnd.endDate,
       endTime: initialEnd.endTime,
       extraSessions: [],
-      unitPrice: "",
-      vatRate: defaultVatRate,
-      discountRate: 0,
-      discountType: "percent",
-      discountAmount: 0,
+      unitPrice: sourceOffer ? String(sourceOffer.unitPrice) : "",
+      vatRate: sourceOffer?.vatRate ?? defaultVatRate,
+      discountRate: sourceOffer?.discountRate ?? 0,
+      discountType: sourceOffer?.discountType ?? "percent",
+      discountAmount: sourceOffer?.discountAmount ?? 0,
       coverLetter: "",
       conditions: [],
       location: firstCompany ? `${firstCompany.city} • Tesis` : "",
-      employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
+      employeeCount: initialCount,
       assignedTeam: firstActiveMember?.name ?? "",
       durationMinutes: String(defaultDurationMinutes),
       status: "planlandi",
-      notes: "",
+      notes: sourceOffer?.notes ?? "",
     };
   });
   const [currentStep, setCurrentStep] = useState(0);
@@ -215,11 +224,22 @@ export function ScreeningCreatePage({
   const [testSearch, setTestSearch] = useState("");
   const [testCategory, setTestCategory] = useState("all");
   const [selectedItems, setSelectedItems] = useState<ScreeningSelectedItem[]>(
-    [],
+    () =>
+      sourceOffer?.testItems?.length
+        ? sourceOffer.testItems.map((item) => ({
+            name: item.name,
+            qty: String(item.qty),
+            price: String(item.price),
+          }))
+        : (sourceOffer?.tests ?? []).map((name) => ({
+            name,
+            qty: initialCount,
+            price: String(
+              allTests.find((test) => test.name === name)?.price ?? "",
+            ),
+          })),
   );
-  const [bulkQty, setBulkQty] = useState(() =>
-    firstCompany ? String(firstCompany.employeeCount) : "",
-  );
+  const [bulkQty, setBulkQty] = useState(() => initialCount);
   const [conditionsEdited, setConditionsEdited] = useState(false);
   const [newConditionText, setNewConditionText] = useState("");
   const [coverTemplates, setCoverTemplates] = useState(
@@ -494,7 +514,7 @@ export function ScreeningCreatePage({
     value: ScreeningFormValues[K],
   ) {
     update(key, value);
-    if (key === "employeeCount" && selectedItems.length > 0) {
+    if (!sourceOffer && key === "employeeCount" && selectedItems.length > 0) {
       const nextEmployee = Number.parseInt(value as string, 10) || 0;
       if (nextEmployee > 0) {
         const nextUnitPrice =
@@ -571,7 +591,9 @@ export function ScreeningCreatePage({
         price: Number.parseFloat(item.price.replace(",", ".")) || 0,
       })),
       unitPrice:
-        nextItems.length > 0 ? String(nextUnitPrice) : current.unitPrice,
+        !sourceOffer && nextItems.length > 0
+          ? String(nextUnitPrice)
+          : current.unitPrice,
     }));
   }
 
@@ -872,7 +894,11 @@ export function ScreeningCreatePage({
     <>
       <WizardShell
         title="Yeni Tarama Oluştur"
-        description="Adımları izleyerek taramayı detaylı planlayın; takvim ve istatistikler bu veriden beslenir."
+        description={
+          sourceOffer
+            ? `${sourceOffer.code ?? sourceOffer.packageName} · ${sourceOffer.testItems?.length ? "Teklif bilgileri aktarıldı." : "Kişi başı teklif fiyatı korundu. Eksik kalem fiyatları için katalog tahminlerini ve miktarları kontrol edin."}`
+            : "Tarih, ekip ve testleri seçerek taramayı planlayın."
+        }
         backLabel="Taramalara Dön"
         steps={steps.map((step, index) => ({
           ...step,
@@ -896,7 +922,7 @@ export function ScreeningCreatePage({
       >
         {currentStep === 0 ? (
           <ScreeningStepCompany
-            companies={companies}
+            companies={sourceOffer && firstCompany ? [firstCompany] : companies}
             values={values}
             selectedCompany={selectedCompany}
             coverage={coverage}

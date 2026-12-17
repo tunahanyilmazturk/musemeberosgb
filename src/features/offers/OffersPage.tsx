@@ -28,6 +28,7 @@ import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
 import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { CompanyLogo } from "@/features/companies/components/CompanyLogo";
 import { loadCompanies } from "@/features/companies/data/companies-data";
@@ -113,7 +114,7 @@ type OfferPreset = "all" | "expiring" | "expired";
 const OFFERS_PRESET_KEY = "osgbhub-offers-preset";
 
 const offerPresets: { id: OfferPreset; label: string }[] = [
-  { id: "all", label: "Tüm Teklifler" },
+  { id: "all", label: "Tüm vadeler" },
   { id: "expiring", label: "Süresi Dolmak Üzere" },
   { id: "expired", label: "Süresi Dolmuş" },
 ];
@@ -134,7 +135,11 @@ export function OffersPage({
   initialSelectionNonce,
   onInitialSelectionConsumed,
   onOpenDetail,
-}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
+  onConvert,
+}: InitialSelectionProps & {
+  onConvert?: (offer: Offer) => void;
+  onOpenDetail?: DetailNavigationRequest;
+} = {}) {
   const [offers, setOffers] = useState<Offer[]>(loadOffers);
   const [prefs] = useState<OffersSettings>(() =>
     loadSettings(OFFERS_SETTINGS_KEY, defaultOffersSettings),
@@ -161,9 +166,7 @@ export function OffersPage({
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    readStorage("osgbhub-offers-view") === "grid" ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-offers-view");
 
   const currency = prefs.currency;
 
@@ -257,7 +260,6 @@ export function OffersPage({
   function changeViewMode(next: ViewMode) {
     setViewMode(next);
     setPage(1);
-    writeStorage("osgbhub-offers-view", next);
   }
 
   function bulkSetStatus(status: OfferStatus) {
@@ -333,6 +335,7 @@ export function OffersPage({
     if (editingOffer) {
       const updated: Offer = {
         ...editingOffer,
+        testItems: values.testItems ?? editingOffer.testItems,
         title: values.title?.trim() ? values.title.trim() : editingOffer.title,
         companyName: values.companyName,
         packageName: values.packageName,
@@ -377,6 +380,7 @@ export function OffersPage({
         discountType: values.discountType,
         discountAmount: values.discountAmount ?? 0,
         tests: values.tests ?? [],
+        testItems: values.testItems,
         offerType: values.offerType,
         offerDate: values.offerDate,
         coverLetter: values.coverLetter?.trim()
@@ -471,6 +475,16 @@ export function OffersPage({
     return (
       <OfferDetailPage
         offer={selectedOffer}
+        onConvert={
+          onConvert
+            ? () =>
+                onConvert({
+                  ...selectedOffer,
+                  notes:
+                    prefs.transferNotes === "no" ? "" : selectedOffer.notes,
+                })
+            : undefined
+        }
         currency={currency}
         paymentDays={prefs.paymentDays}
         onOpenCompany={
@@ -546,7 +560,7 @@ export function OffersPage({
           {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
         </button>
 
-        <div className="relative w-full max-w-sm flex-1">
+        <div className="relative min-w-40 max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <Input
             type="search"
@@ -561,52 +575,34 @@ export function OffersPage({
           />
         </div>
 
-        <div
-          className="flex gap-1.5 overflow-x-auto"
+        <select
           aria-label="Hızlı filtreler"
+          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
+          value={presetFilter}
+          onChange={(e) => changePreset(e.target.value as OfferPreset)}
         >
           {offerPresets.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => changePreset(preset.id)}
-              aria-pressed={presetFilter === preset.id}
-              title="Kaydedilmiş hızlı filtre"
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40 dark:focus-visible:ring-amber-300/60",
-                presetFilter === preset.id
-                  ? "bg-amber-600 text-white shadow-lg shadow-amber-600/25"
-                  : "border border-amber-600/30 bg-amber-50 text-amber-800 hover:border-amber-600/60 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:border-amber-300/50",
-              )}
-            >
+            <option key={preset.id} value={preset.id}>
               {preset.label}
-            </button>
+            </option>
           ))}
-        </div>
-
-        <div className="flex gap-1.5 overflow-x-auto">
+        </select>
+        <select
+          aria-label="Durum"
+          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as StatusFilter);
+            setPage(1);
+          }}
+        >
           {statusFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(filter.id);
-                setPage(1);
-              }}
-              aria-pressed={statusFilter === filter.id}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                statusFilter === filter.id
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-              )}
-            >
-              {filter.label}
-            </button>
+            <option key={filter.id} value={filter.id}>
+              {filter.id === "all" ? "Tüm durumlar" : filter.label}
+            </option>
           ))}
-        </div>
-
-        <p className="ml-auto shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
+        </select>
+        <p className="ml-auto hidden shrink-0 text-xs sm:block text-neutral-500 dark:text-neutral-400">
           {filtered.length} teklif listeleniyor
         </p>
 
@@ -645,8 +641,8 @@ export function OffersPage({
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (
-            <div className={cn(cardClass, "overflow-x-auto")}>
-              <table className="w-full min-w-[1080px] text-left text-[13px]">
+            <div className={cn(cardClass, "operation-list overflow-x-auto")}>
+              <table className="offers-table w-full min-w-[700px] table-fixed text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-white/10">
                     <th scope="col" className="w-12 px-4 py-3">
@@ -710,12 +706,15 @@ export function OffersPage({
                           >
                             {offerTitle}
                           </button>
+                          <span className="compact-info block truncate text-xs text-neutral-500 dark:text-neutral-400">
+                            {offer.companyName} · {offerTypeLabel}
+                          </span>
                         </td>
                         <td className="px-4 py-3">
                           <button
                             type="button"
                             onClick={() => setSelectedOffer(offer)}
-                            title="Detayı görüntüle"
+                            title={offer.companyName}
                             className="group flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:focus-visible:ring-blue-300/60"
                           >
                             <CompanyLogo
@@ -844,7 +843,7 @@ export function OffersPage({
               </table>
             </div>
           ) : (
-            <div className="grid gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-3">
               {pagedOffers.map((offer, index) => (
                 <OfferCard
                   key={offer.id}
@@ -868,12 +867,12 @@ export function OffersPage({
               <FileText className="size-7" />
             </span>
             <h2 className="mt-4 font-semibold">
-              {searchQuery || statusFilter !== "all"
+              {searchQuery || statusFilter !== "all" || presetFilter !== "all"
                 ? "Teklif bulunamadı"
                 : "Henüz teklif yok"}
             </h2>
             <p className="mt-1.5 max-w-sm text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-              {searchQuery || statusFilter !== "all"
+              {searchQuery || statusFilter !== "all" || presetFilter !== "all"
                 ? "Arama veya filtrelere uyan teklif bulunamadı."
                 : "İlk teklifi oluşturarak başlayın."}
             </p>

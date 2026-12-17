@@ -121,6 +121,11 @@ export function ScreeningProfileCard({
             <span className={cn("size-1.5 rounded-full", meta.dotClass)} />
             {meta.label}
           </span>
+          {screening.offerCode && (
+            <span className="text-xs font-medium text-blue-600 dark:text-blue-300">
+              {screening.offerCode}
+            </span>
+          )}
           {screening.code ? (
             <span className="inline-flex items-center rounded-full bg-neutral-600/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
               {screening.code}

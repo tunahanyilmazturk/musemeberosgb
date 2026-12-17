@@ -1,0 +1,549 @@
+.overview-shell {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  background: #f2f5fa;
+  color: #101a30;
+}
+.dark .overview-shell {
+  background: var(--color-neutral-950);
+  color: var(--color-neutral-50);
+}
+.overview {
+  --gap: clamp(10px, 1.5dvh, 18px);
+  --edge: clamp(14px, 1.35vw, 24px);
+  --border: #e2e7f0;
+  --surface: white;
+  --muted: #57667e;
+  --accent: #2359dc;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  flex: 1;
+  min-height: 0;
+}
+.dark .overview {
+  --surface: var(--color-neutral-900);
+  --border: var(--color-neutral-800);
+  --muted: var(--color-neutral-400);
+  --accent: var(--color-blue-400);
+}
+.day-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  color: white;
+  border-radius: 22px;
+  flex: none;
+  height: clamp(132px, 19dvh, 205px);
+  background: #091934;
+  padding-inline: clamp(18px, 2.1vw, 40px);
+}
+.day-cover img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: min(75%, 105dvh);
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 60%;
+  z-index: -2;
+}
+.day-cover::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    95deg,
+    #091e44 0%,
+    #0c2551 21%,
+    #0b2042cc 35%,
+    #07285e40 57%,
+    transparent 86%
+  );
+}
+.day-cover h1 {
+  font-size: clamp(24px, 2.25vw, 42px);
+  line-height: 1.18;
+  margin: 5px 0 clamp(10px, 1.7dvh, 20px);
+}
+.day-cover button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  height: 35px;
+  padding-inline: 14px;
+  transition: background 0.2s;
+}
+.day-cover button[aria-pressed] {
+  width: 35px;
+  padding: 0;
+}
+.overview-stats,
+.overview-row {
+  display: grid;
+  gap: var(--gap);
+}
+.overview-stats {
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.overview-stat,
+.overview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  box-shadow: 0 3px 10px #0b275005;
+}
+.overview-stat {
+  position: relative;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(10px, 1.65dvh, 22px) var(--edge);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.overview-stat:hover:enabled {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.overview-stat:nth-of-type(2) .stat-icon {
+  color: #0d9488;
+}
+.overview-stat:nth-of-type(3) .stat-icon {
+  color: #d97706;
+}
+.overview-stat:nth-of-type(4) .stat-icon {
+  color: #8965ec;
+}
+.dark .overview-stat .stat-icon {
+  color: var(--color-blue-400);
+  background: color-mix(in srgb, var(--color-blue-600) 18%, transparent);
+}
+.dark .day-cover {
+  background: var(--color-neutral-950);
+}
+.dark .day-cover::before {
+  background: linear-gradient(
+    100deg,
+    #174bdf 0%,
+    #163ab3 17%,
+    #102052e6 33%,
+    #06091247 54%,
+    transparent 76%
+  );
+}
+.stat-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.stat-reading strong {
+  font-size: 25px;
+  line-height: 1.2;
+  color: #10192e;
+  letter-spacing: -0.04em;
+}
+.dark .stat-reading strong {
+  color: white;
+}
+.stat-link {
+  position: absolute;
+  right: 12px;
+  top: 13px;
+  color: var(--muted);
+  opacity: 0.66;
+}
+.overview-row {
+  grid-template-columns: minmax(0, 1.52fr) minmax(308px, 1fr);
+}
+.overview-main {
+  flex: 1.2 1 0;
+  min-height: 196px;
+}
+.overview-bottom {
+  flex: 1 1 0;
+  min-height: 174px;
+}
+.overview-card {
+  padding: clamp(10px, 1.7dvh, 22px) var(--edge);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.overview-card h2 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.agenda-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 4px;
+}
+.agenda-tabs button {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 6px 0 8px;
+  border-bottom: 2px solid transparent;
+}
+.agenda-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 800;
+}
+.agenda-tabs span {
+  margin-left: 3px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+.agenda-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+.agenda-line {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.agenda-line:last-child {
+  border: 0;
+}
+.agenda-line:hover:enabled {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.agenda-date {
+  display: grid;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--accent);
+  font-weight: 700;
+  width: 38px;
+  padding-block: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.agenda-date strong {
+  font-size: 15px;
+}
+.agenda-size,
+.agenda-member {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.agenda-size {
+  min-width: 54px;
+}
+.agenda-member {
+  width: 22%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.activity-plot {
+  position: relative;
+  flex: 1;
+  min-height: 52px;
+  margin: 18px 0 21px;
+  color: var(--accent);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0 1px,
+    transparent 1px 33%
+  );
+}
+.activity-plot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.activity-point {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.activity-dot,
+.activity-value,
+.activity-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.activity-dot {
+  margin-top: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--surface);
+}
+.activity-value {
+  bottom: 10px;
+  border-radius: 6px;
+  color: white;
+  background: #225cec;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+}
+.activity-label {
+  top: 100%;
+  margin-top: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 600;
+}
+.task-list > button + button {
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+@media (min-width: 1024px) and (max-width: 1220px) {
+  .overview-stat {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .stat-link {
+    display: none;
+  }
+  .stat-icon {
+    width: 32px;
+    height: 36px;
+  }
+  .agenda-member {
+    display: none;
+  }
+  .stat-reading {
+    gap: 5px;
+  }
+  .overview-card h2 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1023px) {
+  .overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    flex: auto;
+  }
+  .agenda {
+    height: 265px;
+  }
+  .analytics {
+    height: 240px;
+  }
+  .task-list,
+  .team-list {
+    max-height: 215px;
+  }
+  .overview-card {
+    padding: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .day-cover {
+    height: 166px;
+    padding: 16px;
+    align-items: end;
+  }
+  .day-cover img {
+    width: 100%;
+    object-position: 77% 50%;
+  }
+  .day-cover:before {
+    background:
+      linear-gradient(90deg, #061634eb, transparent),
+      linear-gradient(0deg, #05152ace, transparent);
+  }
+  .dark .day-cover::before {
+    background:
+      linear-gradient(85deg, #103dbfcc, transparent 95%),
+      linear-gradient(0deg, #060608de, transparent);
+  }
+  .day-cover button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .overview-stat {
+    gap: 6px;
+    padding: 11px 8px;
+  }
+  .stat-icon {
+    width: 30px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .stat-icon svg {
+    width: 17px;
+  }
+  .stat-link,
+  .agenda-member {
+    display: none;
+  }
+  .stat-reading {
+    gap: 6px;
+  }
+  .stat-reading strong {
+    font-size: 21px;
+  }
+  .agenda-tabs {
+    gap: 13px;
+  }
+  .agenda-line {
+    gap: 8px;
+  }
+  .overview-card {
+    padding: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .stat-icon {
+    display: none;
+  }
+  .agenda-tabs {
+    gap: 7px;
+  }
+  .agenda-tabs button {
+    font-size: 11px;
+  }
+  .activity-label {
+    font-size: 10px;
+  }
+}
+
+.card-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.card-pager button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.card-pager button:disabled {
+  opacity: 0.42;
+}
+.card-pager button:enabled:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.card-rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 1rem;
+}
+.card-rows > * {
+  flex: 1 0 auto;
+}
+.agenda-line {
+  max-height: 76px;
+  padding-block: 1px;
+}
+.agenda-date {
+  padding-block: 2px;
+}
+.team-list > div {
+  display: flex;
+  max-height: 58px;
+}
+.team-list button,
+.task-list button {
+  padding-block: 2px;
+}
+.task-list button {
+  max-height: 60px;
+}
+.overview-team,
+.overview-tasks {
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .team-list {
+    flex: none;
+    height: 205px;
+  }
+  .task-list {
+    flex: none;
+    height: 132px;
+  }
+  .card-pager button {
+    height: 30px;
+    width: 30px;
+  }
+}
+@media (max-width: 370px) {
+  .agenda h2 {
+    font-size: 14px;
+  }
+  .agenda > div:first-child {
+    gap: 4px;
+  }
+  .agenda > div:first-child > div {
+    gap: 5px;
+  }
+}
+
+.overview-card > div:first-child {
+  min-height: 24px;
+}
+@media (max-width: 1023px) {
+  .overview-card > div:first-child {
+    min-height: 30px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 745px) {
+  .overview-card {
+    padding-block: 10px;
+  }
+}

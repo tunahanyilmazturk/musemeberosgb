@@ -1,16 +1,15 @@
 import { useState } from "react";
 
-import { cardClass } from "@/features/dashboard/dashboard.styles";
 import { buildRiskDistribution } from "@/features/dashboard/data/dashboard-data";
 import { loadCompanies } from "@/features/companies/data/companies-data";
 import { cn } from "@/lib/utils";
 
-const segmentColors = ["#2563eb", "#818cf8", "#a1a1aa", "#3f3f46"];
+const segmentColors = ["#2563eb", "#818cf8", "#f59e0b", "#e11d48"];
 const dotClasses = [
   "bg-blue-600",
   "bg-indigo-400",
-  "bg-neutral-400",
-  "bg-neutral-700",
+  "bg-amber-500",
+  "bg-rose-600",
 ];
 
 export function RiskDonut() {
@@ -38,21 +37,26 @@ export function RiskDonut() {
   })();
 
   return (
-    <section
-      className={cn(cardClass, "flex flex-col overflow-hidden p-3.5 sm:p-4")}
-    >
-      <h2 className="text-[15px] font-semibold">Risk Dağılımı</h2>
+    <>
       <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-        Firma kapsam oranlarına göre risk seviyeleri
+        {companies
+          .reduce(
+            (sum, company) =>
+              sum +
+              Math.max(0, company.employeeCount - company.screenedEmployees),
+            0,
+          )
+          .toLocaleString("tr-TR")}{" "}
+        çalışan henüz taranmadı
       </p>
 
-      <div className="mt-4 flex flex-1 items-center gap-4">
-        <div className="relative size-28 shrink-0">
+      <div className="mt-2 flex flex-1 items-center gap-2">
+        <div className="relative size-24 shrink-0">
           <div
-            className="size-28 rounded-full"
+            className="size-24 rounded-full"
             style={{ background: gradient }}
           />
-          <div className="absolute inset-0 m-auto flex size-[4.5rem] flex-col items-center justify-center rounded-full bg-white dark:bg-neutral-900">
+          <div className="absolute inset-0 m-auto flex size-16 flex-col items-center justify-center rounded-full bg-white dark:bg-neutral-900">
             <span className="text-lg font-bold leading-none">
               {total > 0 ? `%${largest.percent}` : "—"}
             </span>
@@ -62,12 +66,9 @@ export function RiskDonut() {
           </div>
         </div>
 
-        <ul className="flex-1 space-y-2">
+        <ul className="flex-1 space-y-1">
           {buckets.map((bucket, index) => (
-            <li
-              key={bucket.label}
-              className="flex items-center gap-2.5 text-[13px]"
-            >
+            <li key={bucket.label} className="flex items-center gap-1 text-xs">
               <span
                 className={cn(
                   "size-2.5 shrink-0 rounded-full",
@@ -78,7 +79,7 @@ export function RiskDonut() {
                 {bucket.label}
                 <span className="text-neutral-400 dark:text-neutral-500">
                   {" "}
-                  ({bucket.count} firma)
+                  ({bucket.count})
                 </span>
               </span>
               <span className="font-semibold">%{bucket.percent}</span>
@@ -86,6 +87,6 @@ export function RiskDonut() {
           ))}
         </ul>
       </div>
-    </section>
+    </>
   );
 }

@@ -162,6 +162,9 @@ src/
 | `osgbhub-theme`                                                                                                            | Tema seçimi (`light` / `dark`)                                |
 | `osgbhub-dashboard-tasks-v1`                                                                                               | Dashboard görev durumu                                        |
 | `osgbhub-dashboard-layout-v1`                                                                                              | Dashboard kart sıralaması                                     |
+| `osgbhub-dashboard-chart`                                                                                                  | Dashboard grafik tercihi (aktivite/kapsam)                    |
+| `osgbhub-calendar-view`                                                                                                    | Takvim görünüm modu (ay/hafta)                                |
+| `osgbhub-offers-view`, `osgbhub-screenings-view` (+ `-mobile`)                                                             | Liste/kart görünüm tercihleri                                 |
 | `osgbhub-notifications-state-v1`                                                                                           | Bildirim okundu/kapatıldı durumu                              |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
 | `osgbhub-active-section`                                                                                                   | Son açık sidebar modülü                                       |

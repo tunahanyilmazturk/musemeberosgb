@@ -5,9 +5,8 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  LoaderCircle,
   Lock,
-  ShieldCheck,
+  FlaskConical,
   User,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -16,7 +15,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEMO_PASSWORD, DEMO_USERNAME } from "@/features/auth/auth.constants";
+import { readStorage } from "@/lib/storage";
+import {
+  DEMO_PASSWORD,
+  DEMO_USERNAME,
+  PASSWORD_STORAGE_KEY,
+} from "@/features/auth/auth.constants";
 import {
   loginSchema,
   type LoginFormValues,
@@ -24,20 +28,17 @@ import {
 import { cn } from "@/lib/utils";
 
 const themedInputClass =
-  "h-12 rounded-xl border-neutral-300 bg-white pl-11 text-neutral-900 shadow-sm placeholder:text-neutral-400 hover:border-neutral-400 focus-visible:border-blue-600 focus-visible:ring-blue-600/25 dark:border-white/10 dark:bg-white/5 dark:text-white dark:shadow-none dark:placeholder:text-neutral-500 dark:hover:border-white/25 dark:focus-visible:border-blue-400 dark:focus-visible:ring-blue-400/30";
+  "h-[52px] rounded-xl border-neutral-200 text-base sm:text-[15px] bg-white pl-11 text-neutral-900 shadow-sm placeholder:text-neutral-400 hover:border-neutral-400 focus-visible:border-blue-600 focus-visible:ring-blue-600/25 dark:border-white/25 dark:bg-white/[.07] dark:text-white dark:shadow-none dark:placeholder:text-slate-400 dark:hover:border-white/25 dark:focus-visible:border-blue-400 dark:focus-visible:ring-blue-400/30";
 
 const errorInputClass =
   "border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/30 dark:border-red-400/60 dark:focus-visible:border-red-400 dark:focus-visible:ring-red-400/30";
-
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 export function LoginFormCard({
   onLogin,
 }: {
   onLogin: (username: string, password: string, remember: boolean) => boolean;
 }) {
+  const showDemo = !readStorage(PASSWORD_STORAGE_KEY);
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -46,7 +47,7 @@ export function LoginFormCard({
     handleSubmit,
     setValue,
     setFocus,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -56,74 +57,52 @@ export function LoginFormCard({
     },
   });
 
-  async function onSubmit(values: LoginFormValues) {
+  function onSubmit(values: LoginFormValues) {
     setAuthError(null);
-    await delay(900);
 
     const success = onLogin(values.username, values.password, values.remember);
 
     if (!success) {
       setAuthError(
-        "Kullanıcı adı veya şifre hatalı. Demo hesap bilgilerini kullanmayı deneyin.",
+        "Kullanıcı adı veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.",
       );
       setFocus("password");
       return;
     }
 
-    toast.success("Giriş başarılı", {
-      description: "osgbhub'a hoş geldiniz.",
-    });
+    toast.success("Oturum açıldı");
   }
 
   function fillDemoCredentials() {
     setValue("username", DEMO_USERNAME, { shouldValidate: true });
     setValue("password", DEMO_PASSWORD, { shouldValidate: true });
     setAuthError(null);
+    setFocus("username");
   }
 
   function handleForgotPassword() {
-    toast.info("Şifre sıfırlama yakında", {
-      description:
-        "Backend olmadığı için bu demo sürümde şifre sıfırlama kapalı.",
+    toast.info("Bu sürümde şifre sıfırlama kapalı", {
+      description: showDemo
+        ? "Paneli incelemek için “Demo bilgilerini doldur” düğmesini kullanın."
+        : "Ekip hesabınız için kurum yöneticinizle iletişime geçin.",
     });
   }
 
   return (
-    <div className="relative">
-      <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
-          <ShieldCheck className="size-6" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-2xl font-semibold leading-tight tracking-tight">
-            Tekrar hoş geldiniz
-          </h2>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            Hesabınıza giriş yaparak kaldığınız yerden devam edin.
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-blue-600/30 bg-blue-50/70 px-4 py-3 dark:border-blue-400/25 dark:bg-blue-400/[0.07]">
-        <p className="text-sm leading-6 text-blue-950 dark:text-blue-100">
-          <span className="font-semibold">Demo erişim</span>
-          <span className="mt-0.5 block font-mono text-[13px] text-blue-800 dark:text-blue-200/90">
-            {DEMO_USERNAME} / {DEMO_PASSWORD}
-          </span>
+    <div className="login-form w-full max-w-[396px]">
+      <header>
+        <h1 className="text-[clamp(2.15rem,3.5vw,3.6rem)] font-extrabold leading-[1.12] tracking-[-0.055em]">
+          Hoş geldiniz
+          <span className="text-blue-600 dark:text-blue-400">.</span>
+        </h1>
+        <p className="mt-3 text-[15px] font-medium text-slate-600 dark:text-slate-300">
+          Mobil sağlık yönetim panelinize giriş yapın.
         </p>
-        <button
-          type="button"
-          onClick={fillDemoCredentials}
-          className="shrink-0 rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:bg-blue-400/20 dark:text-blue-100 dark:hover:bg-blue-400/30 dark:focus-visible:ring-blue-300/60"
-        >
-          Doldur
-        </button>
-      </div>
-
+      </header>
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="mt-6 space-y-4"
+        className="mt-8 space-y-5"
       >
         {authError ? (
           <div
@@ -134,15 +113,15 @@ export function LoginFormCard({
           </div>
         ) : null}
 
-        <div className="space-y-2">
+        <div className="grid gap-2">
           <Label
             htmlFor="username"
-            className="text-neutral-900 dark:text-neutral-200"
+            className="block font-bold text-neutral-900 dark:text-neutral-200"
           >
             Kullanıcı adı
           </Label>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-neutral-400 dark:text-slate-400" />
             <Input
               id="username"
               type="text"
@@ -150,7 +129,7 @@ export function LoginFormCard({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="kullanici_adi"
+              placeholder="Kullanıcı adınız"
               aria-invalid={errors.username ? true : undefined}
               aria-describedby={errors.username ? "username-error" : undefined}
               className={cn(
@@ -171,20 +150,20 @@ export function LoginFormCard({
           ) : null}
         </div>
 
-        <div className="space-y-2">
+        <div className="grid gap-2">
           <Label
             htmlFor="password"
-            className="text-neutral-900 dark:text-neutral-200"
+            className="block font-bold text-neutral-900 dark:text-neutral-200"
           >
             Şifre
           </Label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-neutral-400 dark:text-slate-400" />
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="••••••••"
+              placeholder="Şifreniz"
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? "password-error" : undefined}
               className={cn(
@@ -218,7 +197,7 @@ export function LoginFormCard({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <input
               id="remember"
@@ -244,27 +223,23 @@ export function LoginFormCard({
 
         <Button
           type="submit"
-          disabled={isSubmitting}
-          className="group h-12 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-500 hover:to-indigo-500 dark:shadow-blue-500/20 [&_svg]:size-5"
+          className="group h-[52px] w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-base font-bold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-500 hover:to-indigo-500 dark:shadow-blue-500/20 [&_svg]:size-5"
         >
-          {isSubmitting ? (
-            <>
-              <LoaderCircle className="animate-spin" />
-              Giriş yapılıyor...
-            </>
-          ) : (
-            <>
-              Giriş yap
-              <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-            </>
-          )}
+          Giriş yap
+          <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
         </Button>
       </form>
 
-      <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-neutral-500">
-        <Lock className="size-3.5" />
-        Bağlantınız güvenli bir şekilde şifrelenir.
-      </p>
+      {showDemo && (
+        <button
+          type="button"
+          onClick={fillDemoCredentials}
+          className="login-demo flex w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-slate-700 transition hover:text-blue-700 dark:text-blue-100 dark:hover:text-white"
+        >
+          <FlaskConical size={17} />
+          Demo bilgilerini doldur
+        </button>
+      )}
     </div>
   );
 }

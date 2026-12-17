@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useCardPage } from "../useCardPage";
+import { CardPager } from "./CardPager";
+import { availability, todaysSessions } from "../data/availability";
+import { loadScreenings } from "@/features/screenings/data/screenings-data";
+import { todayIso } from "@/lib/format";
+import { useState, useEffect } from "react";
 
 import { ChevronRight } from "lucide-react";
 
@@ -6,8 +11,8 @@ import {
   companyAvatarGradients,
   companyInitials,
 } from "@/features/companies/data/companies-data";
-import { cardClass } from "@/features/dashboard/dashboard.styles";
-import { loadTeam, teamStatusMeta } from "@/features/team/data/team-data";
+
+import { loadTeam } from "@/features/team/data/team-data";
 import { cn } from "@/lib/utils";
 
 export function TeamCard({
@@ -16,22 +21,41 @@ export function TeamCard({
   onOpenMember?: (memberId: number) => void;
 } = {}) {
   const [members] = useState(loadTeam);
-  const visibleMembers = members.slice(0, 4);
+  const [screenings] = useState(loadScreenings);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const day = todayIso();
+  const { ref, visible, page, pages, setCurrent } = useCardPage(members, 40);
+  const sessions = todaysSessions(screenings, day);
 
   return (
-    <section
-      className={cn(cardClass, "flex flex-col overflow-hidden p-3.5 sm:p-4")}
-    >
-      <h2 className="text-[15px] font-semibold">Ekip Durumu</h2>
-      <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-        Şube ekibi ve müsaitlik durumu
-      </p>
-
-      <ul className="mt-2.5 space-y-1.5">
-        {visibleMembers.map((member) => {
-          const meta = teamStatusMeta[member.status];
+    <section className="overview-card overview-team">
+      <div className="flex items-center justify-between">
+        <h2>Ekip durumu</h2>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            {members.length} üye
+          </span>
+          <CardPager
+            label="Ekip"
+            page={page}
+            pages={pages}
+            setCurrent={setCurrent}
+          />
+        </div>
+      </div>
+      <div ref={ref} className="team-list card-rows mt-1">
+        {visible.map((member) => {
+          const meta = availability(
+            member,
+            sessions,
+            day + "T" + now.toTimeString().slice(0, 5),
+          );
           return (
-            <li key={member.id}>
+            <div key={member.id}>
               <button
                 type="button"
                 onClick={
@@ -40,14 +64,14 @@ export function TeamCard({
                 disabled={!onOpenMember}
                 title={onOpenMember ? "Ekip detayını aç" : undefined}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                  "flex w-full items-center gap-2.5 rounded-xl px-1 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                   onOpenMember &&
                     "cursor-pointer hover:bg-neutral-50 dark:hover:bg-white/5",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-bold text-white",
+                    "flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-bold text-white",
                     companyAvatarGradients[
                       member.id % companyAvatarGradients.length
                     ],
@@ -71,10 +95,10 @@ export function TeamCard({
                   <ChevronRight className="size-3.5 shrink-0 text-neutral-300 dark:text-neutral-600" />
                 ) : null}
               </button>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
     </section>
   );
 }

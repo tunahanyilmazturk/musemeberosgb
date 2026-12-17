@@ -1,3 +1,4 @@
+import type { Offer } from "@/features/offers/data/offers-data";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -24,6 +25,7 @@ import { SortableHeader } from "@/components/data-list/SortableHeader";
 import { useListPagination } from "@/components/data-list/useListPagination";
 import { useSort, type SortColumn } from "@/components/data-list/useSort";
 import { useSelection } from "@/components/data-list/useSelection";
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
 import { ViewToggle, type ViewMode } from "@/components/data-list/ViewToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,7 +76,7 @@ type ScreeningPreset = "all" | "today" | "week" | "active";
 const SCREENINGS_PRESET_KEY = "osgbhub-screenings-preset";
 
 const screeningPresets: { id: ScreeningPreset; label: string }[] = [
-  { id: "all", label: "Tüm Taramalar" },
+  { id: "all", label: "Tüm tarihler" },
   { id: "today", label: "Bugün" },
   { id: "week", label: "Bu Hafta" },
   { id: "active", label: "Aktif Planlar" },
@@ -128,7 +130,11 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 const rowActionClass =
   "flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300";
 
-export type ScreeningCreateRequest = { date: string; nonce: number };
+export type ScreeningCreateRequest = {
+  offer?: Offer;
+  date: string;
+  nonce: number;
+};
 
 export function ScreeningsPage({
   onOpenDetail,
@@ -136,7 +142,9 @@ export function ScreeningsPage({
   initialSelectionNonce,
   onInitialSelectionConsumed,
   createRequest,
+  onCreateConsumed,
 }: {
+  onCreateConsumed?: () => void;
   onOpenDetail?: DetailNavigationRequest;
   createRequest?: ScreeningCreateRequest | null;
 } & InitialSelectionProps = {}) {
@@ -172,6 +180,14 @@ export function ScreeningsPage({
     null,
   );
   const [formOpen, setFormOpen] = useState(false);
+  const [sourceOffer, setSourceOffer] = useState<Offer>();
+  const onCreateConsumedRef = useRef(onCreateConsumed);
+  useEffect(() => {
+    onCreateConsumedRef.current = onCreateConsumed;
+  }, [onCreateConsumed]);
+  useEffect(() => {
+    if (createRequest) onCreateConsumedRef.current?.();
+  }, [createRequest]);
   const [createOpen, setCreateOpen] = useState(false);
   const [createInitialDate, setCreateInitialDate] = useState<
     string | undefined
@@ -186,13 +202,12 @@ export function ScreeningsPage({
   if (createRequest && createRequest.nonce !== consumedCreateNonce) {
     setConsumedCreateNonce(createRequest.nonce);
     setCreateInitialDate(createRequest.date);
+    setSourceOffer(createRequest.offer);
     setEditingScreening(null);
     setSelectedScreening(null);
     setCreateOpen(true);
   }
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    readStorage("osgbhub-screenings-view") === "grid" ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-screenings-view");
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
@@ -272,7 +287,6 @@ export function ScreeningsPage({
   function changeViewMode(next: ViewMode) {
     setViewMode(next);
     setPage(1);
-    writeStorage("osgbhub-screenings-view", next);
   }
 
   function bulkSetStatus(status: ScreeningStatus) {
@@ -413,6 +427,8 @@ export function ScreeningsPage({
       toast.success("Tarama güncellendi");
     } else {
       const created: Screening = {
+        offerId: sourceOffer?.id,
+        offerCode: sourceOffer?.code,
         id: Date.now(),
         code: nextScreeningCode(screenings, values.date),
         companyId,
@@ -519,14 +535,17 @@ export function ScreeningsPage({
         currency={offersPrefs.currency}
         paymentDays={offersPrefs.paymentDays}
         initialDate={createInitialDate}
+        sourceOffer={sourceOffer}
         onBack={() => {
           setCreateOpen(false);
           setCreateInitialDate(undefined);
+          setSourceOffer(undefined);
         }}
         onSave={(values) => {
           handleSave(values);
           setCreateOpen(false);
           setCreateInitialDate(undefined);
+          setSourceOffer(undefined);
         }}
       />
     );
@@ -597,6 +616,7 @@ export function ScreeningsPage({
             onClick={() => {
               setEditingScreening(null);
               setCreateInitialDate(undefined);
+              setSourceOffer(undefined);
               setCreateOpen(true);
             }}
             className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
@@ -619,7 +639,7 @@ export function ScreeningsPage({
           {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
         </button>
 
-        <div className="relative w-full max-w-sm flex-1">
+        <div className="relative min-w-40 max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <Input
             type="search"
@@ -634,52 +654,34 @@ export function ScreeningsPage({
           />
         </div>
 
-        <div
-          className="flex gap-1.5 overflow-x-auto"
+        <select
           aria-label="Hızlı filtreler"
+          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
+          value={presetFilter}
+          onChange={(e) => changePreset(e.target.value as ScreeningPreset)}
         >
           {screeningPresets.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => changePreset(preset.id)}
-              aria-pressed={presetFilter === preset.id}
-              title="Kaydedilmiş hızlı filtre"
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40 dark:focus-visible:ring-amber-300/60",
-                presetFilter === preset.id
-                  ? "bg-amber-600 text-white shadow-lg shadow-amber-600/25"
-                  : "border border-amber-600/30 bg-amber-50 text-amber-800 hover:border-amber-600/60 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:border-amber-300/50",
-              )}
-            >
+            <option key={preset.id} value={preset.id}>
               {preset.label}
-            </button>
+            </option>
           ))}
-        </div>
-
-        <div className="flex gap-1.5 overflow-x-auto">
+        </select>
+        <select
+          aria-label="Durum"
+          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as StatusFilter);
+            setPage(1);
+          }}
+        >
           {statusFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(filter.id);
-                setPage(1);
-              }}
-              aria-pressed={statusFilter === filter.id}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                statusFilter === filter.id
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-              )}
-            >
-              {filter.label}
-            </button>
+            <option key={filter.id} value={filter.id}>
+              {filter.id === "all" ? "Tüm durumlar" : filter.label}
+            </option>
           ))}
-        </div>
-
-        <p className="ml-auto shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
+        </select>
+        <p className="ml-auto hidden shrink-0 text-xs sm:block text-neutral-500 dark:text-neutral-400">
           {filtered.length} tarama listeleniyor
         </p>
 
@@ -725,8 +727,8 @@ export function ScreeningsPage({
       >
         {filtered.length > 0 ? (
           viewMode === "list" ? (
-            <div className={cn(cardClass, "overflow-x-auto")}>
-              <table className="w-full min-w-[920px] text-left text-[13px]">
+            <div className={cn(cardClass, "operation-list overflow-x-auto")}>
+              <table className="screenings-table w-full min-w-[700px] table-fixed text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-white/10">
                     <th scope="col" className="w-12 px-4 py-3">
@@ -779,7 +781,9 @@ export function ScreeningsPage({
                           <button
                             type="button"
                             onClick={() => setSelectedScreening(screening)}
-                            title="Detayı görüntüle"
+                            title={
+                              screening.title + " • " + screening.companyName
+                            }
                             className="group flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:focus-visible:ring-blue-300/60"
                           >
                             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
@@ -797,6 +801,9 @@ export function ScreeningsPage({
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-neutral-600 dark:text-neutral-300">
                           {screeningScheduleLabel(screening).dateLabel}
+                          <span className="compact-info block text-xs">
+                            {screeningScheduleLabel(screening).timeLabel}
+                          </span>
                         </td>
                         <td className="px-4 py-3 text-neutral-600 dark:text-neutral-300">
                           {screeningScheduleLabel(screening).timeLabel}
@@ -873,7 +880,7 @@ export function ScreeningsPage({
               </table>
             </div>
           ) : (
-            <div className="grid gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-3">
               {pagedScreenings.map((screening) => (
                 <ScreeningCard
                   key={screening.id}

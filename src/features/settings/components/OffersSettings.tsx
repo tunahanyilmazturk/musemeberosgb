@@ -58,6 +58,20 @@ export function OffersSettings() {
         className="mt-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
+          <SettingsField
+            label="Taramaya dönüştürürken"
+            htmlFor="transfer-notes"
+          >
+            <select
+              id="transfer-notes"
+              className={settingsSelectClass}
+              value={form.transferNotes}
+              onChange={(event) => update("transferNotes", event.target.value)}
+            >
+              <option value="yes">Teklif notlarını aktar</option>
+              <option value="no">Teklif notlarını aktarma</option>
+            </select>
+          </SettingsField>
           <SettingsField label="Para birimi" htmlFor="settings-offer-currency">
             <select
               id="settings-offer-currency"

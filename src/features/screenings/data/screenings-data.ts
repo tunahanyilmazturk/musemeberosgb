@@ -50,6 +50,8 @@ export type ScreeningCondition = {
 };
 
 export type Screening = {
+  offerId?: number;
+  offerCode?: string;
   id: number;
   code?: string;
   companyId: number;
@@ -100,8 +102,8 @@ export const screeningStatusMeta: Record<
   tamamlandi: {
     label: "Tamamlandı",
     chipClass:
-      "bg-neutral-600/10 text-neutral-600 dark:bg-white/10 dark:text-neutral-300",
-    dotClass: "bg-neutral-500 dark:bg-neutral-400",
+      "bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
+    dotClass: "bg-emerald-600 dark:bg-emerald-400",
   },
   iptal: {
     label: "İptal Edildi",

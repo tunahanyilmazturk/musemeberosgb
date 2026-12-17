@@ -23,6 +23,7 @@ export const offerTypeLabels: Record<OfferType, string> = {
 export type Offer = {
   id: number;
   code?: string;
+  testItems?: { name: string; qty: number; price: number }[];
   title?: string;
   companyName: string;
   packageName: string;
@@ -55,14 +56,14 @@ export const offerStatusMeta: Record<
   beklemede: {
     label: "Beklemede",
     chipClass:
-      "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
-    dotClass: "bg-blue-600 dark:bg-blue-400",
+      "bg-amber-600/10 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
+    dotClass: "bg-amber-600 dark:bg-amber-400",
   },
   kabul: {
     label: "Kabul Edildi",
     chipClass:
-      "bg-indigo-600/10 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
-    dotClass: "bg-indigo-500 dark:bg-indigo-400",
+      "bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
+    dotClass: "bg-emerald-600 dark:bg-emerald-400",
   },
   reddedildi: {
     label: "Reddedildi",

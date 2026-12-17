@@ -677,6 +677,11 @@ export function OfferCreatePage({
     if (currentStep === steps.length - 1) {
       onSave({
         ...values,
+        testItems: selectedItems.map(({ name, qty, price }) => ({
+          name,
+          qty: Number.parseInt(qty, 10) || 0,
+          price: Number.parseFloat(price.replace(",", ".")) || 0,
+        })),
         companyName: values.companyName.trim(),
         conditions,
         coverLetter: coverText,
@@ -690,7 +695,7 @@ export function OfferCreatePage({
     <>
       <WizardShell
         title="Yeni Teklif Oluştur"
-        description="Adımları izleyerek teklifinizi detaylı oluşturun; tutar otomatik hesaplanır."
+        description={`${employeeNumber} kişi · ${selectedItems.length} test · KDV dahil ${formatMoney(totals.grandTotal, currency)}`}
         backLabel="Tekliflere Dön"
         steps={steps.map((step, index) => ({
           ...step,

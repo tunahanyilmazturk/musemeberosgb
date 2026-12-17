@@ -489,3 +489,72 @@ html.theme-switching *::after {
     stroke 0.55s ease-in-out,
     box-shadow 0.55s ease-in-out !important;
 }
+
+/* Fit the columns to the space left by the dock. */
+.operation-list {
+  container-type: inline-size;
+}
+.operation-list :is(th, td) {
+  padding-inline: 0.4rem;
+}
+.operation-list th:first-child {
+  width: 36px;
+  padding-left: 10px;
+}
+.operation-list th:nth-child(2) {
+  width: 108px;
+}
+.operation-list th:last-child {
+  width: 162px;
+}
+.operation-list th:nth-last-child(2) {
+  width: 112px;
+}
+.operation-list td {
+  overflow-wrap: anywhere;
+}
+.operation-list .compact-info {
+  display: none;
+}
+.offers-table th:nth-child(5) {
+  width: 128px;
+}
+.offers-table th:nth-child(6) {
+  width: 64px;
+}
+.offers-table th:nth-child(9) {
+  width: 104px;
+}
+.screenings-table th:nth-child(4) {
+  width: 110px;
+}
+.screenings-table th:nth-child(5) {
+  width: 104px;
+}
+.screenings-table th:nth-child(7) {
+  width: 88px;
+}
+.screenings-table th:nth-child(8) {
+  width: 102px;
+}
+@container (width < 1300px) {
+  .offers-table :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(7)),
+  .screenings-table :is(th, td):nth-child(5) {
+    display: none;
+  }
+  .operation-list .compact-info {
+    display: block;
+  }
+  .offers-table th:nth-child(8) {
+    width: 136px;
+  }
+}
+@container (width < 960px) {
+  .screenings-table :is(td, th):is(:nth-child(6), :nth-child(8)),
+  .offers-table :is(td, th):nth-child(9) {
+    display: none;
+  }
+  .screenings-table td:nth-child(3) button > span:first-child {
+    display: none;
+  }
+}

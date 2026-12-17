@@ -1,3 +1,5 @@
+import { todaysSessions } from "./data/availability";
+import { TaskDialog } from "./components/TaskDialog";
 import {
   lazy,
   Suspense,
@@ -12,7 +14,7 @@ import {
 import {
   Building2,
   ChevronDown,
-  ChevronRight,
+  ArrowUpRight,
   ChevronUp,
   FileText,
   GripVertical,
@@ -24,14 +26,14 @@ import { toast } from "sonner";
 import { ActivityChart } from "@/features/dashboard/components/ActivityChart";
 import { AppLayout } from "@/features/dashboard/components/AppLayout";
 import { PlaceholderSection } from "@/features/dashboard/components/PlaceholderSection";
-import { RiskDonut } from "@/features/dashboard/components/RiskDonut";
+import { AgendaCard } from "./components/AgendaCard";
+import "@fontsource-variable/manrope";
+import "./overview.css";
 import { TasksCard } from "@/features/dashboard/components/TasksCard";
 import { TeamCard } from "@/features/dashboard/components/TeamCard";
 import { WelcomeHeader } from "@/features/dashboard/components/WelcomeHeader";
 import {
-  extraTaskTitles,
   DASHBOARD_TASKS_RESET_EVENT,
-  initialTasks,
   loadDashboardSectionOrder,
   loadTasks,
   saveDashboardSectionOrder,
@@ -41,7 +43,7 @@ import {
   type Task,
 } from "@/features/dashboard/data/dashboard-data";
 import { loadCompanies } from "@/features/companies/data/companies-data";
-import { loadOffers } from "@/features/offers/data/offers-data";
+import { loadOffers, type Offer } from "@/features/offers/data/offers-data";
 import { loadScreenings } from "@/features/screenings/data/screenings-data";
 import { loadTeam, memberPermissions } from "@/features/team/data/team-data";
 import { todayIso } from "@/lib/format";
@@ -150,6 +152,7 @@ export function DashboardPage({
   } | null>(null);
   const [screeningCreateRequest, setScreeningCreateRequest] = useState<{
     date: string;
+    offer?: Offer;
     nonce: number;
   } | null>(null);
 
@@ -355,63 +358,59 @@ export function DashboardPage({
     setTasks((current) => current.filter((task) => !task.done));
   }
 
-  const [companies] = useState(loadCompanies);
-  const [allScreenings] = useState(loadScreenings);
-  const [allOffers] = useState(loadOffers);
-  const [teamMembers] = useState(loadTeam);
+  const companies = activeSection === "overview" ? loadCompanies() : [];
+  const allScreenings = activeSection === "overview" ? loadScreenings() : [];
+  const allOffers = activeSection === "overview" ? loadOffers() : [];
+  const teamMembers = activeSection === "overview" ? loadTeam() : [];
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (activeSection !== "overview") return;
+    const refresh = () => setNow(new Date());
+    const initial = window.setTimeout(refresh, 0);
+    const timer = window.setInterval(refresh, 30000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(timer);
+    };
+  }, [activeSection]);
+  const canAccess = (id: string) =>
+    !allowedSectionIds || allowedSectionIds.includes(id);
   const todayKey = todayIso();
   const kpis = [
     {
       id: "companies",
-      label: "Toplam Firma",
+      label: "Firmalar",
       value: companies.length,
       sub: `${companies.filter((company) => company.status === "aktif").length} aktif`,
       icon: Building2,
     },
     {
       id: "screenings",
-      label: "Aktif Tarama",
+      label: "Aktif taramalar",
       value: allScreenings.filter(
         (screening) =>
           screening.status === "planlandi" || screening.status === "devam",
       ).length,
-      sub: `${allScreenings.filter((screening) => screening.date === todayKey).length} bugün`,
+      sub: `${new Set(todaysSessions(allScreenings, todayKey).map((item) => item.screening.id)).size} bugün`,
       icon: Stethoscope,
     },
     {
       id: "offers",
-      label: "Bekleyen Teklif",
+      label: "Bekleyen teklifler",
       value: allOffers.filter((offer) => offer.status === "beklemede").length,
-      sub: `${allOffers.filter((offer) => offer.status === "beklemede" && offer.validUntil < todayKey).length} süresi dolmuş`,
+      sub: `${allOffers.filter((offer) => offer.status === "beklemede" && offer.validUntil < todayKey).length} geciken`,
       icon: FileText,
     },
     {
       id: "team",
-      label: "Ekip Üyesi",
+      label: "Aktif ekip",
       value: teamMembers.filter((member) => member.status === "aktif").length,
-      sub: `${teamMembers.length} toplam üye`,
+      sub: `${teamMembers.length} üye`,
       icon: Users,
     },
   ];
 
-  function addInspection() {
-    const title =
-      extraTaskTitles[
-        (tasks.length - initialTasks.length) % extraTaskTitles.length
-      ];
-    const newTask: Task = {
-      id: Date.now(),
-      done: false,
-      title,
-      meta: "Şube Ofisi • Planlandı",
-      when: "Planlandı",
-    };
-    setTasks((current) => [...current, newTask]);
-    toast.success("Yeni denetim oluşturuldu", {
-      description: `${title} (demo)`,
-    });
-  }
-
+  const [taskOpen, setTaskOpen] = useState(false);
   return (
     <AppLayout
       username={username}
@@ -421,15 +420,29 @@ export function DashboardPage({
       allowedSectionIds={allowedSectionIds}
       onOpenDetail={handleOpenDetail}
     >
+      {taskOpen && (
+        <TaskDialog
+          onClose={() => setTaskOpen(false)}
+          onAdd={(task) => {
+            setTasks((prev) => [task, ...prev]);
+            toast.success("Görev eklendi");
+          }}
+        />
+      )}
       <div className="flex w-full flex-col px-1 pb-1.5 pt-0.5 lg:h-full">
         <Suspense fallback={<SectionFallback />}>
           <div className="contents">
             {activeSection === "overview" ? (
-              <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
+              <div className="overview animate-in fade-in duration-500">
                 <WelcomeHeader
+                  now={now}
                   username={username}
-                  onAddInspection={addInspection}
-                  onNavigate={handleNavigate}
+                  onAddTask={() => setTaskOpen(true)}
+                  onCreateScreening={
+                    canAccess("screenings")
+                      ? () => handleCreateScreeningFromCalendar(todayIso())
+                      : undefined
+                  }
                   layoutEditMode={layoutEditMode}
                   onToggleLayout={() => setLayoutEditMode((v) => !v)}
                 />
@@ -438,7 +451,7 @@ export function DashboardPage({
                   {...sectionDragProps("kpis")}
                   style={{ order: sectionOrder.indexOf("kpis") }}
                   className={cn(
-                    "relative grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4",
+                    "relative overview-stats",
                     layoutEditMode &&
                       "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
                     dragOverSection === "kpis" &&
@@ -454,34 +467,33 @@ export function DashboardPage({
                         type="button"
                         onClick={() => handleNavigate(kpi.id)}
                         title={`${kpi.label} bölümüne git`}
-                        className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-3.5 text-left shadow-sm shadow-neutral-900/[0.04] transition duration-300 hover:-translate-y-0.5 hover:border-blue-600/30 hover:shadow-lg hover:shadow-neutral-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-neutral-900 dark:shadow-none dark:hover:border-blue-400/30 dark:hover:shadow-black/30 dark:focus-visible:ring-blue-300/60"
+                        className="overview-stat"
+                        disabled={!canAccess(kpi.id)}
                       >
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25">
-                          <KpiIcon className="size-5" />
+                        <span className="stat-icon">
+                          <KpiIcon size={21} />
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-lg font-bold leading-tight tabular-nums">
-                            {kpi.value}
-                          </span>
-                          <span className="block truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
                             {kpi.label}
                           </span>
-                          <span className="block truncate text-[11px] text-neutral-400 dark:text-neutral-500">
-                            {kpi.sub}
+                          <span className="stat-reading">
+                            <strong>{kpi.value}</strong>
+                            <span>{kpi.sub}</span>
                           </span>
                         </span>
-                        <ChevronRight className="size-4 shrink-0 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 dark:text-neutral-600 dark:group-hover:text-blue-300" />
+                        <ArrowUpRight className="stat-link" size={15} />
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Grafik + risk dağılımı */}
+                {/* Saha programı ve grafikler */}
                 <div
                   {...sectionDragProps("charts")}
                   style={{ order: sectionOrder.indexOf("charts") }}
                   className={cn(
-                    "relative grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-3",
+                    "relative overview-row overview-main",
                     layoutEditMode &&
                       "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
                     dragOverSection === "charts" &&
@@ -489,8 +501,21 @@ export function DashboardPage({
                   )}
                 >
                   {renderSectionToolbar("charts")}
-                  <ActivityChart />
-                  <RiskDonut />
+                  <AgendaCard
+                    screenings={allScreenings}
+                    now={todayKey + "T" + now.toTimeString().slice(0, 5)}
+                    onOpen={
+                      canAccess("screenings")
+                        ? (id) => handleOpenDetail("screenings", id)
+                        : undefined
+                    }
+                    onCalendar={
+                      canAccess("calendar")
+                        ? () => handleNavigate("calendar")
+                        : undefined
+                    }
+                  />
+                  <ActivityChart screenings={allScreenings} now={now} />
                 </div>
 
                 {/* Görevler + ekip */}
@@ -498,7 +523,7 @@ export function DashboardPage({
                   {...sectionDragProps("tasks")}
                   style={{ order: sectionOrder.indexOf("tasks") }}
                   className={cn(
-                    "relative grid shrink-0 gap-3 xl:grid-cols-3",
+                    "relative overview-row overview-bottom",
                     layoutEditMode &&
                       "rounded-3xl outline-2 outline-dashed outline-blue-600/40 dark:outline-blue-400/40",
                     dragOverSection === "tasks" &&
@@ -513,7 +538,11 @@ export function DashboardPage({
                     onClearCompleted={clearCompletedTasks}
                   />
                   <TeamCard
-                    onOpenMember={(id) => handleOpenDetail("team", id)}
+                    onOpenMember={
+                      canAccess("team")
+                        ? (id) => handleOpenDetail("team", id)
+                        : undefined
+                    }
                   />
                 </div>
               </div>
@@ -534,6 +563,18 @@ export function DashboardPage({
               />
             ) : activeSection === "offers" ? (
               <OffersPage
+                onConvert={
+                  !allowedSectionIds || allowedSectionIds.includes("screenings")
+                    ? (offer) => {
+                        setScreeningCreateRequest({
+                          date: todayIso(),
+                          offer,
+                          nonce: nextNonce(),
+                        });
+                        handleNavigate("screenings");
+                      }
+                    : undefined
+                }
                 initialSelectedId={
                   pendingDetail?.section === "offers" ? pendingDetail.id : null
                 }
@@ -548,6 +589,7 @@ export function DashboardPage({
             ) : activeSection === "screenings" ? (
               <ScreeningsPage
                 createRequest={screeningCreateRequest}
+                onCreateConsumed={() => setScreeningCreateRequest(null)}
                 onOpenDetail={handleOpenDetail}
                 initialSelectedId={
                   pendingDetail?.section === "screenings"
@@ -563,8 +605,16 @@ export function DashboardPage({
               />
             ) : activeSection === "calendar" ? (
               <CalendarPage
-                onOpenScreening={(id) => handleOpenDetail("screenings", id)}
-                onCreateScreening={handleCreateScreeningFromCalendar}
+                onOpenScreening={
+                  canAccess("screenings")
+                    ? (id) => handleOpenDetail("screenings", id)
+                    : undefined
+                }
+                onCreateScreening={
+                  canAccess("screenings")
+                    ? handleCreateScreeningFromCalendar
+                    : undefined
+                }
               />
             ) : activeSection === "team" ? (
               <TeamPage
