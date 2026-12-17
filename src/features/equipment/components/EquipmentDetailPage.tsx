@@ -55,6 +55,7 @@ export function EquipmentDetailPage({
   onEdit,
   onDelete,
   onOpenScreening,
+  onMarkMaintained,
 }: {
   equipment: Equipment;
   reminderDays: number;
@@ -62,6 +63,7 @@ export function EquipmentDetailPage({
   onEdit: (equipment: Equipment) => void;
   onDelete: (equipment: Equipment) => void;
   onOpenScreening?: (screeningId: number) => void;
+  onMarkMaintained?: (equipment: Equipment) => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [screenings] = useState(loadScreenings);
@@ -355,6 +357,16 @@ export function EquipmentDetailPage({
                   ? "Kalibrasyon tarihi geçti, cihazın kontrol edilmesi önerilir."
                   : `Kalibrasyona ${daysLeftText}. Hatırlatma aralığınız ${reminderDays} gün olarak ayarlıdır.`}
               </p>
+              {onMarkMaintained ? (
+                <Button
+                  type="button"
+                  onClick={() => onMarkMaintained(equipment)}
+                  className="mt-3 h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
+                >
+                  <Wrench />
+                  Kalibrasyonu Tamamlandı İşaretle
+                </Button>
+              ) : null}
             </section>
           ) : null}
         </div>

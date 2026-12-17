@@ -12,6 +12,7 @@ import {
   Eye,
   FileText,
   FlaskConical,
+  Mail,
   NotebookPen,
   Pencil,
   Plus,
@@ -443,6 +444,29 @@ export function OfferDetailPage({
               <Pencil />
               Düzenle
             </Button>
+            <a
+              href={`mailto:${company?.email ?? ""}?subject=${encodeURIComponent(
+                `Teklifimiz${offer.code ? ` (${offer.code})` : ""} - ${offer.companyName}`,
+              )}&body=${encodeURIComponent(
+                [
+                  `Sayın ${company?.contactName || offer.companyName} yetkilisi,`,
+                  "",
+                  `${offer.companyName} için hazırladığımız teklifimiz ekte bilgilerinize sunulmuştur.`,
+                  offer.code ? `Teklif No: ${offer.code}` : "",
+                  `Kişi sayısı: ${offer.employeeCount.toLocaleString("tr-TR")}`,
+                  `Genel toplam: ${formatMoney(totals.grandTotal, currency)}`,
+                  `Geçerlilik tarihi: ${formatDateTr(offer.validUntil)}`,
+                  "",
+                  "Sorularınız için bize ulaşabilirsiniz. İyi çalışmalar dileriz.",
+                ]
+                  .filter(Boolean)
+                  .join("\n"),
+              )}`}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 shadow-sm transition hover:bg-neutral-50 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10 [&_svg]:size-4 [&_svg]:shrink-0"
+            >
+              <Mail />
+              E-posta ile Gönder
+            </a>
             {canAccept ? (
               <Button
                 type="button"

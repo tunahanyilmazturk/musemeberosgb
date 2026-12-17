@@ -38,6 +38,7 @@ import {
 import { ScreeningDetailPage } from "@/features/screenings/components/ScreeningDetailPage";
 import { ScreeningFormModal } from "@/features/screenings/components/ScreeningFormModal";
 import {
+  allScreeningSessions,
   completeScreening,
   loadScreenings,
   nextScreeningCode,
@@ -62,10 +63,22 @@ import type {
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
 import { downloadCsv } from "@/lib/csv";
+import { addDaysIso, todayIso } from "@/lib/format";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | ScreeningStatus;
+
+type ScreeningPreset = "all" | "today" | "week" | "active";
+
+const SCREENINGS_PRESET_KEY = "osgbhub-screenings-preset";
+
+const screeningPresets: { id: ScreeningPreset; label: string }[] = [
+  { id: "all", label: "Tüm Taramalar" },
+  { id: "today", label: "Bugün" },
+  { id: "week", label: "Bu Hafta" },
+  { id: "active", label: "Aktif Planlar" },
+];
 
 type ScreeningSortKey =
   | "code"
@@ -136,6 +149,12 @@ export function ScreeningsPage({
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [presetFilter, setPresetFilter] = useState<ScreeningPreset>(() => {
+    const saved = readStorage(SCREENINGS_PRESET_KEY);
+    return saved === "today" || saved === "week" || saved === "active"
+      ? saved
+      : "all";
+  });
   const [selectedScreening, setSelectedScreening] = useState<Screening | null>(
     () =>
       initialSelectedId != null
@@ -177,9 +196,27 @@ export function ScreeningsPage({
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
+    const today = todayIso();
+    const weekLater = addDaysIso(today, 7);
     return screenings.filter((screening) => {
       if (statusFilter !== "all" && screening.status !== statusFilter) {
         return false;
+      }
+      if (presetFilter === "today") {
+        const happensToday = allScreeningSessions(screening).some(
+          (session) => session.date <= today && session.endDate >= today,
+        );
+        if (!happensToday) {
+          return false;
+        }
+      } else if (presetFilter === "week") {
+        if (!(screening.date >= today && screening.date <= weekLater)) {
+          return false;
+        }
+      } else if (presetFilter === "active") {
+        if (screening.status !== "planlandi" && screening.status !== "devam") {
+          return false;
+        }
       }
       if (!query) {
         return true;
@@ -188,7 +225,13 @@ export function ScreeningsPage({
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
-  }, [screenings, searchQuery, statusFilter]);
+  }, [screenings, searchQuery, statusFilter, presetFilter]);
+
+  function changePreset(preset: ScreeningPreset) {
+    setPresetFilter(preset);
+    writeStorage(SCREENINGS_PRESET_KEY, preset);
+    setPage(1);
+  }
 
   const {
     sortedItems: sortedScreenings,
@@ -589,6 +632,29 @@ export function ScreeningsPage({
             aria-label="Tarama ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
+        </div>
+
+        <div
+          className="flex gap-1.5 overflow-x-auto"
+          aria-label="Hızlı filtreler"
+        >
+          {screeningPresets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => changePreset(preset.id)}
+              aria-pressed={presetFilter === preset.id}
+              title="Kaydedilmiş hızlı filtre"
+              className={cn(
+                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40 dark:focus-visible:ring-amber-300/60",
+                presetFilter === preset.id
+                  ? "bg-amber-600 text-white shadow-lg shadow-amber-600/25"
+                  : "border border-amber-600/30 bg-amber-50 text-amber-800 hover:border-amber-600/60 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:border-amber-300/50",
+              )}
+            >
+              {preset.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto">

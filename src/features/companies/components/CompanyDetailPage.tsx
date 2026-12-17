@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CalendarDays,
   FileText,
+  History,
   Mail,
   MapPin,
   Pencil,
@@ -177,6 +178,46 @@ export function CompanyDetailPage({
   const nextUpcoming = [...upcomingScreenings].sort((a, b) =>
     a.date.localeCompare(b.date),
   )[0];
+
+  const timelineEvents = [
+    ...relatedOffers.map((offer) => {
+      const meta = offerStatusMeta[offer.status];
+      return {
+        key: `offer-${offer.id}`,
+        date: offer.offerDate ?? offer.validUntil,
+        title:
+          offer.title?.trim() ||
+          `${offerTypeLabels[offer.offerType ?? "ise-giris"]} Teklifi`,
+        subtitle: `${offerTotals(offer).grandTotal.toLocaleString("tr-TR")} ${offersPrefs.currency}`,
+        code: offer.code,
+        label: meta.label,
+        chipClass: meta.chipClass,
+        dotClass: meta.dotClass,
+        icon: FileText,
+        onOpen: onOpenOffer ? () => onOpenOffer(offer.id) : undefined,
+      };
+    }),
+    ...relatedScreenings.map((screening) => {
+      const meta = screeningStatusMeta[screening.status];
+      return {
+        key: `screening-${screening.id}`,
+        date: screening.date,
+        title: screening.title,
+        subtitle: `${screening.time} • ${screening.employeeCount.toLocaleString("tr-TR")} kişi`,
+        code: screening.code,
+        label: meta.label,
+        chipClass: meta.chipClass,
+        dotClass: meta.dotClass,
+        icon: CalendarDays,
+        onOpen: onOpenScreening
+          ? () => onOpenScreening(screening.id)
+          : undefined,
+      };
+    }),
+  ]
+    .filter((event) => event.date)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 8);
 
   function handleDelete() {
     if (!confirmDelete) {
@@ -570,6 +611,81 @@ export function CompanyDetailPage({
                   )}
                 </section>
               </div>
+
+              <section className={cn(cardClass, "shrink-0 p-4")}>
+                <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                    <History className="size-4" />
+                  </span>
+                  Aktivite Zaman Çizelgesi
+                  {timelineEvents.length > 0 ? (
+                    <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                      {timelineEvents.length} kayıt
+                    </span>
+                  ) : null}
+                </h2>
+                {timelineEvents.length > 0 ? (
+                  <ol className="relative mt-4 space-y-3 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-neutral-200 dark:before:bg-white/10">
+                    {timelineEvents.map((event) => {
+                      const EventIcon = event.icon;
+                      return (
+                        <li key={event.key} className="relative flex gap-3">
+                          <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                            <EventIcon className="size-4" />
+                          </span>
+                          <button
+                            type="button"
+                            disabled={!event.onOpen}
+                            onClick={event.onOpen}
+                            title={
+                              event.onOpen ? "Detayı görüntüle" : undefined
+                            }
+                            className={cn(
+                              "min-w-0 flex-1 rounded-xl border border-neutral-200 px-3.5 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:focus-visible:ring-blue-300/60",
+                              event.onOpen &&
+                                "hover:border-blue-600/40 dark:hover:border-blue-400/40",
+                            )}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                                {event.title}
+                              </span>
+                              <span
+                                className={cn(
+                                  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
+                                  event.chipClass,
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    "size-1.5 rounded-full",
+                                    event.dotClass,
+                                  )}
+                                />
+                                {event.label}
+                              </span>
+                            </span>
+                            <span className="mt-0.5 block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                              {formatScreeningDate(event.date)} •{" "}
+                              {event.subtitle}
+                              {event.code ? (
+                                <span className="font-mono font-semibold">
+                                  {" "}
+                                  • {event.code}
+                                </span>
+                              ) : null}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p className="mt-3 rounded-xl bg-neutral-50 p-3.5 text-sm text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+                    Bu firma için teklif veya tarama aktivitesi bulunmuyor.
+                  </p>
+                )}
+              </section>
 
               <section
                 className={cn(

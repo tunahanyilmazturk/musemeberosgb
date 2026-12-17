@@ -1,15 +1,19 @@
+import { useMemo } from "react";
+
 import {
   ArrowLeft,
   CalendarDays,
   Check,
   Download,
   Eye,
+  Mail,
   Pencil,
   TrendingUp,
 } from "lucide-react";
 
 import { InfoItem } from "@/components/detail/detail-bits";
 import { Button } from "@/components/ui/button";
+import { loadCompanies } from "@/features/companies/data/companies-data";
 import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
   screeningScheduleLabel,
@@ -48,6 +52,15 @@ export function ScreeningProfileCard({
 }) {
   const meta = screeningStatusMeta[screening.status];
   const schedule = screeningScheduleLabel(screening);
+  const company = useMemo(
+    () =>
+      loadCompanies().find(
+        (item) =>
+          item.id === screening.companyId ||
+          item.name === screening.companyName,
+      ),
+    [screening.companyId, screening.companyName],
+  );
   const canComplete =
     screening.status === "planlandi" || screening.status === "devam";
 
@@ -206,6 +219,30 @@ export function ScreeningProfileCard({
           <Pencil />
           Düzenle
         </Button>
+        <a
+          href={`mailto:${company?.email ?? ""}?subject=${encodeURIComponent(
+            `Tarama Planı${screening.code ? ` (${screening.code})` : ""} - ${screening.title}`,
+          )}&body=${encodeURIComponent(
+            [
+              `Sayın ${company?.contactName || screening.companyName} yetkilisi,`,
+              "",
+              `${screening.title} tarama planı ekte bilgilerinize sunulmuştur.`,
+              screening.code ? `Tarama No: ${screening.code}` : "",
+              `Tarih: ${schedule.dateLabel}`,
+              `Saat: ${schedule.timeLabel}`,
+              `Konum: ${screening.location || "—"}`,
+              `Çalışan sayısı: ${screening.employeeCount.toLocaleString("tr-TR")}`,
+              "",
+              "Sorularınız için bize ulaşabilirsiniz. İyi çalışmalar dileriz.",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          )}`}
+          className="inline-flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 shadow-sm transition hover:bg-neutral-50 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10 [&_svg]:size-4 [&_svg]:shrink-0"
+        >
+          <Mail />
+          E-posta ile Gönder
+        </a>
       </div>
 
       <div className="mt-3 border-t border-red-200 pt-3 dark:border-red-400/20">

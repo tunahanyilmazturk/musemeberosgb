@@ -52,7 +52,7 @@ import {
   loadSettings,
   type OffersSettings,
 } from "@/features/settings/data/settings-data";
-import { formatDateTr, formatMoney } from "@/lib/format";
+import { addDaysIso, formatDateTr, formatMoney, todayIso } from "@/lib/format";
 import type {
   DetailNavigationRequest,
   InitialSelectionProps,
@@ -108,6 +108,16 @@ const offerSortColumns: SortColumn<Offer, OfferSortKey>[] = [
   },
 ];
 
+type OfferPreset = "all" | "expiring" | "expired";
+
+const OFFERS_PRESET_KEY = "osgbhub-offers-preset";
+
+const offerPresets: { id: OfferPreset; label: string }[] = [
+  { id: "all", label: "Tüm Teklifler" },
+  { id: "expiring", label: "Süresi Dolmak Üzere" },
+  { id: "expired", label: "Süresi Dolmuş" },
+];
+
 const statusFilters: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Tümü" },
   { id: "taslak", label: "Taslak" },
@@ -131,6 +141,10 @@ export function OffersPage({
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [presetFilter, setPresetFilter] = useState<OfferPreset>(() => {
+    const saved = readStorage(OFFERS_PRESET_KEY);
+    return saved === "expiring" || saved === "expired" ? saved : "all";
+  });
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(() =>
     initialSelectedId != null
       ? (offers.find((offer) => offer.id === initialSelectedId) ?? null)
@@ -163,8 +177,30 @@ export function OffersPage({
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
+    const today = todayIso();
+    const weekLater = addDaysIso(today, 7);
     return offers.filter((offer) => {
       if (statusFilter !== "all" && offer.status !== statusFilter) {
+        return false;
+      }
+      if (
+        presetFilter === "expiring" &&
+        !(
+          offer.status === "beklemede" &&
+          offer.validUntil >= today &&
+          offer.validUntil <= weekLater
+        )
+      ) {
+        return false;
+      }
+      if (
+        presetFilter === "expired" &&
+        !(
+          offer.validUntil < today &&
+          offer.status !== "kabul" &&
+          offer.status !== "reddedildi"
+        )
+      ) {
         return false;
       }
       if (!query) {
@@ -174,7 +210,13 @@ export function OffersPage({
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
-  }, [offers, searchQuery, statusFilter]);
+  }, [offers, searchQuery, statusFilter, presetFilter]);
+
+  function changePreset(preset: OfferPreset) {
+    setPresetFilter(preset);
+    writeStorage(OFFERS_PRESET_KEY, preset);
+    setPage(1);
+  }
 
   const {
     sortedItems: sortedOffers,
@@ -517,6 +559,29 @@ export function OffersPage({
             aria-label="Teklif ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
+        </div>
+
+        <div
+          className="flex gap-1.5 overflow-x-auto"
+          aria-label="Hızlı filtreler"
+        >
+          {offerPresets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => changePreset(preset.id)}
+              aria-pressed={presetFilter === preset.id}
+              title="Kaydedilmiş hızlı filtre"
+              className={cn(
+                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40 dark:focus-visible:ring-amber-300/60",
+                presetFilter === preset.id
+                  ? "bg-amber-600 text-white shadow-lg shadow-amber-600/25"
+                  : "border border-amber-600/30 bg-amber-50 text-amber-800 hover:border-amber-600/60 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:border-amber-300/50",
+              )}
+            >
+              {preset.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto">

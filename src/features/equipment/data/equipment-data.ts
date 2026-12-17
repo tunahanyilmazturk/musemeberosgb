@@ -227,3 +227,17 @@ export function daysUntilCalibration(item: Equipment) {
 export function formatCalibrationDate(iso: string) {
   return formatDateTr(iso);
 }
+
+/** Bakım/kalibrasyon tamamlandığında bir sonraki kalibrasyon: bugünden 1 yıl sonrası. */
+export function nextCalibrationAfterMaintenance(
+  from: Date = new Date(),
+): string {
+  const next = new Date(
+    from.getFullYear() + 1,
+    from.getMonth(),
+    from.getDate(),
+  );
+  const month = String(next.getMonth() + 1).padStart(2, "0");
+  const day = String(next.getDate()).padStart(2, "0");
+  return `${next.getFullYear()}-${month}-${day}`;
+}

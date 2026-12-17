@@ -30,6 +30,7 @@ import {
   daysUntilCalibration,
   equipmentStatusMeta,
   formatCalibrationDate,
+  nextCalibrationAfterMaintenance,
   loadEquipment,
   saveEquipment,
   type Equipment,
@@ -264,6 +265,25 @@ export function EquipmentPage({
     });
   }
 
+  function handleMarkMaintained(item: Equipment) {
+    const updated: Equipment = {
+      ...item,
+      nextCalibration: nextCalibrationAfterMaintenance(),
+      status: item.status === "kalibrasyon" ? "calisir" : item.status,
+    };
+    const next = items.map((entry) =>
+      entry.id === updated.id ? updated : entry,
+    );
+    setItems(next);
+    saveEquipment(next);
+    setSelectedItem((current) =>
+      current?.id === updated.id ? updated : current,
+    );
+    toast.success("Kalibrasyon tamamlandı işaretlendi", {
+      description: `${updated.name} için sonraki kalibrasyon ${formatCalibrationDate(updated.nextCalibration)}.`,
+    });
+  }
+
   function openEdit(item: Equipment) {
     setEditingItem(item);
     setSelectedItem(item);
@@ -281,6 +301,7 @@ export function EquipmentPage({
         onBack={() => setSelectedItem(null)}
         onEdit={openEdit}
         onDelete={handleDelete}
+        onMarkMaintained={handleMarkMaintained}
       />
     );
   }
@@ -528,6 +549,17 @@ export function EquipmentPage({
                               <span className="inline-flex shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
                                 Yaklaşıyor
                               </span>
+                            ) : null}
+                            {isSoon || daysLeft < 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkMaintained(item)}
+                                title="Kalibrasyonu tamamlandı işaretle"
+                                aria-label={`${item.name} kalibrasyonunu tamamlandı işaretle`}
+                                className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-600 transition hover:border-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-blue-400 dark:hover:text-blue-300 dark:focus-visible:ring-blue-300/60"
+                              >
+                                <Wrench className="size-3.5" />
+                              </button>
                             ) : null}
                           </span>
                         </td>
