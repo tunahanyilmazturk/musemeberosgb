@@ -149,11 +149,7 @@ export function AppLayout({
         allowedSectionIds={allowedSectionIds}
       />
 
-      <Toaster
-        richColors
-        position="top-center"
-        theme={isDark ? "dark" : "light"}
-      />
+      <Toaster position="top-center" theme={isDark ? "dark" : "light"} />
     </div>
   );
 }

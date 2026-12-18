@@ -42,11 +42,7 @@ export function LoginPage({
         </footer>
         <FieldGallery />
       </main>
-      <Toaster
-        richColors
-        position="top-center"
-        theme={isDark ? "dark" : "light"}
-      />
+      <Toaster position="top-center" theme={isDark ? "dark" : "light"} />
     </>
   );
 }
