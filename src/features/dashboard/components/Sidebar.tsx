@@ -1,6 +1,7 @@
 import { LogOut, X } from "lucide-react";
 
 import { BrandShield } from "@/components/layout/BrandShield";
+import { DEMO_DISPLAY_NAME, DEMO_TITLE } from "@/features/auth/auth.constants";
 import {
   getLiveSectionBadges,
   sections,
@@ -35,12 +36,14 @@ export function Sidebar({
     ? sections.filter((section) => allowedSectionIds.includes(section.id))
     : sections;
   const liveBadges = getLiveSectionBadges();
-  const currentMember =
-    username !== "demo"
-      ? loadTeam().find((member) => member.name === username)
-      : undefined;
-  const userSubtitle =
-    username === "demo" ? "Demo Hesap" : (currentMember?.role ?? "Ekip Üyesi");
+  const isDemoUser = username === "demo";
+  const displayName = isDemoUser ? DEMO_DISPLAY_NAME : username;
+  const currentMember = !isDemoUser
+    ? loadTeam().find((member) => member.name === username)
+    : undefined;
+  const userSubtitle = isDemoUser
+    ? DEMO_TITLE
+    : (currentMember?.role ?? "Ekip Üyesi");
   return (
     <div className="flex h-full flex-col">
       <div
@@ -189,7 +192,7 @@ export function Sidebar({
               title="Profil ayarları"
               className="group relative flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-xs font-bold text-white transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60"
             >
-              {username.slice(0, 2).toUpperCase()}
+              {displayName.slice(0, 2).toUpperCase()}
               <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 dark:bg-white dark:text-neutral-900">
                 Profil Ayarları
               </span>
@@ -215,11 +218,11 @@ export function Sidebar({
               className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 -m-1 text-left transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:hover:bg-white/5 dark:focus-visible:ring-blue-300/60"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-xs font-bold text-white">
-                {username.slice(0, 2).toUpperCase()}
+                {displayName.slice(0, 2).toUpperCase()}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium transition group-hover:text-blue-700 dark:group-hover:text-blue-300">
-                  {username}
+                  {displayName}
                 </span>
                 <span className="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                   {userSubtitle}

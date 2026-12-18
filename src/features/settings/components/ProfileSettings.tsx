@@ -11,8 +11,7 @@ import {
 } from "@/features/settings/components/SettingsControls";
 import {
   PROFILE_STORAGE_KEY,
-  defaultProfile,
-  loadSettings,
+  loadProfileSettings,
   saveSettings,
   type ProfileSettings as ProfileSettingsType,
 } from "@/features/settings/data/settings-data";
@@ -27,9 +26,7 @@ function initialsOf(name: string, username: string) {
 }
 
 export function ProfileSettings({ username }: { username: string }) {
-  const [form, setForm] = useState<ProfileSettingsType>(() =>
-    loadSettings(PROFILE_STORAGE_KEY, defaultProfile),
-  );
+  const [form, setForm] = useState<ProfileSettingsType>(loadProfileSettings);
 
   function update(key: keyof ProfileSettingsType, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -109,7 +106,7 @@ export function ProfileSettings({ username }: { username: string }) {
               id="settings-title"
               value={form.title}
               onChange={(event) => update("title", event.target.value)}
-              placeholder="İSG Uzmanı"
+              placeholder="Yönetici"
               className={settingsInputClass}
             />
           </SettingsField>

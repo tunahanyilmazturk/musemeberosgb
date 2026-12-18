@@ -19,11 +19,14 @@ import {
   APPEARANCE_STORAGE_KEY,
   ORGANIZATION_STORAGE_KEY,
   PAGE_SIZE_AUTO_DEFAULT_KEY,
+  PROFILE_STORAGE_KEY,
   accentPresets,
   defaultAppearanceSettings,
   defaultOrganization,
+  defaultProfile,
   loadAppearanceSettings,
   loadOrganizationSettings,
+  loadProfileSettings,
   organizationPdfInfo,
   saveSettings,
   type OrganizationSettings,
@@ -36,6 +39,7 @@ afterEach(() => {
   window.localStorage.removeItem(APPEARANCE_STORAGE_KEY);
   window.localStorage.removeItem(ORGANIZATION_STORAGE_KEY);
   window.localStorage.removeItem(PAGE_SIZE_AUTO_DEFAULT_KEY);
+  window.localStorage.removeItem(PROFILE_STORAGE_KEY);
 });
 
 const fullSettings: OrganizationSettings = {
@@ -204,5 +208,45 @@ describe("loadOrganizationSettings", () => {
     expect(settings.website).toBe("https://cetkaosgb.com/");
     expect(settings.logo).toMatch(/^data:image\/png;base64,/);
     expect(settings.taxNo).toBe("1234567890");
+  });
+});
+
+describe("loadProfileSettings", () => {
+  it("kayıt yoksa Tunahan Yılmaztürk / Yönetici varsayılanlarını döner", () => {
+    const settings = loadProfileSettings();
+    expect(settings.displayName).toBe("Tunahan Yılmaztürk");
+    expect(settings.title).toBe("Yönetici");
+  });
+
+  it("eski demo varsayılanlarını yeni demo kimliğine taşır", () => {
+    window.localStorage.setItem(
+      PROFILE_STORAGE_KEY,
+      JSON.stringify({
+        ...defaultProfile,
+        displayName: "Demo Kullanıcı",
+        title: "İSG Uzmanı",
+        email: "ornek@firma.com",
+      }),
+    );
+
+    const settings = loadProfileSettings();
+    expect(settings.displayName).toBe("Tunahan Yılmaztürk");
+    expect(settings.title).toBe("Yönetici");
+    expect(settings.email).toBe("ornek@firma.com");
+  });
+
+  it("kullanıcının kendisinin yazdığı ad ve unvanı korur", () => {
+    window.localStorage.setItem(
+      PROFILE_STORAGE_KEY,
+      JSON.stringify({
+        ...defaultProfile,
+        displayName: "Başka İsim",
+        title: "Başka Unvan",
+      }),
+    );
+
+    const settings = loadProfileSettings();
+    expect(settings.displayName).toBe("Başka İsim");
+    expect(settings.title).toBe("Başka Unvan");
   });
 });

@@ -1,4 +1,5 @@
 import cetkaLogoDataUrl from "@/assets/cetka-logo.png?inline";
+import { DEMO_DISPLAY_NAME, DEMO_TITLE } from "@/features/auth/auth.constants";
 import { readStorage, writeStorage } from "@/lib/storage";
 
 export const PROFILE_STORAGE_KEY = "osgbhub-settings-profile";
@@ -124,13 +125,27 @@ export type CompaniesSettings = {
 };
 
 export const defaultProfile: ProfileSettings = {
-  displayName: "Demo Kullanıcı",
+  displayName: DEMO_DISPLAY_NAME,
   email: "demo@osgbhub.com",
   phone: "",
-  title: "İSG Uzmanı",
+  title: DEMO_TITLE,
   branch: "Merkez Şube",
   bio: "",
 };
+
+export function loadProfileSettings(): ProfileSettings {
+  const loaded = loadSettings(PROFILE_STORAGE_KEY, defaultProfile);
+  // Eski demo varsayılanları ("Demo Kullanıcı" / "İSG Uzmanı") kayıtlıysa
+  // yeni demo kimliğine taşı; kullanıcının kendisinin yazdıklarına dokunma.
+  return {
+    ...loaded,
+    displayName:
+      loaded.displayName?.trim() === "Demo Kullanıcı"
+        ? DEMO_DISPLAY_NAME
+        : loaded.displayName,
+    title: loaded.title?.trim() === "İSG Uzmanı" ? DEMO_TITLE : loaded.title,
+  };
+}
 
 export const defaultOrganization: OrganizationSettings = {
   company: "Çetka OSGB",

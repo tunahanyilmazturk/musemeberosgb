@@ -6,6 +6,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import panorama from "@/assets/field-day.webp";
+import { DEMO_DISPLAY_NAME } from "@/features/auth/auth.constants";
 
 export function WelcomeHeader({
   username,
@@ -39,7 +40,7 @@ export function WelcomeHeader({
           })}
         </p>
         <h1 className="truncate font-extrabold tracking-[-0.045em]">
-          {greeting}, {username === "demo" ? "Demo" : username}
+          {greeting}, {username === "demo" ? DEMO_DISPLAY_NAME : username}
         </h1>
         <div className="flex gap-2">
           {onCreateScreening && (
