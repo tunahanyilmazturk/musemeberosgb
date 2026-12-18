@@ -1,3 +1,4 @@
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -135,8 +136,12 @@ export function OffersPage({
   initialSelectionNonce,
   onInitialSelectionConsumed,
   onOpenDetail,
+  initialCompanyId,
+  onCreateConsumed,
   onConvert,
 }: InitialSelectionProps & {
+  initialCompanyId?: number | null;
+  onCreateConsumed?: () => void;
   onConvert?: (offer: Offer) => void;
   onOpenDetail?: DetailNavigationRequest;
 } = {}) {
@@ -165,7 +170,11 @@ export function OffersPage({
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [companyId, setCompanyId] = useState(initialCompanyId);
+  const [createOpen, setCreateOpen] = useState(initialCompanyId != null);
+  useEffect(() => {
+    if (initialCompanyId != null) onCreateConsumed?.();
+  }, [initialCompanyId, onCreateConsumed]);
   const [viewMode, setViewMode] = useResponsiveView("osgbhub-offers-view");
 
   const currency = prefs.currency;
@@ -459,6 +468,7 @@ export function OffersPage({
   if (createOpen) {
     return (
       <OfferCreatePage
+        initialCompanyId={companyId}
         defaultVatRate={Number.parseInt(prefs.vatRate, 10) || 20}
         currency={currency}
         paymentDays={prefs.paymentDays}
@@ -514,22 +524,23 @@ export function OffersPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Teklifler
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            Firmalara sunulan tarama tekliflerini yönetin.
-          </p>
-        </div>
+      <OperationHeader
+        title="Teklifler"
+        records={offers}
+        filters={statusFilters}
+        value={statusFilter}
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setPage(1);
+        }}
+      >
         <div className="flex gap-2.5">
           <Button
             type="button"
             variant="outline"
             onClick={handleExportOffers}
             aria-label="Teklifleri CSV olarak dışa aktar"
-            className="h-9 rounded-xl"
+            className="h-9 rounded-xl bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white"
           >
             <Download />
             <span className="hidden sm:inline">Dışa Aktar</span>
@@ -538,6 +549,7 @@ export function OffersPage({
             type="button"
             onClick={() => {
               setEditingOffer(null);
+              setCompanyId(null);
               setCreateOpen(true);
             }}
             className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500"
@@ -546,7 +558,7 @@ export function OffersPage({
             Yeni Teklif
           </Button>
         </div>
-      </div>
+      </OperationHeader>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <button
@@ -587,21 +599,7 @@ export function OffersPage({
             </option>
           ))}
         </select>
-        <select
-          aria-label="Durum"
-          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value as StatusFilter);
-            setPage(1);
-          }}
-        >
-          {statusFilters.map((filter) => (
-            <option key={filter.id} value={filter.id}>
-              {filter.id === "all" ? "Tüm durumlar" : filter.label}
-            </option>
-          ))}
-        </select>
+
         <p className="ml-auto hidden shrink-0 text-xs sm:block text-neutral-500 dark:text-neutral-400">
           {filtered.length} teklif listeleniyor
         </p>

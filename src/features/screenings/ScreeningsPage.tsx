@@ -1,3 +1,4 @@
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import type { Offer } from "@/features/offers/data/offers-data";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -591,22 +592,23 @@ export function ScreeningsPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Taramalar
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            Mobil sağlık taramalarınızı planlayın ve takip edin.
-          </p>
-        </div>
+      <OperationHeader
+        title="Taramalar"
+        records={screenings}
+        filters={statusFilters}
+        value={statusFilter}
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setPage(1);
+        }}
+      >
         <div className="flex gap-2.5">
           <Button
             type="button"
             variant="outline"
             onClick={handleExportScreenings}
             aria-label="Taramaları CSV olarak dışa aktar"
-            className="h-9 rounded-xl"
+            className="h-9 rounded-xl bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white"
           >
             <Download />
             <span className="hidden sm:inline">Dışa Aktar</span>
@@ -625,7 +627,7 @@ export function ScreeningsPage({
             Yeni Tarama
           </Button>
         </div>
-      </div>
+      </OperationHeader>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <button
@@ -666,21 +668,7 @@ export function ScreeningsPage({
             </option>
           ))}
         </select>
-        <select
-          aria-label="Durum"
-          className="h-9 max-w-[48%] rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-neutral-900"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value as StatusFilter);
-            setPage(1);
-          }}
-        >
-          {statusFilters.map((filter) => (
-            <option key={filter.id} value={filter.id}>
-              {filter.id === "all" ? "Tüm durumlar" : filter.label}
-            </option>
-          ))}
-        </select>
+
         <p className="ml-auto hidden shrink-0 text-xs sm:block text-neutral-500 dark:text-neutral-400">
           {filtered.length} tarama listeleniyor
         </p>

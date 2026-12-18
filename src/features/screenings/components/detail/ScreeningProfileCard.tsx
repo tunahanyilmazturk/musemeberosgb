@@ -1,15 +1,8 @@
+import { useScreeningMoney } from "@/features/screenings/useScreeningMoney";
+import photo from "@/assets/mobile-clinic.webp";
 import { useMemo } from "react";
 
-import {
-  ArrowLeft,
-  CalendarDays,
-  Check,
-  Download,
-  Eye,
-  Mail,
-  Pencil,
-  TrendingUp,
-} from "lucide-react";
+import { CalendarDays, Check, Mail, Pencil, TrendingUp } from "lucide-react";
 
 import { InfoItem } from "@/components/detail/detail-bits";
 import { Button } from "@/components/ui/button";
@@ -22,34 +15,27 @@ import {
   type Screening,
   type ScreeningCostSummary,
 } from "@/features/screenings/data/screenings-data";
-import { formatMoney } from "@/lib/format";
+
 import { cn } from "@/lib/utils";
 
 export function ScreeningProfileCard({
   screening,
   cost,
   onOpenCompany,
-  onBack,
   onEdit,
   onComplete,
   onDelete,
-  onOpenPdf,
-  onDownloadPdf,
-  pdfBusy,
   confirmDelete,
 }: {
   screening: Screening;
   cost: ScreeningCostSummary;
   onOpenCompany?: () => void;
-  onBack: () => void;
   onEdit: (screening: Screening) => void;
   onComplete: (screening: Screening) => void;
   onDelete: () => void;
-  onOpenPdf: () => void;
-  onDownloadPdf: () => void;
-  pdfBusy: boolean;
   confirmDelete: boolean;
 }) {
+  const formatMoney = useScreeningMoney();
   const meta = screeningStatusMeta[screening.status];
   const schedule = screeningScheduleLabel(screening);
   const company = useMemo(
@@ -72,17 +58,15 @@ export function ScreeningProfileCard({
       )}
       aria-label="Tarama profili"
     >
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onBack}
-        className="mb-3 h-9 w-full rounded-xl"
-      >
-        <ArrowLeft />
-        Taramalara Dön
-      </Button>
+      <div
+        className="-mx-4 -mt-4 mb-[-30px] h-20 bg-cover bg-center"
+        style={{
+          backgroundImage:
+            "linear-gradient(100deg,#050910aa,#2563eb33),url(" + photo + ")",
+        }}
+      />
 
-      <div className="flex flex-col items-center text-center">
+      <div className="relative flex flex-col items-center text-center">
         <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
           <CalendarDays className="size-8" />
         </span>
@@ -184,27 +168,6 @@ export function ScreeningProfileCard({
       </div>
 
       <div className="mt-3 flex flex-col gap-2">
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            onClick={onOpenPdf}
-            disabled={pdfBusy}
-            className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-2 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
-          >
-            <Eye />
-            {pdfBusy ? "Hazırlanıyor" : "PDF Gör"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onDownloadPdf}
-            disabled={pdfBusy}
-            className="h-9 rounded-xl px-2 disabled:opacity-50"
-          >
-            <Download />
-            {pdfBusy ? "Hazırlanıyor" : "PDF İndir"}
-          </Button>
-        </div>
         {canComplete ? (
           <Button
             type="button"

@@ -138,7 +138,7 @@ export function ScreeningStepCompany({
       </div>
 
       {selectedCompany ? (
-        <div className="mt-3 rounded-2xl border border-neutral-200 p-3 dark:border-white/10 [@media(max-height:1000px)]:hidden">
+        <div className="mt-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-white p-4 dark:border-white/10 dark:from-blue-500/10 dark:to-neutral-900">
           <div className="flex items-center gap-3">
             <CompanyLogo
               name={selectedCompany.name}

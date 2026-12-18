@@ -116,6 +116,17 @@ export function OffersSettings() {
           </SettingsField>
         </div>
 
+        <label className="mt-4 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="accent-blue-600"
+            checked={form.pdfNotes === "yes"}
+            onChange={(e) =>
+              update("pdfNotes", e.target.checked ? "yes" : "no")
+            }
+          />{" "}
+          Teklif ve tarama PDF’lerine kayıt notlarını ekle
+        </label>
         <div className="mt-6 flex justify-end">
           <Button
             type="submit"

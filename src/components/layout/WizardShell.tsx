@@ -1,3 +1,4 @@
+import { useState, useLayoutEffect, useRef } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +17,7 @@ export type WizardStep = {
   description: string;
   icon: LucideIcon;
   valid?: boolean;
+  hint?: string;
 };
 
 export function WizardShell({
@@ -49,21 +51,32 @@ export function WizardShell({
   nextIcon?: LucideIcon;
   children: React.ReactNode;
 }) {
+  const wizardRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const main = wizardRef.current?.closest("main");
+    if (main) main.scrollTop = 0;
+  }, [currentStep]);
   const isFirstStep = currentStep === 0;
-  const validCount = steps.filter(
-    (step, index) => step.valid ?? index < currentStep,
-  ).length;
-  const progressPercent =
-    steps.length > 0 ? Math.round((validCount / steps.length) * 100) : 0;
-
+  const [visited, setVisited] = useState<number[]>([currentStep]);
+  if (!visited.includes(currentStep)) setVisited([...visited, currentStep]);
+  const completed = (i: number) =>
+    visited.includes(i) && i !== currentStep && steps[i].valid !== false;
+  const validCount = steps.filter((_, i) => completed(i)).length;
+  const progressPercent = (100 * validCount) / steps.length;
+  const missing = steps.findIndex((step) => step.valid === false);
+  const target = currentStep === steps.length - 1 ? missing : currentStep;
   return (
-    <div className="animate-in fade-in slide-in-from-right-3 flex flex-col gap-4 duration-500 lg:min-h-0 lg:flex-1">
+    <div
+      ref={wizardRef}
+      className="animate-in fade-in slide-in-from-right-3 flex flex-col gap-3 duration-300 lg:min-h-0 lg:flex-1"
+    >
       {/* Başlık */}
       <div className="flex shrink-0 flex-wrap items-center gap-4">
         <Button
           type="button"
           variant="outline"
           onClick={onBack}
+          aria-label={backLabel}
           className="h-9 rounded-xl"
         >
           <ArrowLeft />
@@ -81,7 +94,7 @@ export function WizardShell({
       <div
         className={cn(
           cardClass,
-          "flex min-h-0 flex-1 flex-col overflow-hidden p-0 lg:grid lg:grid-cols-[224px_minmax(0,1fr)]",
+          "flex min-h-0 flex-1 flex-col overflow-hidden p-0 lg:grid lg:grid-cols-[232px_minmax(0,1fr)]",
         )}
       >
         {/* Sol: dar adım çubuğu */}
@@ -106,12 +119,24 @@ export function WizardShell({
             </div>
           </div>
 
+          <select
+            aria-label="Oluşturma adımı"
+            className="w-full rounded-xl border border-neutral-200 bg-white p-2 text-sm font-bold lg:hidden dark:border-white/10 dark:bg-neutral-900"
+            value={currentStep}
+            onChange={(e) => onSelectStep(Number(e.target.value))}
+          >
+            {steps.map((item, index) => (
+              <option key={item.id} value={index}>
+                {index + 1} / {steps.length} · {item.label}
+              </option>
+            ))}
+          </select>
           <nav
             aria-label="Adımlar"
-            className="flex gap-1.5 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible"
+            className="hidden lg:flex lg:flex-col lg:gap-1 lg:overflow-visible"
           >
             {steps.map((step, index) => {
-              const isCompleted = step.valid ?? index < currentStep;
+              const isCompleted = completed(index);
               const isActive = index === currentStep;
               const StepIcon = step.icon;
               return (
@@ -122,9 +147,9 @@ export function WizardShell({
                   aria-current={isActive ? "step" : undefined}
                   aria-label={`Adım ${index + 1}: ${step.label}${isCompleted ? " (tamamlandı)" : ""}`}
                   className={cn(
-                    "group relative flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 lg:w-full dark:focus-visible:ring-blue-300/60",
+                    "group relative flex shrink-0 items-center gap-3 rounded-xl px-3 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 lg:w-full dark:focus-visible:ring-blue-300/60",
                     isActive
-                      ? "bg-blue-600/10 ring-1 ring-blue-600/20 dark:bg-blue-400/10 dark:ring-blue-400/20"
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/15"
                       : "hover:bg-neutral-100 dark:hover:bg-white/5",
                   )}
                 >
@@ -133,7 +158,7 @@ export function WizardShell({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "absolute left-[29px] top-[46px] hidden h-[calc(100%-36px)] w-px lg:block",
+                        "absolute left-[29px] top-[42px] hidden h-[calc(100%-36px)] w-px lg:block",
                         isCompleted
                           ? "bg-blue-600 dark:bg-blue-400"
                           : "bg-neutral-200 dark:bg-white/10",
@@ -145,8 +170,7 @@ export function WizardShell({
                       "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition",
                       isCompleted &&
                         "bg-blue-600 text-white shadow-lg shadow-blue-600/25 dark:bg-blue-500",
-                      isActive &&
-                        "bg-blue-600 text-white shadow-lg shadow-blue-600/25 ring-4 ring-blue-600/15 dark:bg-blue-500 dark:ring-blue-400/15",
+                      isActive && "bg-white/15 text-white",
                       !isCompleted &&
                         !isActive &&
                         "border border-neutral-300 bg-white text-neutral-400 transition group-hover:border-blue-600/40 group-hover:text-blue-600 dark:border-white/15 dark:bg-white/5 dark:text-neutral-400 dark:group-hover:text-blue-300",
@@ -163,33 +187,31 @@ export function WizardShell({
                       className={cn(
                         "block truncate text-[13px] font-semibold",
                         isActive
-                          ? "text-blue-700 dark:text-blue-300"
+                          ? "text-white"
                           : "text-neutral-700 dark:text-neutral-200",
                       )}
                     >
                       {step.label}
                     </span>
-                    <span className="hidden truncate text-[11px] text-neutral-500 dark:text-neutral-400 lg:block">
+                    <span className="hidden truncate text-[11px] text-neutral-500 dark:text-neutral-400 lg:block group-aria-[current=step]:text-blue-100">
                       {step.description}
                     </span>
                   </span>
                   {isActive ? (
-                    <ChevronRight className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
+                    <ChevronRight className="size-4 shrink-0 text-white" />
                   ) : null}
                 </button>
               );
             })}
           </nav>
-
-          <p className="mt-3 hidden border-t border-neutral-200 pt-3 text-[11px] leading-5 text-neutral-500 dark:border-white/10 dark:text-neutral-400 lg:block">
-            Adım {currentStep + 1} / {steps.length} — tüm adımlara tıklayarak
-            özgürce gezinebilirsiniz.
-          </p>
         </aside>
 
         {/* Sağ: içerik + alt gezinme */}
         <div className="flex min-w-0 flex-col lg:min-h-0">
-          <div className="p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <div
+            key={currentStep}
+            className="animate-in fade-in p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+          >
             {children}
           </div>
 
@@ -198,16 +220,26 @@ export function WizardShell({
               type="button"
               variant="outline"
               onClick={onCancel}
-              className="h-10 rounded-xl px-4"
+              className="h-10 rounded-xl px-2 sm:px-4"
             >
               Vazgeç
             </Button>
+            {nextDisabled && target >= 0 && (
+              <button
+                type="button"
+                className="order-first w-full text-left text-xs font-semibold text-amber-700 sm:order-none sm:w-auto sm:flex-1 dark:text-amber-300"
+                onClick={() => onSelectStep(target)}
+              >
+                {steps[target].label} ·{" "}
+                {steps[target].hint ?? "Eksik alanları kontrol edin"}
+              </button>
+            )}
             {isFirstStep ? null : (
               <Button
                 type="button"
                 variant="outline"
                 onClick={onPrevious}
-                className="h-10 rounded-xl px-4"
+                className="h-10 rounded-xl px-2 sm:px-4"
               >
                 <ArrowLeft />
                 Geri
@@ -217,7 +249,7 @@ export function WizardShell({
               type="button"
               onClick={onNext}
               disabled={nextDisabled}
-              className="ml-auto h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
+              className="ml-auto h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
             >
               {nextLabel}
               <NextIcon className="size-4" />

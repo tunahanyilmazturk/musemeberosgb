@@ -1135,3 +1135,12 @@ export function renderScreeningCoverTemplate(
     body,
   );
 }
+
+export function isAssignedTo(
+  screening: Pick<Screening, "assignedTeam" | "teamMembers">,
+  name: string,
+) {
+  return (
+    screening.assignedTeam === name || !!screening.teamMembers?.includes(name)
+  );
+}

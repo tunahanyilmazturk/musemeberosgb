@@ -8,6 +8,7 @@ import {
   SettingsField,
   SettingsRow,
   ToggleSwitch,
+  settingsSelectClass,
   settingsInputClass,
 } from "@/features/settings/components/SettingsControls";
 import {
@@ -78,6 +79,22 @@ export function ScreeningsSettings() {
           </SettingsField>
         </div>
 
+        <div className="mt-4">
+          <SettingsField
+            label="İstatistiklerde başlangıç dönemi"
+            htmlFor="stats-range"
+          >
+            <select
+              className={settingsSelectClass}
+              id="stats-range"
+              value={form.statsRange ?? "6A"}
+              onChange={(e) => update("statsRange", e.target.value)}
+            >
+              <option value="6A">Son 6 ay</option>
+              <option value="12A">Son 12 ay</option>
+            </select>
+          </SettingsField>
+        </div>
         <div className="mt-5">
           <SettingsRow
             title="Otomatik ekip atama"

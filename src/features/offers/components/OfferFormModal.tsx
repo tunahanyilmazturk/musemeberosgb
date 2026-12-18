@@ -246,6 +246,8 @@ export function OfferFormModal({
           <Field label="Geçerlilik tarihi" htmlFor="offer-valid-until">
             <Input
               id="offer-valid-until"
+              required
+              min={values.offerDate}
               type="date"
               value={values.validUntil}
               onChange={(event) => update("validUntil", event.target.value)}

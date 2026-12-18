@@ -1,3 +1,7 @@
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
+import { isAssignedTo } from "@/features/screenings/data/screenings-data";
+import photo from "@/assets/field-day.webp";
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Plus, Search, Users } from "lucide-react";
@@ -31,8 +35,6 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
-import { readStorage, writeStorage } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | TeamMemberStatus;
 
@@ -69,9 +71,7 @@ export function TeamPage({
   }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    readStorage("osgbhub-team-view") === "grid" ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-team-view");
 
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
@@ -82,7 +82,7 @@ export function TeamPage({
       if (!query) {
         return true;
       }
-      return `${member.name} ${member.role} ${member.branch}`
+      return `${member.name} ${member.role} ${member.branch} ${member.email} ${member.phone}`
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
@@ -96,7 +96,7 @@ export function TeamPage({
       key: "assigned",
       label: "Atanmış Tarama",
       value: (member) =>
-        screenings.filter((screening) => screening.assignedTeam === member.name)
+        screenings.filter((screening) => isAssignedTo(screening, member.name))
           .length,
     },
     {
@@ -147,15 +147,14 @@ export function TeamPage({
   } = useSelection(pagedMembers);
 
   function assignedFor(member: TeamMember) {
-    return screenings.filter(
-      (screening) => screening.assignedTeam === member.name,
+    return screenings.filter((screening) =>
+      isAssignedTo(screening, member.name),
     );
   }
 
   function changeViewMode(next: ViewMode) {
     setViewMode(next);
     setPage(1);
-    writeStorage("osgbhub-team-view", next);
   }
 
   function bulkSetStatus(status: TeamMemberStatus) {
@@ -271,13 +270,17 @@ export function TeamPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Ekip</h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            Tarama ekiplerinizi ve görevli durumlarını yönetin.
-          </p>
-        </div>
+      <OperationHeader
+        title="Ekip"
+        photo={photo}
+        records={members}
+        filters={statusFilters}
+        value={statusFilter}
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setPage(1);
+        }}
+      >
         <Button
           type="button"
           onClick={() => {
@@ -289,7 +292,7 @@ export function TeamPage({
           <Plus />
           Yeni Üye
         </Button>
-      </div>
+      </OperationHeader>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         <button
@@ -303,7 +306,7 @@ export function TeamPage({
           {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
         </button>
 
-        <div className="relative w-full max-w-sm flex-1">
+        <div className="relative min-w-40 max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <Input
             type="search"
@@ -316,28 +319,6 @@ export function TeamPage({
             aria-label="Ekip üyesi ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
-        </div>
-
-        <div className="flex gap-1.5 overflow-x-auto">
-          {statusFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(filter.id);
-                setPage(1);
-              }}
-              aria-pressed={statusFilter === filter.id}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                statusFilter === filter.id
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
         </div>
 
         <p className="ml-auto shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">

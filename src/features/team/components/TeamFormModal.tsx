@@ -1,3 +1,4 @@
+import photo from "@/assets/field-day.webp";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -139,17 +140,20 @@ export function TeamFormModal({
 
   return (
     <ModalShell
+      image={photo}
+      wide
+      className="max-w-2xl"
       title={isEditing ? "Ekip Üyesini Düzenle" : "Yeni Ekip Üyesi"}
-      description="Ekip üyesinin bilgilerini doldurun."
+      description="Görev, şube ve isteğe bağlı giriş bilgilerini belirleyin."
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={handleSubmit}>
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label="Ad Soyad"
             htmlFor="member-name"
             error={nameError ?? undefined}
-            className="sm:col-span-2"
+            className="min-w-0"
           >
             <Input
               id="member-name"
@@ -211,11 +215,7 @@ export function TeamFormModal({
             />
           </Field>
 
-          <Field
-            label="E-posta"
-            htmlFor="member-email"
-            className="sm:col-span-2"
-          >
+          <Field label="E-posta" htmlFor="member-email" className="min-w-0">
             <Input
               id="member-email"
               type="email"
@@ -273,7 +273,7 @@ export function TeamFormModal({
           </p>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2.5">
+        <div className="mt-5 flex justify-end border-t border-neutral-200 pt-4 dark:border-white/10 gap-2.5">
           <Button
             type="button"
             variant="outline"

@@ -63,13 +63,12 @@ export function OfferStepPackage({
   onAdjustQty: (name: string, delta: number) => void;
 }) {
   return (
-    <div>
+    <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[15px] font-semibold">Paket Seçimi</h2>
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            Soldan ekleyin, sağda her testin miktarını ve fiyatını düzenleyin;
-            birim fiyat otomatik hesaplanır.
+            Testleri tek tek veya paket hâlinde ekleyin.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -111,14 +110,15 @@ export function OfferStepPackage({
       </div>
 
       <TestPackagePicker
+        currency={currency}
         packages={testPackages}
         onApplyPackage={onApplyTestPackage}
       />
 
-      <div className="mt-4 grid gap-4 lg:h-[calc(100%-1rem)] lg:grid-cols-2">
+      <div className="mt-4 grid min-h-56 flex-1 gap-3 lg:grid-cols-2">
         <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10">
-          <div className="flex items-center gap-2 border-b border-neutral-200 p-3 dark:border-white/10">
-            <div className="relative min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 p-2 dark:border-white/10">
+            <div className="relative min-w-28 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
               <Input
                 type="search"
@@ -126,14 +126,14 @@ export function OfferStepPackage({
                 onChange={(event) => onTestSearchChange(event.target.value)}
                 placeholder="Test ara..."
                 aria-label="Test ara"
-                className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
+                className="h-9 rounded-xl border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
               />
             </div>
             <select
               aria-label="Test kategori filtresi"
               value={testCategory}
               onChange={(event) => onTestCategoryChange(event.target.value)}
-              className="h-9 w-32 shrink-0 rounded-full border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 sm:w-36 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
+              className="h-9 min-w-24 flex-1 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-700 shadow-sm focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25  dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-none dark:focus-visible:border-blue-400"
             >
               <option value="all">Tüm kategoriler</option>
               {loadTestCategories().map((category) => (
@@ -144,12 +144,13 @@ export function OfferStepPackage({
             </select>
             <button
               type="button"
+              title="Filtredeki tüm testleri ekle"
               onClick={onAddAllFilteredTests}
               disabled={filteredTests.length === 0}
               className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-blue-600/40 bg-blue-600/5 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 disabled:cursor-not-allowed disabled:opacity-40 dark:border-blue-400/40 dark:bg-blue-400/10 dark:text-blue-300 dark:hover:bg-blue-500 dark:hover:text-white dark:focus-visible:ring-blue-300/60"
             >
               <Plus className="size-3.5" />
-              Tümünü Ekle ({filteredTests.length})
+              Tümü ({filteredTests.length})
             </button>
           </div>
 
@@ -236,8 +237,8 @@ export function OfferStepPackage({
           ) : (
             <div className="flex flex-1 items-center justify-center px-4 py-10">
               <p className="max-w-56 text-center text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Henüz test seçilmedi. Soldaki listeden test seçerseniz burada
-                miktar ve fiyat düzenleyebilirsiniz.
+                Eklediğiniz testlerin adet ve fiyatlarını burada
+                düzenleyebilirsiniz.
               </p>
             </div>
           )}

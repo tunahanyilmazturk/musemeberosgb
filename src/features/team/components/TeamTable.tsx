@@ -1,3 +1,4 @@
+import { isAssignedTo } from "@/features/screenings/data/screenings-data";
 import { Eye, Pencil } from "lucide-react";
 
 import {
@@ -78,8 +79,8 @@ export function TeamTable({
         <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
           {members.map((member, index) => {
             const meta = teamStatusMeta[member.status];
-            const assignedCount = screenings.filter(
-              (screening) => screening.assignedTeam === member.name,
+            const assignedCount = screenings.filter((screening) =>
+              isAssignedTo(screening, member.name),
             ).length;
             return (
               <tr

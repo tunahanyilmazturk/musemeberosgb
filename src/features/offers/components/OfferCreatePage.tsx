@@ -1,3 +1,4 @@
+import { isValidTestItem } from "@/features/tests/data/test-item-validation";
 import { useCallback, useState } from "react";
 
 import {
@@ -94,12 +95,14 @@ const steps: WizardStep[] = [
 ];
 
 export function OfferCreatePage({
+  initialCompanyId,
   defaultVatRate,
   currency,
   paymentDays,
   onBack,
   onSave,
 }: {
+  initialCompanyId?: number | null;
   defaultVatRate: number;
   currency: string;
   paymentDays: string;
@@ -107,6 +110,9 @@ export function OfferCreatePage({
   onSave: (values: OfferFormValues) => void;
 }) {
   const [companies] = useState(loadCompanies);
+  const firstCompany =
+    companies.find((company) => company.id === initialCompanyId) ??
+    companies.at(0);
   const [allTests] = useState(loadTests);
   const [testPackages] = useState(loadTestPackages);
 
@@ -120,16 +126,16 @@ export function OfferCreatePage({
     const initialTemplates = loadCoverTemplates();
     return {
       title: buildAutoOfferTitle(
-        companies[0]?.name ?? "",
+        firstCompany?.name ?? "",
         "ise-giris",
         todayIso(),
       ),
       offerType: "ise-giris",
       offerDate: todayIso(),
       coverLetter: renderCoverTemplate(initialTemplates[0]?.body ?? "", {
-        companyName: companies[0]?.name ?? "",
+        companyName: firstCompany?.name ?? "",
         offerType: "ise-giris",
-        employeeCount: companies[0]?.employeeCount ?? 0,
+        employeeCount: firstCompany?.employeeCount ?? 0,
         packageName: "Genel Sağlık Taraması",
         tests: [],
         offerDate: todayIso(),
@@ -137,9 +143,9 @@ export function OfferCreatePage({
         paymentDays,
       }),
       conditions: buildOfferConditions({
-        companyName: companies[0]?.name ?? "",
+        companyName: firstCompany?.name ?? "",
         offerType: "ise-giris",
-        employeeCount: companies[0]?.employeeCount ?? 0,
+        employeeCount: firstCompany?.employeeCount ?? 0,
         packageName: "Genel Sağlık Taraması",
         tests: [],
         offerDate: todayIso(),
@@ -151,9 +157,9 @@ export function OfferCreatePage({
         grandTotal: 0,
         currency,
       }),
-      companyName: companies[0]?.name ?? "",
+      companyName: firstCompany?.name ?? "",
       packageName: "Genel Sağlık Taraması",
-      employeeCount: companies[0] ? String(companies[0].employeeCount) : "",
+      employeeCount: firstCompany ? String(firstCompany.employeeCount) : "",
       unitPrice: "",
       vatRate: defaultVatRate,
       discountRate: 0,
@@ -194,7 +200,7 @@ export function OfferCreatePage({
     { name: string; qty: string; price: string }[]
   >([]);
   const [bulkQty, setBulkQty] = useState(() =>
-    companies[0] ? String(companies[0].employeeCount) : "",
+    firstCompany ? String(firstCompany.employeeCount) : "",
   );
   const [titleEdited, setTitleEdited] = useState(false);
   const [coverTemplates, setCoverTemplates] = useState(loadCoverTemplates);
@@ -544,14 +550,13 @@ export function OfferCreatePage({
     setValues((current) => ({
       ...current,
       tests: nextNames,
-      unitPrice:
-        nextNames.length > 0 ? String(nextUnitPrice) : current.unitPrice,
+      unitPrice: nextNames.length > 0 ? String(nextUnitPrice) : "",
       packageName:
         nextNames.length === 1
           ? nextNames[0]
           : nextNames.length > 1
             ? `${nextNames[0]} + ${nextNames.length - 1} test daha`
-            : current.packageName,
+            : "Genel Sağlık Taraması",
     }));
   }
 
@@ -658,15 +663,24 @@ export function OfferCreatePage({
 
   function clearTests() {
     setSelectedItems([]);
-    setValues((current) => ({ ...current, tests: [] }));
+    syncSelection([]);
   }
 
+  const itemsValid = selectedItems.every(isValidTestItem);
+  const hints = [
+    values.validUntil < (values.offerDate ?? "")
+      ? "Geçerlilik tarihi teklif tarihinden önce olamaz"
+      : "Firma, kişi sayısı, başlık ve tarihleri kontrol edin",
+    "Paket adını, adet ve fiyatları kontrol edin",
+    "Kişi başı fiyatı kontrol edin",
+  ];
   const stepValid = [
-    employeeNumber > 0 &&
+    values.companyName.trim() !== "" &&
+      employeeNumber > 0 &&
       (values.title ?? "").trim() !== "" &&
       (values.offerDate ?? "") !== "" &&
-      values.validUntil !== "",
-    values.packageName.trim() !== "",
+      values.validUntil >= (values.offerDate ?? ""),
+    values.packageName.trim() !== "" && itemsValid,
     unitPriceNumber > 0,
     true,
     true,
@@ -695,10 +709,11 @@ export function OfferCreatePage({
     <>
       <WizardShell
         title="Yeni Teklif Oluştur"
-        description={`${employeeNumber} kişi · ${selectedItems.length} test · KDV dahil ${formatMoney(totals.grandTotal, currency)}`}
+        description={`${values.companyName} · ${employeeNumber} kişi · ${selectedItems.length} test · KDV dahil ${formatMoney(totals.grandTotal, currency)}`}
         backLabel="Tekliflere Dön"
         steps={steps.map((step, index) => ({
           ...step,
+          hint: hints[index],
           valid: stepValid[index] ?? false,
         }))}
         currentStep={currentStep}
@@ -838,6 +853,7 @@ export function OfferCreatePage({
             enabledConditions={enabledConditions}
             coverText={coverText}
             summaryChecks={summaryChecks}
+            onJumpToStep={setCurrentStep}
           />
         ) : null}
       </WizardShell>

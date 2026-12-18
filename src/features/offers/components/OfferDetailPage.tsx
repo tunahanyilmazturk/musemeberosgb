@@ -1,15 +1,14 @@
+import { DocumentToolbar } from "@/components/layout/OperationHeader";
+import photo from "@/assets/site-planning.webp";
 import { useState } from "react";
 
 import {
-  ArrowLeft,
   Calculator,
   CalendarDays,
   Check,
   ChevronRight,
   ClipboardList,
   Copy,
-  Download,
-  Eye,
   FileText,
   FlaskConical,
   Mail,
@@ -36,6 +35,7 @@ import { cardClass } from "@/features/dashboard/dashboard.styles";
 import {
   enabledOfferConditions,
   offerStatusMeta,
+  offerPricingNote,
   offerTotals,
   offerTypeLabels,
   type Offer,
@@ -266,7 +266,15 @@ export function OfferDetailPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-right-3 flex flex-col duration-500 lg:min-h-0 lg:flex-1">
-      <div className="grid flex-1 gap-3 overflow-y-auto lg:min-h-0 lg:overflow-y-visible lg:grid-cols-[300px_minmax(0,1fr)]">
+      <DocumentToolbar
+        label="Tekliflere Dön"
+        code={offer.code}
+        onBack={onBack}
+        busy={pdfBusy}
+        preview={handleOpenPdf}
+        download={handleDownloadPdf}
+      />
+      <div className="grid grid-cols-1 flex-1 gap-3 overflow-y-auto lg:min-h-0 lg:overflow-y-visible lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Sol: Profil kartı */}
         <aside
           className={cn(
@@ -275,16 +283,16 @@ export function OfferDetailPage({
           )}
           aria-label="Teklif profili"
         >
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onBack}
-            className="mb-3 h-9 w-full rounded-xl"
-          >
-            <ArrowLeft />
-            Tekliflere Dön
-          </Button>
-          <div className="flex flex-col items-center text-center">
+          <div
+            className="-mx-4 -mt-4 mb-[-30px] h-20 bg-cover bg-center"
+            style={{
+              backgroundImage:
+                "linear-gradient(100deg,#050910aa,#2563eb33),url(" +
+                photo +
+                ")",
+            }}
+          />
+          <div className="relative flex flex-col items-center text-center">
             {onOpenCompany && company ? (
               <button
                 type="button"
@@ -439,27 +447,6 @@ export function OfferDetailPage({
             ))}
           {/* Aksiyonlar */}
           <div className="mt-3 flex flex-col gap-2">
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                onClick={handleOpenPdf}
-                disabled={pdfBusy}
-                className="h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-2 shadow-lg shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50"
-              >
-                <Eye />
-                {pdfBusy ? "Hazırlanıyor" : "PDF Gör"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleDownloadPdf}
-                disabled={pdfBusy}
-                className="h-9 rounded-xl px-2 disabled:opacity-50"
-              >
-                <Download />
-                {pdfBusy ? "Hazırlanıyor" : "PDF İndir"}
-              </Button>
-            </div>
             <Button
               type="button"
               variant="outline"
@@ -529,11 +516,11 @@ export function OfferDetailPage({
         </aside>
 
         {/* Sağ: Sekmeli içerik */}
-        <div className="flex min-h-0 flex-col gap-3">
+        <div className="flex min-w-0 min-h-0 flex-col gap-3">
           <div
             role="tablist"
             aria-label="Teklif detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto"
+            className="flex shrink-0 gap-1 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1 dark:border-white/10 dark:bg-neutral-900"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;
@@ -545,10 +532,10 @@ export function OfferDetailPage({
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                    "flex h-9 flex-auto shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                     isActive
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                      : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
+                      : "text-neutral-600 hover:bg-blue-50 hover:text-blue-700 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-blue-300",
                   )}
                 >
                   <tab.icon className="size-4" />
@@ -945,10 +932,14 @@ export function OfferDetailPage({
                           {row.qty.toLocaleString("tr-TR")}
                         </td>
                         <td className="px-3.5 py-2.5 text-right tabular-nums text-neutral-600 dark:text-neutral-300">
-                          {formatMoney(row.price, currency)}
+                          {row.price === null
+                            ? "—"
+                            : formatMoney(row.price, currency)}
                         </td>
                         <td className="px-3.5 py-2.5 text-right font-semibold tabular-nums">
-                          {formatMoney(row.total, currency)}
+                          {row.total === null
+                            ? "—"
+                            : formatMoney(row.total, currency)}
                         </td>
                       </tr>
                     ))}
@@ -962,10 +953,9 @@ export function OfferDetailPage({
                     Açıklamalar
                   </p>
                   <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-                    Birim fiyatlar kişi başı tutarlardır; tablodaki miktar,
-                    kapsanan {offer.employeeCount.toLocaleString("tr-TR")}{" "}
-                    çalışan sayısıdır. KDV oranı %{offer.vatRate} olarak
-                    uygulanmıştır.
+                    Miktar her test için planlanan uygulama adedidir.{" "}
+                    {offerPricingNote(offer, currency)} KDV oranı %
+                    {offer.vatRate}.
                   </p>
                 </div>
                 <div className="w-full shrink-0 rounded-2xl border border-neutral-200 p-3 dark:border-white/10 sm:w-72">

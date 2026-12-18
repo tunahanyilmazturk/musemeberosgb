@@ -1,3 +1,6 @@
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
+import photo from "@/assets/mobile-clinic.webp";
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Eye, Pencil, Plus, Search, Wrench } from "lucide-react";
@@ -46,7 +49,7 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
-import { readStorage, writeStorage } from "@/lib/storage";
+
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | EquipmentStatus;
@@ -106,17 +109,16 @@ export function EquipmentPage({
     }
   }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [formOpen, setFormOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    readStorage("osgbhub-equipment-view") === "grid" ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-equipment-view");
 
+  const [dueOnly, setDueOnly] = useState(false);
   const reminderDays = Number.parseInt(prefs.calibrationReminderDays, 10) || 30;
 
   const mobileCount = items.filter(
     (item) => item.category === "Mobil Araç",
   ).length;
 
-  const tabItems = items.filter((item) => {
+  const byType = items.filter((item) => {
     if (activeTab === "mobile") {
       return item.category === "Mobil Araç";
     }
@@ -126,6 +128,10 @@ export function EquipmentPage({
     return true;
   });
 
+  const due = byType.filter(
+    (item) => daysUntilCalibration(item) <= reminderDays,
+  );
+  const tabItems = dueOnly ? due : byType;
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("tr-TR");
     return tabItems.filter((item) => {
@@ -135,7 +141,7 @@ export function EquipmentPage({
       if (!query) {
         return true;
       }
-      return `${item.name} ${item.brandModel} ${item.serialNo} ${item.location}`
+      return `${item.name} ${item.category} ${item.brandModel} ${item.serialNo} ${item.location}`
         .toLocaleLowerCase("tr-TR")
         .includes(query);
     });
@@ -180,7 +186,6 @@ export function EquipmentPage({
   function changeViewMode(next: ViewMode) {
     setViewMode(next);
     setPage(1);
-    writeStorage("osgbhub-equipment-view", next);
   }
 
   function bulkSetStatus(status: EquipmentStatus) {
@@ -308,15 +313,17 @@ export function EquipmentPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Ekipmanlar
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            Cihaz envanterinizi ve kalibrasyon durumlarını yönetin.
-          </p>
-        </div>
+      <OperationHeader
+        title="Ekipmanlar"
+        photo={photo}
+        records={tabItems}
+        filters={statusFilters}
+        value={statusFilter}
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setPage(1);
+        }}
+      >
         <Button
           type="button"
           onClick={() => {
@@ -328,10 +335,10 @@ export function EquipmentPage({
           <Plus />
           Yeni Ekipman
         </Button>
-      </div>
+      </OperationHeader>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-        <div className="inline-flex rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5">
+        <div className="inline-flex max-w-full shrink-0 overflow-x-auto rounded-full border border-neutral-300 bg-white p-1 dark:border-white/10 dark:bg-white/5">
           {(
             [
               ["all", "Tümü", items.length],
@@ -348,7 +355,7 @@ export function EquipmentPage({
               }}
               aria-pressed={activeTab === id}
               className={cn(
-                "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2 sm:px-3.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                 activeTab === id
                   ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
                   : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white",
@@ -368,13 +375,18 @@ export function EquipmentPage({
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-          {activeTab === "mobile"
-            ? "Sahada kullanılan mobil tarama araçları"
-            : activeTab === "other"
-              ? "Cihaz ve laboratuvar ekipmanları"
-              : "Tüm ekipman envanteri"}
-        </p>
+        <button
+          type="button"
+          aria-pressed={dueOnly}
+          onClick={() => {
+            setDueOnly(!dueOnly);
+            setPage(1);
+          }}
+          className="rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold hover:border-blue-500 aria-pressed:bg-blue-600 aria-pressed:text-white dark:border-white/10"
+          title={"Gecikenler ve önümüzdeki " + reminderDays + " gün"}
+        >
+          Kalibrasyon takibi · {due.length}
+        </button>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
@@ -389,7 +401,7 @@ export function EquipmentPage({
           {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
         </button>
 
-        <div className="relative w-full max-w-sm flex-1">
+        <div className="relative min-w-40 max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <Input
             type="search"
@@ -402,28 +414,6 @@ export function EquipmentPage({
             aria-label="Ekipman ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
-        </div>
-
-        <div className="flex gap-1.5 overflow-x-auto">
-          {statusFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(filter.id);
-                setPage(1);
-              }}
-              aria-pressed={statusFilter === filter.id}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                statusFilter === filter.id
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
         </div>
 
         <p className="ml-auto shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -545,9 +535,15 @@ export function EquipmentPage({
                             <span className="whitespace-nowrap text-neutral-600 dark:text-neutral-300">
                               {formatCalibrationDate(item.nextCalibration)}
                             </span>
-                            {isSoon ? (
+                            {daysLeft < 0 ? (
+                              <span className="rounded-full bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-700 dark:text-red-300">
+                                {-daysLeft} gün gecikti
+                              </span>
+                            ) : isSoon ? (
                               <span className="inline-flex shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                Yaklaşıyor
+                                {daysLeft === 0
+                                  ? "Bugün"
+                                  : daysLeft + " gün kaldı"}
                               </span>
                             ) : null}
                             {isSoon || daysLeft < 0 ? (

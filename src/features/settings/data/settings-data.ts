@@ -173,10 +173,12 @@ export type OffersSettings = {
   currency: string;
   vatRate: string;
   paymentDays: string;
+  pdfNotes?: string;
 };
 
 export type ScreeningsSettings = {
   defaultDuration: string;
+  statsRange?: "6A" | "12A";
   dailyCapacity: string;
   autoAssignTeam: boolean;
 };
@@ -192,10 +194,12 @@ export const defaultOffersSettings: OffersSettings = {
   currency: "TRY",
   vatRate: "20",
   paymentDays: "30",
+  pdfNotes: "no",
 };
 
 export const defaultScreeningsSettings: ScreeningsSettings = {
   defaultDuration: "120",
+  statsRange: "6A",
   dailyCapacity: "60",
   autoAssignTeam: false,
 };

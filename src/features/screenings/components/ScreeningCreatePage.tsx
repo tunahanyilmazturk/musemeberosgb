@@ -1,3 +1,4 @@
+import { isValidTestItem } from "@/features/tests/data/test-item-validation";
 import type { Offer } from "@/features/offers/data/offers-data";
 import { useState } from "react";
 
@@ -80,6 +81,12 @@ const steps: WizardStep[] = [
     icon: FlaskConical,
   },
   {
+    id: "planlama",
+    label: "Planlama",
+    description: "Tarih aralığı, saat ve konum",
+    icon: CalendarDays,
+  },
+  {
     id: "ekip",
     label: "Ekip Seçimi",
     description: "Sorumlu ekip atanması",
@@ -90,12 +97,6 @@ const steps: WizardStep[] = [
     label: "Ekipman Seçimi",
     description: "Cihaz ve araç seçimi",
     icon: Wrench,
-  },
-  {
-    id: "planlama",
-    label: "Planlama",
-    description: "Tarih aralığı, saat ve konum",
-    icon: CalendarDays,
   },
   {
     id: "fiyat",
@@ -469,11 +470,6 @@ export function ScreeningCreatePage({
       stepIndex: 1,
     },
     {
-      label: `Ekip (${selectedTeamNames.length})`,
-      ok: selectedTeamNames.length > 0,
-      stepIndex: 2,
-    },
-    {
       label: "Planlama",
       ok:
         values.date !== "" &&
@@ -483,7 +479,12 @@ export function ScreeningCreatePage({
         durationMinutesFromValues(values) > 0 &&
         isScheduleSessionsValid(valuesSessions(values)) &&
         employeeNumber > 0,
-      stepIndex: 4,
+      stepIndex: 2,
+    },
+    {
+      label: `Ekip (${selectedTeamNames.length})`,
+      ok: selectedTeamNames.length > 0,
+      stepIndex: 3,
     },
     {
       label: "Fiyat",
@@ -850,11 +851,18 @@ export function ScreeningCreatePage({
     }
   }
 
+  const itemsValid = selectedItems.every(isValidTestItem);
+  const hints = [
+    "Firma ve başlık seçin",
+    "Test seçin, adet ve fiyatları kontrol edin",
+    "Kişi sayısını ve seans saatlerini kontrol edin",
+    "En az bir kişi atayın",
+    "",
+    "Kişi başı fiyatı kontrol edin",
+  ];
   const stepValid = [
     values.companyName.trim() !== "" && values.title.trim() !== "",
-    selectedItems.length > 0,
-    selectedTeamNames.length > 0,
-    true,
+    selectedItems.length > 0 && itemsValid,
     values.date !== "" &&
       values.time !== "" &&
       (values.endDate ?? "") !== "" &&
@@ -862,6 +870,8 @@ export function ScreeningCreatePage({
       durationMinutesFromValues(values) > 0 &&
       isScheduleSessionsValid(valuesSessions(values)) &&
       employeeNumber > 0,
+    selectedTeamNames.length > 0,
+    true,
     unitPriceNumber > 0,
     true,
     true,
@@ -897,11 +907,12 @@ export function ScreeningCreatePage({
         description={
           sourceOffer
             ? `${sourceOffer.code ?? sourceOffer.packageName} · ${sourceOffer.testItems?.length ? "Teklif bilgileri aktarıldı." : "Kişi başı teklif fiyatı korundu. Eksik kalem fiyatları için katalog tahminlerini ve miktarları kontrol edin."}`
-            : "Tarih, ekip ve testleri seçerek taramayı planlayın."
+            : `${values.companyName} · ${employeeNumber} kişi · ${selectedItems.length} test · KDV dahil ${formatMoney(pricingTotals.grandTotal, currency)}`
         }
         backLabel="Taramalara Dön"
         steps={steps.map((step, index) => ({
           ...step,
+          hint: hints[index],
           valid: stepValid[index] ?? false,
         }))}
         currentStep={currentStep}
@@ -937,6 +948,7 @@ export function ScreeningCreatePage({
 
         {currentStep === 1 ? (
           <ScreeningStepTests
+            currency={currency}
             filteredTests={filteredTests}
             selectedItems={selectedItems}
             categoryOf={categoryOf}
@@ -960,6 +972,15 @@ export function ScreeningCreatePage({
         ) : null}
 
         {currentStep === 2 ? (
+          <ScreeningStepPlanning
+            values={values}
+            employeeNumber={employeeNumber}
+            durationNumber={durationNumber}
+            onFieldChange={handleFieldChange}
+          />
+        ) : null}
+
+        {currentStep === 3 ? (
           <ScreeningStepTeamMembers
             teamMembers={teamMembers}
             selectedTeamNames={selectedTeamNames}
@@ -971,7 +992,7 @@ export function ScreeningCreatePage({
           />
         ) : null}
 
-        {currentStep === 3 ? (
+        {currentStep === 4 ? (
           <ScreeningStepEquipment
             equipment={equipment}
             selectedEquipmentIds={selectedEquipmentIds}
@@ -979,15 +1000,6 @@ export function ScreeningCreatePage({
             onToggleEquipment={toggleEquipment}
             onSelectItems={selectEquipmentItems}
             onClearSelection={clearEquipmentSelection}
-          />
-        ) : null}
-
-        {currentStep === 4 ? (
-          <ScreeningStepPlanning
-            values={values}
-            employeeNumber={employeeNumber}
-            durationNumber={durationNumber}
-            onFieldChange={handleFieldChange}
           />
         ) : null}
 

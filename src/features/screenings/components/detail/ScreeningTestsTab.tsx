@@ -1,3 +1,4 @@
+import { useScreeningMoney } from "@/features/screenings/useScreeningMoney";
 import { FlaskConical, Pencil } from "lucide-react";
 
 import { BreakdownRow } from "@/components/detail/detail-bits";
@@ -8,7 +9,7 @@ import {
   type ScreeningCostSummary,
 } from "@/features/screenings/data/screenings-data";
 import { loadTests } from "@/features/tests/data/tests-data";
-import { formatMoney } from "@/lib/format";
+
 import { cn } from "@/lib/utils";
 
 export function ScreeningTestsTab({
@@ -22,6 +23,7 @@ export function ScreeningTestsTab({
   onEdit?: () => void;
   onOpenTest?: (testId: number) => void;
 }) {
+  const formatMoney = useScreeningMoney();
   const items = screening.testItems ?? [];
   const hasPricedItems = items.length > 0;
   const names = screening.tests ?? items.map((item) => item.name);

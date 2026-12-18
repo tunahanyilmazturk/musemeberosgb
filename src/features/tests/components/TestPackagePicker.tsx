@@ -12,9 +12,11 @@ import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function TestPackagePicker({
+  currency,
   packages,
   onApplyPackage,
 }: {
+  currency?: string;
   packages: TestPackage[];
   onApplyPackage: (pkg: TestPackage) => void;
 }) {
@@ -30,7 +32,7 @@ export function TestPackagePicker({
 
   return (
     <div className="mt-3 flex shrink-0 flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+      <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
         <Package className="size-4 text-blue-700 dark:text-blue-300" />
         Test Paketi
       </span>
@@ -40,13 +42,13 @@ export function TestPackagePicker({
         aria-label="Eklenecek test paketi"
         className={cn(
           settingsSelectClass,
-          "h-9 w-full max-w-64 flex-1 sm:flex-none",
+          "h-9 min-w-0 w-full max-w-64 flex-1 sm:flex-none",
         )}
       >
         {packages.map((pkg) => (
           <option key={pkg.id} value={pkg.id}>
             {pkg.name} ({packageItemCount(pkg)} kalem •{" "}
-            {formatMoney(packageTotalPrice(pkg))})
+            {formatMoney(packageTotalPrice(pkg), currency)})
           </option>
         ))}
       </select>
@@ -61,7 +63,7 @@ export function TestPackagePicker({
       </button>
       {selectedPackage?.description ? (
         <span
-          className="min-w-0 flex-1 truncate text-[11px] text-neutral-400 dark:text-neutral-500"
+          className="hidden sm:block min-w-0 flex-1 truncate text-[11px] text-neutral-400 dark:text-neutral-500"
           title={selectedPackage.description}
         >
           {selectedPackage.description}

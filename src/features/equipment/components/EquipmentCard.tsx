@@ -89,9 +89,13 @@ export function EquipmentCard({
             Sonraki kalibrasyon:{" "}
             {formatCalibrationDate(equipment.nextCalibration)}
           </span>
-          {isSoon ? (
+          {daysLeft < 0 ? (
+            <span className="rounded-full bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-700 dark:text-red-300">
+              {-daysLeft} gün gecikti
+            </span>
+          ) : isSoon ? (
             <span className="inline-flex shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-              Yaklaşıyor
+              {daysLeft === 0 ? "Bugün" : daysLeft + " gün kaldı"}
             </span>
           ) : null}
         </p>

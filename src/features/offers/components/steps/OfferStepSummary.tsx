@@ -34,6 +34,7 @@ export function OfferStepSummary({
   selectedTestNames,
   enabledConditions,
   coverText,
+  onJumpToStep,
   summaryChecks,
 }: {
   values: OfferFormValues;
@@ -48,6 +49,7 @@ export function OfferStepSummary({
   selectedTestNames: string[];
   enabledConditions: OfferCondition[];
   coverText: string;
+  onJumpToStep: (index: number) => void;
   summaryChecks: OfferSummaryCheck[];
 }) {
   return (
@@ -68,8 +70,11 @@ export function OfferStepSummary({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {summaryChecks.map((check) => (
-            <span
+          {summaryChecks.map((check, index) => (
+            <button
+              type="button"
+              title={check.label + " adımını düzenle"}
+              onClick={() => onJumpToStep(index)}
               key={check.label}
               className={cn(
                 "flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium",
@@ -84,7 +89,7 @@ export function OfferStepSummary({
                 <X className="size-3.5" />
               )}
               {check.label}
-            </span>
+            </button>
           ))}
         </div>
       </div>

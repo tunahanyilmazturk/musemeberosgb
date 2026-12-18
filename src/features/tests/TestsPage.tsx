@@ -1,3 +1,6 @@
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
+import photo from "@/assets/audiometry.webp";
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -55,7 +58,7 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
-import { readStorage, writeStorage } from "@/lib/storage";
+
 import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | TestStatus;
@@ -108,9 +111,7 @@ export function TestsPage({
     }
   }, [initialSelectedId, initialSelectionNonce, onInitialSelectionConsumed]);
   const [formOpen, setFormOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    readStorage("osgbhub-tests-view") === "grid" ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-tests-view");
   const [activeTab, setActiveTab] = useState<TestsTab>("testler");
   const [packages, setPackages] = useState<TestPackage[]>(loadTestPackages);
   const [packageFormOpen, setPackageFormOpen] = useState(false);
@@ -178,7 +179,6 @@ export function TestsPage({
   function changeViewMode(next: ViewMode) {
     setViewMode(next);
     setPage(1);
-    writeStorage("osgbhub-tests-view", next);
   }
 
   function bulkSetStatus(status: TestStatus) {
@@ -345,17 +345,22 @@ export function TestsPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Testler
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            {activeTab === "paketler"
-              ? "Test paketlerinizi oluşturun ve yönetin."
-              : "Tarama test katalogunuzu ve ücretlerini yönetin."}
-          </p>
-        </div>
+      <OperationHeader
+        title="Testler"
+        photo={photo}
+        records={tests}
+        filters={statusFilters}
+        value={statusFilter}
+        summary={
+          activeTab === "paketler"
+            ? packages.length + " kayıtlı test paketi"
+            : undefined
+        }
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setPage(1);
+        }}
+      >
         <Button
           type="button"
           onClick={() => {
@@ -371,7 +376,7 @@ export function TestsPage({
           <Plus />
           {activeTab === "paketler" ? "Yeni Paket" : "Yeni Test"}
         </Button>
-      </div>
+      </OperationHeader>
 
       <div
         role="tablist"
@@ -438,7 +443,7 @@ export function TestsPage({
               {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
             </button>
 
-            <div className="relative w-full max-w-sm flex-1">
+            <div className="relative min-w-40 max-w-sm flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
               <Input
                 type="search"
@@ -451,28 +456,6 @@ export function TestsPage({
                 aria-label="Test ara"
                 className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
               />
-            </div>
-
-            <div className="flex gap-1.5 overflow-x-auto">
-              {statusFilters.map((filter) => (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(filter.id);
-                    setPage(1);
-                  }}
-                  aria-pressed={statusFilter === filter.id}
-                  className={cn(
-                    "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                    statusFilter === filter.id
-                      ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                      : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-                  )}
-                >
-                  {filter.label}
-                </button>
-              ))}
             </div>
 
             <select

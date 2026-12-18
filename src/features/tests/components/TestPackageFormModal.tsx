@@ -1,3 +1,4 @@
+import photo from "@/assets/audiometry.webp";
 import { useMemo, useState } from "react";
 
 import { Package, Search } from "lucide-react";
@@ -113,11 +114,22 @@ export function TestPackageFormModal({
       return;
     }
     setNameError(null);
+    if (
+      selectedItems.some(
+        (item) =>
+          !/^\d+$/.test(item.qty) ||
+          Number(item.qty) < 1 ||
+          Number(item.qty) > 9999,
+      )
+    ) {
+      setItemsError("Her test için 1 ile 9999 arasında tam sayı girin.");
+      return;
+    }
     const items = selectedItems
       .map((item) => ({
         testId: item.testId,
         name: item.name,
-        qty: Math.min(9999, Math.max(1, Number.parseInt(item.qty, 10) || 1)),
+        qty: Number(item.qty),
         price: item.price,
       }))
       .filter((item) => item.qty > 0);
@@ -131,8 +143,9 @@ export function TestPackageFormModal({
 
   return (
     <ModalShell
+      image={photo}
       title={initialPackage ? "Test Paketini Düzenle" : "Yeni Test Paketi"}
-      description="Katalogdaki testlerden paketinizi oluşturun; miktarları paket bazında ayarlayın."
+      description="Testleri seçin ve paket içindeki adetlerini belirleyin."
       onClose={onClose}
       wide
       className="max-w-3xl"

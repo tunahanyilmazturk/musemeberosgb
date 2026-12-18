@@ -10,10 +10,13 @@ function subscribe(listener: () => void) {
   query?.addEventListener?.("change", listener);
   return () => query?.removeEventListener?.("change", listener);
 }
-export function useResponsiveView(key: string) {
+export function useResponsiveView(
+  key: string,
+  desktop?: { initial: ViewMode; save: (mode: ViewMode) => void },
+) {
   const mobile = useSyncExternalStore(subscribe, compact);
   const [views, setViews] = useState<Record<string, ViewMode>>(() => ({
-    [key]: readStorage(key) === "grid" ? "grid" : "list",
+    [key]: desktop?.initial ?? (readStorage(key) === "grid" ? "grid" : "list"),
     [key + "-mobile"]:
       readStorage(key + "-mobile") === "list" ? "list" : "grid",
   }));
@@ -23,7 +26,8 @@ export function useResponsiveView(key: string) {
     view,
     (mode: ViewMode) => {
       setViews((prev) => ({ ...prev, [current]: mode }));
-      writeStorage(current, mode);
+      if (!mobile && desktop) desktop.save(mode);
+      else writeStorage(current, mode);
     },
   ] as const;
 }

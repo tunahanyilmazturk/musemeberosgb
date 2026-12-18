@@ -1,3 +1,4 @@
+import photo from "@/assets/mobile-clinic.webp";
 import { useState } from "react";
 
 import {
@@ -112,13 +113,22 @@ export function EquipmentDetailPage({
         </Button>
       </div>
 
-      <div className="grid flex-1 gap-4 overflow-y-auto lg:min-h-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 flex-1 gap-3 lg:min-h-0 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Sol: Profil kartı */}
         <aside
-          className={cn(cardClass, "h-fit p-5 lg:sticky lg:top-0")}
+          className={cn(cardClass, "min-h-0 p-4 lg:overflow-y-auto")}
           aria-label="Ekipman profili"
         >
-          <div className="flex flex-col items-center text-center">
+          <div
+            className="-mx-4 -mt-4 -mb-8 h-20 rounded-t-2xl bg-cover bg-center"
+            style={{
+              backgroundImage:
+                "linear-gradient(100deg,#05091099,#2563eb33),url(" +
+                photo +
+                ")",
+            }}
+          />
+          <div className="relative flex flex-col items-center text-center">
             <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25">
               <Wrench className="size-8" />
             </span>
@@ -138,9 +148,13 @@ export function EquipmentDetailPage({
                 <span className={cn("size-1.5 rounded-full", meta.dotClass)} />
                 {meta.label}
               </span>
-              {isSoon ? (
+              {daysLeft < 0 ? (
+                <span className="rounded-full bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-700 dark:text-red-300">
+                  {-daysLeft} gün gecikti
+                </span>
+              ) : isSoon ? (
                 <span className="inline-flex rounded-full bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                  Kalibrasyon Yaklaşıyor
+                  Kalibrasyon {daysLeft === 0 ? "bugün" : "yaklaşıyor"}
                 </span>
               ) : null}
             </div>
@@ -213,11 +227,11 @@ export function EquipmentDetailPage({
         </aside>
 
         {/* Sağ: Sekmeli içerik */}
-        <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex min-w-0 min-h-0 flex-col gap-3 lg:overflow-y-auto">
           <div
             role="tablist"
             aria-label="Ekipman detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto"
+            className="sticky top-0 z-10 flex shrink-0 gap-1 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1 dark:border-white/10 dark:bg-neutral-900"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;
@@ -229,10 +243,10 @@ export function EquipmentDetailPage({
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                    "flex h-9 flex-auto shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                     isActive
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                      : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
+                      : "text-neutral-600 hover:bg-blue-50 hover:text-blue-700 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-blue-300",
                   )}
                 >
                   <tab.icon className="size-4" />
@@ -338,9 +352,13 @@ export function EquipmentDetailPage({
             <section role="tabpanel" className={cn(cardClass, "p-4 sm:p-5")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[15px] font-semibold">Kalibrasyon</h2>
-                {isSoon ? (
+                {daysLeft < 0 ? (
+                  <span className="rounded-full bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-700 dark:text-red-300">
+                    {-daysLeft} gün gecikti
+                  </span>
+                ) : isSoon ? (
                   <span className="inline-flex rounded-full bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                    Yaklaşıyor
+                    {daysLeft === 0 ? "Bugün" : daysLeft + " gün kaldı"}
                   </span>
                 ) : null}
               </div>

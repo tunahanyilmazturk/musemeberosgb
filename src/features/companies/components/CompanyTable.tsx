@@ -46,7 +46,7 @@ export function CompanyTable({
       <table className="w-full min-w-[760px] text-left text-[13px]">
         <thead>
           <tr className="border-b border-neutral-200 dark:border-white/10">
-            <th scope="col" className="w-12 px-4 py-3">
+            <th scope="col" className="w-12 px-2 py-3">
               <button
                 type="button"
                 onClick={onToggleSelectPage}
@@ -59,6 +59,7 @@ export function CompanyTable({
             </th>
             {columns.map((column) => (
               <SortableHeader
+                className="px-2"
                 key={column.key}
                 label={column.label}
                 direction={getSortDirection(column.key)}
@@ -67,7 +68,7 @@ export function CompanyTable({
             ))}
             <th
               scope="col"
-              className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
+              className="px-2 py-3 text-right text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
             >
               <span className="sr-only">İşlemler</span>
             </th>
@@ -86,7 +87,7 @@ export function CompanyTable({
                     "bg-blue-600/5 dark:bg-blue-400/5",
                 )}
               >
-                <td className="w-12 px-4 py-3">
+                <td className="w-12 px-2 py-3">
                   <button
                     type="button"
                     onClick={() => onToggleSelect(company)}
@@ -97,7 +98,7 @@ export function CompanyTable({
                     <CheckboxVisual checked={selectedIds.has(company.id)} />
                   </button>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-2 py-3">
                   <button
                     type="button"
                     onClick={() => onView(company)}
@@ -111,7 +112,7 @@ export function CompanyTable({
                       className="size-9 rounded-xl"
                       textClassName="text-xs font-bold"
                     />
-                    <span className="min-w-0">
+                    <span className="min-w-0 max-w-36">
                       <span className="block truncate font-semibold transition group-hover:text-blue-700 dark:group-hover:text-blue-300">
                         {company.name}
                       </span>
@@ -121,18 +122,18 @@ export function CompanyTable({
                     </span>
                   </button>
                 </td>
-                <td className="px-4 py-3 text-neutral-600 dark:text-neutral-300">
+                <td className="max-w-24 truncate px-2 py-3 text-neutral-600 dark:text-neutral-300">
                   {company.city || "—"}
                 </td>
-                <td className="max-w-[160px] truncate px-4 py-3 text-neutral-600 dark:text-neutral-300">
+                <td className="max-w-[160px] truncate px-2 py-3 text-neutral-600 dark:text-neutral-300">
                   {company.contactName || "—"}
                 </td>
-                <td className="px-4 py-3 font-medium">
+                <td className="px-2 py-3 font-medium">
                   {company.employeeCount.toLocaleString("tr-TR")}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-2 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
+                    <span className="h-1.5 w-12 xl:w-16 shrink-0 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10">
                       <span
                         style={{ width: `${coverage}%` }}
                         className="block h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500"
@@ -143,10 +144,10 @@ export function CompanyTable({
                     </span>
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-neutral-600 dark:text-neutral-300">
+                <td className="whitespace-nowrap px-2 py-3 text-neutral-600 dark:text-neutral-300">
                   {company.lastScreening}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-2 py-3">
                   <span
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold",
@@ -159,7 +160,7 @@ export function CompanyTable({
                     {meta.label}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-2 py-3">
                   <div className="flex justify-end gap-1.5">
                     <button
                       type="button"

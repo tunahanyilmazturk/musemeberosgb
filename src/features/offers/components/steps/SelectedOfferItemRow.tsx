@@ -29,8 +29,11 @@ export function SelectedOfferItemRow({
   const price = Number.parseFloat(item.price.replace(",", ".")) || 0;
 
   return (
-    <div className="flex items-center gap-1.5 px-3.5 py-2" title={item.name}>
-      <span className="min-w-0 flex-1">
+    <div
+      className="flex flex-wrap items-center gap-1.5 px-2.5 py-2"
+      title={item.name}
+    >
+      <span className="min-w-24 flex-1">
         <span className="block truncate text-[13px] font-medium">
           {item.name}
         </span>
@@ -90,7 +93,7 @@ export function SelectedOfferItemRow({
           "h-8 w-16 shrink-0 rounded-lg px-1.5 text-right text-[13px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
         )}
       />
-      <span className="w-16 shrink-0 text-right text-[12px] font-semibold">
+      <span className="min-w-16 shrink-0 text-right text-[12px] font-semibold">
         {formatMoney(qty * price, currency)}
       </span>
       <button

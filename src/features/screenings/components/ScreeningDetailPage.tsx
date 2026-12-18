@@ -1,3 +1,4 @@
+import { DocumentToolbar } from "@/components/layout/OperationHeader";
 import { useState } from "react";
 
 import {
@@ -124,7 +125,15 @@ export function ScreeningDetailPage({
 
   return (
     <div className="animate-in fade-in slide-in-from-right-3 flex flex-col duration-500 lg:min-h-0 lg:flex-1">
-      <div className="grid flex-1 gap-3 overflow-y-auto lg:min-h-0 lg:overflow-y-visible lg:grid-cols-[300px_minmax(0,1fr)]">
+      <DocumentToolbar
+        label="Taramalara Dön"
+        code={screening.code}
+        onBack={onBack}
+        busy={pdfBusy}
+        preview={handleOpenPdf}
+        download={handleDownloadPdf}
+      />
+      <div className="grid grid-cols-1 flex-1 gap-3 overflow-y-auto lg:min-h-0 lg:overflow-y-visible lg:grid-cols-[300px_minmax(0,1fr)]">
         <ScreeningProfileCard
           screening={screening}
           cost={cost}
@@ -133,21 +142,17 @@ export function ScreeningDetailPage({
               ? () => onOpenCompany(company.id)
               : undefined
           }
-          onBack={onBack}
           onEdit={onEdit}
           onComplete={onComplete}
           onDelete={handleDelete}
-          onOpenPdf={() => void handleOpenPdf()}
-          onDownloadPdf={() => void handleDownloadPdf()}
-          pdfBusy={pdfBusy}
           confirmDelete={confirmDelete}
         />
 
-        <div className="flex min-h-0 flex-col gap-3">
+        <div className="flex min-w-0 min-h-0 flex-col gap-3">
           <div
             role="tablist"
             aria-label="Tarama detay sekmeleri"
-            className="flex shrink-0 gap-1.5 overflow-x-auto"
+            className="flex shrink-0 gap-1 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1 dark:border-white/10 dark:bg-neutral-900"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab;
@@ -159,10 +164,10 @@ export function ScreeningDetailPage({
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
+                    "flex h-9 flex-auto shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
                     isActive
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                      : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
+                      : "text-neutral-600 hover:bg-blue-50 hover:text-blue-700 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-blue-300",
                   )}
                 >
                   <tab.icon className="size-4" />

@@ -1,9 +1,11 @@
+import photo from "@/assets/mobile-clinic.webp";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/layout/ModalShell";
 import {
+  loadEquipment,
   loadEquipmentCategories,
   type Equipment,
   type EquipmentStatus,
@@ -80,6 +82,7 @@ export function EquipmentFormModal({
     status: initialEquipment?.status ?? "calisir",
     nextCalibration: initialEquipment?.nextCalibration ?? todayIso(),
   });
+  const [serialError, setSerialError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -101,7 +104,20 @@ export function EquipmentFormModal({
     }
     setNameError(null);
 
-    onSave({ ...values, name: values.name.trim() });
+    const serialNo = values.serialNo.trim();
+    if (
+      serialNo &&
+      loadEquipment().some(
+        (x) =>
+          x.id !== initialEquipment?.id &&
+          x.serialNo.trim().toUpperCase() === serialNo.toUpperCase(),
+      )
+    ) {
+      setSerialError("Bu seri numarası başka bir ekipmana ait.");
+      return;
+    }
+    setSerialError(null);
+    onSave({ ...values, serialNo, name: values.name.trim() });
   }
 
   function handleDelete() {
@@ -118,11 +134,12 @@ export function EquipmentFormModal({
 
   return (
     <ModalShell
+      image={photo}
       title={isEditing ? "Ekipmanı Düzenle" : "Yeni Ekipman"}
       description="Cihaz bilgilerini ve kalibrasyon tarihini girin."
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Cihaz adı"
@@ -179,7 +196,11 @@ export function EquipmentFormModal({
             />
           </Field>
 
-          <Field label="Seri no" htmlFor="equipment-serial">
+          <Field
+            error={serialError ?? undefined}
+            label="Seri no"
+            htmlFor="equipment-serial"
+          >
             <Input
               id="equipment-serial"
               value={values.serialNo}
@@ -203,6 +224,7 @@ export function EquipmentFormModal({
             <Input
               id="equipment-calibration"
               type="date"
+              required
               value={values.nextCalibration}
               onChange={(event) =>
                 update("nextCalibration", event.target.value)
@@ -212,7 +234,7 @@ export function EquipmentFormModal({
           </Field>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap border-t border-neutral-200 pt-4 dark:border-white/10 items-center gap-2.5">
           {isEditing && onDelete ? (
             <button
               type="button"

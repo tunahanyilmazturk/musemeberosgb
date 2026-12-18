@@ -1,3 +1,4 @@
+import { useScreeningMoney } from "@/features/screenings/useScreeningMoney";
 import {
   CalendarDays,
   ClipboardList,
@@ -18,7 +19,7 @@ import {
   type Screening,
   type ScreeningCostSummary,
 } from "@/features/screenings/data/screenings-data";
-import { formatMoney } from "@/lib/format";
+
 import { cn } from "@/lib/utils";
 
 type OverviewTab = "genel" | "testler" | "ekip" | "firma" | "notlar";
@@ -84,6 +85,7 @@ export function ScreeningOverviewTab({
   const equipmentNames = screening.equipmentNames ?? [];
   const countdown = screeningCountdown(screening.date, screening.status);
   const schedule = screeningScheduleLabel(screening);
+  const formatMoney = useScreeningMoney();
   const pricingTotals = screeningPricingTotals({
     employeeCount: screening.employeeCount,
     unitPrice: screening.unitPrice ?? 0,

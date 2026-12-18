@@ -1,3 +1,4 @@
+import { useScreeningMoney } from "@/features/screenings/useScreeningMoney";
 import {
   AlertTriangle,
   ArrowRight,
@@ -27,7 +28,7 @@ import {
   sessionsDurationMinutes,
 } from "@/features/screenings/data/screenings-data";
 import type { TeamMember } from "@/features/team/data/team-data";
-import { formatMoney } from "@/lib/format";
+
 import { cn } from "@/lib/utils";
 
 export type ScreeningSummaryCheck = {
@@ -63,6 +64,7 @@ export function ScreeningStepSummary({
   equipmentConflicts?: Record<number, string>;
   onJumpToStep?: (index: number) => void;
 }) {
+  const formatMoney = useScreeningMoney();
   const missingPrices = selectedItems.some((item) => !item.price.trim());
   const statusMeta = screeningStatusMeta[values.status];
   const okCount = summaryChecks.filter((check) => check.ok).length;
@@ -122,9 +124,7 @@ export function ScreeningStepSummary({
                 ) : null}
               </>
             );
-            return !check.ok &&
-              check.stepIndex !== undefined &&
-              onJumpToStep ? (
+            return check.stepIndex !== undefined && onJumpToStep ? (
               <button
                 key={check.label}
                 type="button"
@@ -188,7 +188,7 @@ export function ScreeningStepSummary({
                 {teamConflictLines.length > 0 ? (
                   <button
                     type="button"
-                    onClick={() => onJumpToStep(2)}
+                    onClick={() => onJumpToStep(3)}
                     className="rounded-full bg-amber-600/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-amber-200"
                   >
                     Ekibe Git
@@ -197,7 +197,7 @@ export function ScreeningStepSummary({
                 {equipmentConflictLines.length > 0 ? (
                   <button
                     type="button"
-                    onClick={() => onJumpToStep(3)}
+                    onClick={() => onJumpToStep(4)}
                     className="rounded-full bg-amber-600/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:text-amber-200"
                   >
                     Ekipmana Git

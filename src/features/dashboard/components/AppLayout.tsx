@@ -54,7 +54,13 @@ export function AppLayout({
     <div
       className={cn(
         "flex h-dvh overflow-hidden bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-white",
-        (activeSection === "overview" || activeSection === "calendar") &&
+        (activeSection === "overview" ||
+          activeSection === "calendar" ||
+          activeSection === "offers" ||
+          activeSection === "screenings" ||
+          ["companies", "tests", "team", "equipment", "statistics"].includes(
+            activeSection,
+          )) &&
           "overview-shell",
       )}
     >

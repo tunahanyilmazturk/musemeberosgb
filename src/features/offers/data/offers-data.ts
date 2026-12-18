@@ -96,6 +96,33 @@ export function offerTotals(
   };
 }
 
+export function offerPricingNote(offer: Offer, currency: string) {
+  const base = "Hizmet bedeli kişi başı paket fiyatı üzerinden hesaplanır.";
+  if (!offer.testItems?.length) return base;
+  const cents = offer.testItems.reduce(
+    (sum, item) => sum + Math.round(item.price * item.qty * 100),
+    0,
+  );
+  const difference = Math.round(offerTotals(offer).subtotal * 100) - cents;
+  if (!difference) return base;
+  const reason =
+    Math.round(cents / offer.employeeCount) ===
+    Math.round(offer.unitPrice * 100)
+      ? "Kişi başı yuvarlama farkı"
+      : "Paket fiyatı farkı";
+  return (
+    base +
+    " Kalem toplamı " +
+    formatMoney(cents / 100, currency) +
+    ". " +
+    reason +
+    " " +
+    (difference > 0 ? "+" : "") +
+    formatMoney(difference / 100, currency) +
+    "."
+  );
+}
+
 export function enabledOfferConditions(offer: {
   conditions?: OfferCondition[];
 }): OfferCondition[] {

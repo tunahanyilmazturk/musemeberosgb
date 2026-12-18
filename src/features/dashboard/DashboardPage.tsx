@@ -150,6 +150,7 @@ export function DashboardPage({
     id: number;
     nonce: number;
   } | null>(null);
+  const [offerCompanyId, setOfferCompanyId] = useState<number | null>(null);
   const [screeningCreateRequest, setScreeningCreateRequest] = useState<{
     date: string;
     offer?: Offer;
@@ -548,6 +549,14 @@ export function DashboardPage({
               </div>
             ) : activeSection === "companies" ? (
               <CompaniesPage
+                onCreateOffer={
+                  !allowedSectionIds || allowedSectionIds.includes("offers")
+                    ? (id) => {
+                        setOfferCompanyId(id);
+                        handleNavigate("offers");
+                      }
+                    : undefined
+                }
                 initialSelectedId={
                   pendingDetail?.section === "companies"
                     ? pendingDetail.id
@@ -563,6 +572,8 @@ export function DashboardPage({
               />
             ) : activeSection === "offers" ? (
               <OffersPage
+                initialCompanyId={offerCompanyId}
+                onCreateConsumed={() => setOfferCompanyId(null)}
                 onConvert={
                   !allowedSectionIds || allowedSectionIds.includes("screenings")
                     ? (offer) => {

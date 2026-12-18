@@ -1,3 +1,6 @@
+import { useResponsiveView } from "@/components/data-list/useResponsiveView";
+import photo from "@/assets/site-planning.webp";
+import { OperationHeader } from "@/components/layout/OperationHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Building2, Download, Plus, Search } from "lucide-react";
@@ -43,7 +46,6 @@ import type {
   DetailNavigationRequest,
   InitialSelectionProps,
 } from "@/lib/detail-navigation";
-import { cn } from "@/lib/utils";
 
 type StatusFilter = "all" | CompanyStatus;
 
@@ -118,11 +120,15 @@ const statusFilters: { id: StatusFilter; label: string }[] = [
 ];
 
 export function CompaniesPage({
+  onCreateOffer,
   initialSelectedId = null,
   initialSelectionNonce,
   onInitialSelectionConsumed,
   onOpenDetail,
-}: InitialSelectionProps & { onOpenDetail?: DetailNavigationRequest } = {}) {
+}: InitialSelectionProps & {
+  onCreateOffer?: (id: number) => void;
+  onOpenDetail?: DetailNavigationRequest;
+} = {}) {
   const [companies, setCompanies] = useState<Company[]>(loadCompanies);
   const [companiesPrefs] = useState<CompaniesSettings>(() =>
     loadSettings(COMPANIES_SETTINGS_KEY, defaultCompaniesSettings),
@@ -131,9 +137,14 @@ export function CompaniesPage({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sectorFilter, setSectorFilter] = useState("all");
   const [sectors] = useState(loadCompanySectors);
-  const [viewMode, setViewMode] = useState<"grid" | "list">(() =>
-    companiesPrefs.defaultView === "list" ? "list" : "grid",
-  );
+  const [viewMode, setViewMode] = useResponsiveView("osgbhub-companies-view", {
+    initial: companiesPrefs.defaultView === "list" ? "list" : "grid",
+    save: (next) =>
+      saveSettings(COMPANIES_SETTINGS_KEY, {
+        ...companiesPrefs,
+        defaultView: next,
+      }),
+  });
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(() =>
     initialSelectedId != null
       ? (companies.find((company) => company.id === initialSelectedId) ?? null)
@@ -169,7 +180,7 @@ export function CompaniesPage({
       }
 
       const haystack =
-        `${company.name} ${company.contactName} ${company.city} ${company.sector}`.toLocaleLowerCase(
+        `${company.name} ${company.contactName} ${company.city} ${company.sector} ${company.phone} ${company.email}`.toLocaleLowerCase(
           "tr-TR",
         );
       return haystack.includes(query);
@@ -266,18 +277,16 @@ export function CompaniesPage({
   }
 
   function handleOffer(company: Company) {
-    toast.info("Teklif oluşturulacak", {
-      description: `${company.name} için teklifler modülü yakında (demo).`,
-    });
+    if (!onCreateOffer) {
+      toast.error("Teklifler modülüne erişiminiz yok.");
+      return;
+    }
+    onCreateOffer(company.id);
   }
 
   function changeViewMode(next: "grid" | "list") {
     setViewMode(next);
     setCurrentPage(1);
-    saveSettings(COMPANIES_SETTINGS_KEY, {
-      ...companiesPrefs,
-      defaultView: next,
-    });
   }
 
   function handleExport() {
@@ -432,22 +441,29 @@ export function CompaniesPage({
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
       {/* Başlık */}
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            Firmalar
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
-            Müşteri firmalarınızı ve tarama geçmişlerini yönetin.
-          </p>
-        </div>
+      <OperationHeader
+        title="Firmalar"
+        photo={photo}
+        records={companies}
+        filters={statusFilters}
+        value={statusFilter}
+        allCount={
+          companiesPrefs.hidePassive
+            ? companies.filter((x) => x.status !== "pasif").length
+            : companies.length
+        }
+        onChange={(id: StatusFilter) => {
+          setStatusFilter(id);
+          setCurrentPage(1);
+        }}
+      >
         <div className="flex gap-2.5">
           <Button
             type="button"
             variant="outline"
             onClick={handleExport}
             aria-label="Firmaları CSV olarak dışa aktar"
-            className="h-9 rounded-xl"
+            className="h-9 rounded-xl bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white"
           >
             <Download />
             <span className="hidden sm:inline">Dışa Aktar</span>
@@ -464,7 +480,7 @@ export function CompaniesPage({
             Yeni Firma
           </Button>
         </div>
-      </div>
+      </OperationHeader>
 
       {/* Arama ve filtreler */}
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
@@ -479,7 +495,7 @@ export function CompaniesPage({
           {allPageSelected ? "Seçimi kaldır" : "Sayfayı seç"}
         </button>
 
-        <div className="relative w-full max-w-sm flex-1">
+        <div className="relative min-w-40 max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
           <Input
             type="search"
@@ -492,28 +508,6 @@ export function CompaniesPage({
             aria-label="Firma ara"
             className="h-9 rounded-full border-neutral-300 bg-white pl-9 shadow-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none"
           />
-        </div>
-
-        <div className="flex gap-1.5 overflow-x-auto">
-          {statusFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(filter.id);
-                setCurrentPage(1);
-              }}
-              aria-pressed={statusFilter === filter.id}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 dark:focus-visible:ring-blue-300/60",
-                statusFilter === filter.id
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
-                  : "border border-neutral-300 bg-white text-neutral-600 hover:border-blue-600/40 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:text-blue-300",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
         </div>
 
         <select

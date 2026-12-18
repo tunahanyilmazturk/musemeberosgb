@@ -1,3 +1,4 @@
+import photo from "@/assets/audiometry.webp";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import {
   settingsSelectClass,
 } from "@/features/settings/components/SettingsControls";
 import {
+  loadTests,
   loadTestCategories,
   type ScreeningTest,
   type TestStatus,
@@ -72,6 +74,7 @@ export function TestFormModal({
     price: initialTest ? String(initialTest.price) : "",
     status: initialTest?.status ?? "aktif",
   });
+  const [priceError, setPriceError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -91,8 +94,31 @@ export function TestFormModal({
       setNameError("Test adı gerekli (en az 2 karakter).");
       return;
     }
+    if (
+      loadTests().some(
+        (test) =>
+          test.id !== initialTest?.id &&
+          test.name.trim().toLocaleLowerCase("tr-TR") ===
+            values.name.trim().toLocaleLowerCase("tr-TR"),
+      )
+    ) {
+      setNameError("Bu adla bir test zaten kayıtlı.");
+      return;
+    }
     setNameError(null);
-
+    const price = Number(values.price.replace(",", "."));
+    if (
+      !values.price.trim() ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      !/^\d+([.,]\d{1,2})?$/.test(values.price)
+    ) {
+      setPriceError(
+        "Sıfır veya pozitif bir ücret girin. En fazla iki ondalık basamak kullanın.",
+      );
+      return;
+    }
+    setPriceError(null);
     onSave({ ...values, name: values.name.trim() });
   }
 
@@ -110,6 +136,7 @@ export function TestFormModal({
 
   return (
     <ModalShell
+      image={photo}
       title={isEditing ? "Testi Düzenle" : "Yeni Test"}
       description="Tarama paketlerinde kullanılacak test tanımını oluşturun."
       onClose={onClose}
@@ -162,6 +189,7 @@ export function TestFormModal({
 
           <Field
             label="Ücret (₺)"
+            error={priceError ?? undefined}
             htmlFor="test-price"
             className="sm:col-span-2"
           >
@@ -179,7 +207,7 @@ export function TestFormModal({
           </Field>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap border-t border-neutral-200 pt-4 dark:border-white/10 items-center gap-2.5">
           {isEditing && onDelete ? (
             <button
               type="button"
