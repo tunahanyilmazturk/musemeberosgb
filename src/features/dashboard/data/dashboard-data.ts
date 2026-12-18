@@ -5,7 +5,6 @@ import {
   FlaskConical,
   LayoutDashboard,
   Settings,
-  Sheet,
   Stethoscope,
   TrendingUp,
   Users,
@@ -62,7 +61,6 @@ export const sections: Section[] = [
   { id: "tests", label: "Testler", icon: FlaskConical },
   { id: "equipment", label: "Ekipmanlar", icon: Wrench },
   { id: "statistics", label: "İstatistikler", icon: TrendingUp },
-  { id: "spreadsheet", label: "Hesap Tablosu", icon: Sheet },
   { id: "settings", label: "Ayarlar", icon: Settings },
 ];
 

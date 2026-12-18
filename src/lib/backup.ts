@@ -34,6 +34,7 @@ export const BACKUP_STORAGE_KEYS = [
   "osgbhub-dashboard-chart",
   "osgbhub-calendar-view",
   "osgbhub-spreadsheet-v1",
+  "osgbhub-statistics-view",
   "osgbhub-offers-view",
   "osgbhub-offers-view-mobile",
   "osgbhub-screenings-view",

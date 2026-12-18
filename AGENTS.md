@@ -90,7 +90,7 @@ src/
         steps/                   ScreeningCreatePage adım bileşenleri
     statistics/
       StatisticsPage.tsx         Hesaplanan grafikler ve öne çıkan firmalar
-    spreadsheet/                 Hesap tablosu (Excel benzeri çalışma alanı)
+    spreadsheet/                 Hesap tablosu (İstatistikler > Hesap Tablosu sekmesinde açılır)
       SpreadsheetPage.tsx        Sayfa bileşimi ve içe/dışa aktarma akışı
       useSpreadsheet.ts          Seçim, düzenleme, geçmiş ve sayfa işlemleri
       data/                      Veri modeli/kalıcılık, formül motoru,
@@ -171,6 +171,7 @@ src/
 | `osgbhub-dashboard-chart`                                                                                                  | Dashboard grafik tercihi (aktivite/kapsam)                    |
 | `osgbhub-calendar-view`                                                                                                    | Takvim görünüm modu (ay/hafta)                                |
 | `osgbhub-spreadsheet-v1`                                                                                                   | Hesap tablosu çalışma kitabı                                  |
+| `osgbhub-statistics-view`                                                                                                  | İstatistikler görünümü (grafikler/hesap tablosu)              |
 | `osgbhub-offers-view`, `osgbhub-screenings-view` (+ `-mobile`)                                                             | Liste/kart görünüm tercihleri                                 |
 | `osgbhub-notifications-state-v1`                                                                                           | Bildirim okundu/kapatıldı durumu                              |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |

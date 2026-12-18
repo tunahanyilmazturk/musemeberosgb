@@ -104,11 +104,6 @@ const SettingsPage = lazy(() =>
     default: m.SettingsPage,
   })),
 );
-const SpreadsheetPage = lazy(() =>
-  import("@/features/spreadsheet/SpreadsheetPage").then((m) => ({
-    default: m.SpreadsheetPage,
-  })),
-);
 
 function SectionFallback() {
   return (
@@ -677,8 +672,6 @@ export function DashboardPage({
               <StatisticsPage
                 onOpenCompany={(id) => handleOpenDetail("companies", id)}
               />
-            ) : activeSection === "spreadsheet" ? (
-              <SpreadsheetPage />
             ) : activeSection === "settings" ? (
               <SettingsPage username={username} />
             ) : (

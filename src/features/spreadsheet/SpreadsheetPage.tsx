@@ -13,7 +13,7 @@ import { SpreadsheetGrid } from "./components/SpreadsheetGrid";
 import { SpreadsheetToolbar } from "./components/SpreadsheetToolbar";
 import { useSpreadsheet } from "./useSpreadsheet";
 
-export function SpreadsheetPage() {
+export function SpreadsheetPage({ embedded = false }: { embedded?: boolean }) {
   const model = useSpreadsheet();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -93,6 +93,38 @@ export function SpreadsheetPage() {
     }
   }
 
+  const card = (
+    <div
+      className={cn(
+        cardClass,
+        "flex min-h-0 flex-1 flex-col overflow-hidden p-0",
+      )}
+    >
+      <SpreadsheetToolbar
+        model={model}
+        busy={busy}
+        onImportClick={() => fileInputRef.current?.click()}
+        onExportXlsx={() => void handleExportXlsx()}
+        onExportCsv={handleExportCsv}
+      />
+      <FormulaBar model={model} />
+      <SpreadsheetGrid model={model} />
+      <SheetTabs model={model} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls,.csv"
+        className="hidden"
+        aria-label="Excel veya CSV dosyası seç"
+        onChange={(event) => void handleFileSelected(event)}
+      />
+    </div>
+  );
+
+  if (embedded) {
+    return card;
+  }
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-3 duration-500 lg:min-h-0 lg:flex-1">
       <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
@@ -110,32 +142,7 @@ export function SpreadsheetPage() {
         </p>
       </div>
 
-      <div
-        className={cn(
-          cardClass,
-          "flex min-h-0 flex-1 flex-col overflow-hidden p-0",
-        )}
-      >
-        <SpreadsheetToolbar
-          model={model}
-          busy={busy}
-          onImportClick={() => fileInputRef.current?.click()}
-          onExportXlsx={() => void handleExportXlsx()}
-          onExportCsv={handleExportCsv}
-        />
-        <FormulaBar model={model} />
-        <SpreadsheetGrid model={model} />
-        <SheetTabs model={model} />
-      </div>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".xlsx,.xls,.csv"
-        className="hidden"
-        aria-label="Excel veya CSV dosyası seç"
-        onChange={(event) => void handleFileSelected(event)}
-      />
+      {card}
     </div>
   );
 }
