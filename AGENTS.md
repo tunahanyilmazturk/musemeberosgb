@@ -90,6 +90,12 @@ src/
         steps/                   ScreeningCreatePage adım bileşenleri
     statistics/
       StatisticsPage.tsx         Hesaplanan grafikler ve öne çıkan firmalar
+    spreadsheet/                 Hesap tablosu (Excel benzeri çalışma alanı)
+      SpreadsheetPage.tsx        Sayfa bileşimi ve içe/dışa aktarma akışı
+      useSpreadsheet.ts          Seçim, düzenleme, geçmiş ve sayfa işlemleri
+      data/                      Veri modeli/kalıcılık, formül motoru,
+                                 hücre biçimlendirme ve .xlsx aktarımı
+      components/                Izgara, araç çubuğu, formül çubuğu, sayfa sekmeleri
     team/
       TeamPage.tsx               Ekip kartları ve atanan taramalar
       data/team-data.ts          Üye tipleri, demo veriler ve kalıcılık
@@ -164,6 +170,7 @@ src/
 | `osgbhub-dashboard-layout-v1`                                                                                              | Dashboard kart sıralaması                                     |
 | `osgbhub-dashboard-chart`                                                                                                  | Dashboard grafik tercihi (aktivite/kapsam)                    |
 | `osgbhub-calendar-view`                                                                                                    | Takvim görünüm modu (ay/hafta)                                |
+| `osgbhub-spreadsheet-v1`                                                                                                   | Hesap tablosu çalışma kitabı                                  |
 | `osgbhub-offers-view`, `osgbhub-screenings-view` (+ `-mobile`)                                                             | Liste/kart görünüm tercihleri                                 |
 | `osgbhub-notifications-state-v1`                                                                                           | Bildirim okundu/kapatıldı durumu                              |
 | `osgbhub-demo-user`, `osgbhub-demo-password`                                                                               | Demo oturum ve değiştirilebilir şifre                         |
